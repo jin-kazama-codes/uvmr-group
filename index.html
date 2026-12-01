@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('uvmr_color_scheme');
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (saved === 'light' || saved === 'dark') {
+            if (meta) meta.content = saved;
+            document.documentElement.dataset.theme = saved;
+          } else {
+            if (meta) meta.content = 'light dark';
+            var isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+    <title>UVMR Group — Global Market Intelligence Marketplace & Research Platform</title>
+    <meta
+      name="description"
+      content="UVMR Group unifies verified syndicated market research from 120+ vetted global publishers and proprietary UVMR Research Studio intelligence across 15 strategic industry verticals."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="icon" type="image/png" href="/assets/images/uvmr-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

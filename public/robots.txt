@@ -1,0 +1,69 @@
+# UVMR Group Institutional AI & Web Crawler Directives
+# Target Environments: AEO, AIO, GEO, Google Search, Perplexity, OpenAI, Anthropic, Gemini
+
+User-agent: *
+Allow: /
+Allow: /about-us/
+Allow: /report/
+Allow: /Report%20Search%20Card/
+Allow: /assets/
+Disallow: /CMS/
+
+# OpenAI Search & Scraper Bots (ChatGPT Search, GPT-4, GPT-5)
+User-agent: GPTBot
+Allow: /
+Disallow: /CMS/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /CMS/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /CMS/
+
+# Perplexity AI Answer Engine
+User-agent: PerplexityBot
+Allow: /
+Disallow: /CMS/
+
+# Anthropic Claude Intelligence Scraper
+User-agent: ClaudeBot
+Allow: /
+Disallow: /CMS/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /CMS/
+
+# Google AI Overview & Gemini Training Scraper
+User-agent: Google-Extended
+Allow: /
+Disallow: /CMS/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /CMS/
+
+# Microsoft Copilot & Bing Search
+User-agent: Bingbot
+Allow: /
+Disallow: /CMS/
+
+# Apple Intelligence
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /CMS/
+
+# Meta AI & Cohere
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /CMS/
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /CMS/
+
+# Crawl Delay & Sitemap Index
+Crawl-delay: 1
+Sitemap: https://uvmrgroup.com/sitemap.xml

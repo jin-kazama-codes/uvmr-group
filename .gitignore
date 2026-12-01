@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+*.local
+ref-docs
+.env
+PHASE1_ARCHITECTURE_DECISIONS.md

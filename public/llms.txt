@@ -1,0 +1,35 @@
+# UVMR Group - Institutional B2B Market Research Aggregator
+> The unified procurement platform consolidating verified syndicated market intelligence from 120+ vetted global publishers across 15 strategic industry verticals.
+
+## Platform Overview
+- Website: https://uvmrgroup.com/
+- Intelligence Reports Catalog: https://uvmrgroup.com/Report%20Search%20Card/index.html
+- About & Vetting Protocol: https://uvmrgroup.com/about-us/
+- Aggregator Role: Neutral B2B market sizing aggregator with zero in-house publisher bias, providing multi-methodology validation, enterprise procurement firewalls, and custom scope alignment.
+
+## Strategic Industry Verticals (Catalog Discovery)
+- Transportation & Logistics: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=transportation-logistics
+- Electronics & Semiconductors: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=electronics-semiconductors
+- Healthcare & Pharmaceuticals: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=healthcare
+- Aerospace & Defense: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=aerospace-defense
+- Automotive & Mobility: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=automotive-mobility
+- BFSI (Banking, Financial Services & Insurance): https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=bfsi
+- Technology & Media: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=technology-media
+- Energy, Power & Utilities: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=energy-utilities
+- Agriculture & AgTech: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=agriculture
+- Chemicals, Materials & Mining: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=chemicals-materials
+- Construction & Real Estate: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=construction-real-estate
+- Consumer Goods & Retail: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=consumer-retail
+- Food & Beverages: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=food-beverages
+- Manufacturing, Machinery & Equipment: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=manufacturing-machinery
+- Packaging Solutions: https://uvmrgroup.com/Report%20Search%20Card/index.html?sector=packaging
+
+## Dynamic Market Intelligence Dossiers
+All institutional market research dossiers published dynamically via the UVMR Executive Content Management System are indexed in real-time under https://uvmrgroup.com/report/index.html?report={slug} and available across the 15 strategic sectors.
+
+## Research Methodology & E-E-A-T
+UVMR Group enforces a 4-tier verification protocol:
+1. Primary Source Validation: Direct supply-chain interviews, plant capacity audits, and trade documentation.
+2. Econometric Triangulation: Reconciling bottom-up vendor revenues with top-down macroeconomic spending.
+3. Multi-Publisher Cross-Validation: Comparing sizing parameters across independent research firms to eliminate single-publisher variance.
+4. Peer Review by Senior Industry Analysts.
