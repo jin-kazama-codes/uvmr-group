@@ -173,7 +173,7 @@ export const INITIAL_LEADS: LeadEnquiry[] = [
 export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   {
     id: 'opp-1',
-    title: 'Apex Supply Chain — Multi-Report India Freight Bundle',
+    title: 'Apex Supply Chain â€” Multi-Report India Freight Bundle',
     accountId: 'acc-1',
     accountName: 'Apex Global Supply Chain Holdings',
     reportId: 'rep-india-logistics',
@@ -187,7 +187,7 @@ export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   },
   {
     id: 'opp-2',
-    title: 'EuroGrid Clean Capital — Custom Iberia BESS Scoping',
+    title: 'EuroGrid Clean Capital â€” Custom Iberia BESS Scoping',
     accountId: 'acc-3',
     accountName: 'Nordic Grid Transition Partners',
     reportId: 'rep-bess-global',
@@ -201,7 +201,7 @@ export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   },
   {
     id: 'opp-3',
-    title: 'Shinko Interconnects — PCB + Sovereign AI Dual License',
+    title: 'Shinko Interconnects â€” PCB + Sovereign AI Dual License',
     accountId: 'acc-2',
     accountName: 'Vanguard Semiconductors Europe GmbH',
     reportId: 'rep-pcb-global',
@@ -215,7 +215,7 @@ export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   },
   {
     id: 'opp-4',
-    title: 'Helios BioVentures — Annual Oncology CDMO Access',
+    title: 'Helios BioVentures â€” Annual Oncology CDMO Access',
     accountId: 'acc-4',
     accountName: 'Helios BioVentures Capital',
     reportId: 'rep-adc-biopharma',
@@ -281,7 +281,7 @@ export const INITIAL_ORDERS: Order[] = [
     licenseTier: 'Multi-User',
     currency: 'EUR',
     amountUsd: 6400,
-    displayAmount: '€5,888',
+    displayAmount: 'â‚¬5,888',
     paymentStatus: 'Paid',
     paymentMethod: 'Corporate Card',
     commissionPct: 25,
@@ -350,7 +350,7 @@ export const INITIAL_ORDERS: Order[] = [
     licenseTier: 'Single User',
     currency: 'INR',
     amountUsd: 3400,
-    displayAmount: '₹2,87,300',
+    displayAmount: 'â‚¹2,87,300',
     paymentStatus: 'Invoice Sent',
     paymentMethod: 'PO / Net-30',
     commissionPct: 22,
@@ -437,7 +437,7 @@ export const INITIAL_USERS: PlatformUser[] = [
 ];
 
 export const INITIAL_AUDIT_LOG: AuditEvent[] = [
-  { id: 'aud-1', timestamp: '2026-12-01 09:15:12', actor: 'Abhishek Rastogi', role: 'Super Admin', action: 'PUBLISHED_REPORT', resource: 'UVMR-103 (Enterprise GenAI)', details: 'Promoted Studio dossier from Editorial Approval to Marketplace live status.', severity: 'info' },
+  { id: 'aud-1', timestamp: '2026-12-01 09:15:12', actor: 'Abhishek Rastogi', role: 'Super Admin', action: 'PUBLISHED_REPORT', resource: 'UVMR-103 (Enterprise GenAI)', details: 'Promoted Studio report from Editorial Approval to Marketplace live status.', severity: 'info' },
   { id: 'aud-2', timestamp: '2026-11-30 18:40:03', actor: 'Elena Vance', role: 'Editorial Lead', action: 'VETTING_STAGE_UPDATE', resource: 'Aurora AgTech & Commodities', details: 'Completed Primary Methodology Audit (Stage 2 of 4); awaiting sample databook.', severity: 'warning' },
   { id: 'aud-3', timestamp: '2026-11-30 14:12:48', actor: 'Rhea Kapoor', role: 'CRM Sales Manager', action: 'LEAD_QUALIFIED', resource: 'Lead #101 (Tata Infra)', details: 'Qualified sample enquiry for India Logistics Market.', severity: 'info' },
   { id: 'aud-4', timestamp: '2026-11-29 11:05:31', actor: 'System Treasury', role: 'Automation', action: 'SETTLEMENT_GENERATED', resource: 'STL-2026-11-NEX', details: 'Generated November settlement statement for Nexus Silicon ($14,400 net).', severity: 'info' },
@@ -493,7 +493,7 @@ Allow: /
 
 Sitemap: https://uvmrgroup.com/sitemap.xml`,
   llmsTxt: `# UVMR Group - Institutional B2B Market Research Marketplace & Research Studio
-> Unified procurement marketplace consolidating syndicated intelligence from vetted global publishers and proprietary UVMR Research Studio dossiers across 15 strategic industry verticals.
+> Unified procurement marketplace consolidating syndicated intelligence from vetted global publishers and proprietary UVMR Research Studio reports across 15 strategic industry verticals.
 
 ## Core Discovery Endpoints
 - Marketplace Catalog: https://uvmrgroup.com/reports

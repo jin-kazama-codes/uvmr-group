@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Filter, LayoutGrid, LayoutList, RotateCcw, Scale, Search, Sparkles } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
@@ -45,6 +45,12 @@ export const ReportsCatalogPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(6);
   const [compareOpen, setCompareOpen] = useState(false);
 
+  const urlSearchQuery = searchParams.get('q') ?? '';
+  useEffect(() => {
+    setQuery(urlSearchQuery);
+    setPage(1);
+  }, [urlSearchQuery]);
+
   const publishedReports = useMemo(
     () => state.reports.filter((r) => r.status === 'published'),
     [state.reports]
@@ -53,6 +59,8 @@ export const ReportsCatalogPage: React.FC = () => {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const targetInd = state.industries.find((i) => i.slug === industrySlug);
+    const industryById = new Map(state.industries.map((i) => [i.id, i.name]));
+    const publisherById = new Map(state.publishers.map((p) => [p.id, p.name]));
 
     let list = publishedReports.filter((r) => {
       if (targetInd && r.industryId !== targetInd.id) return false;
@@ -62,7 +70,22 @@ export const ReportsCatalogPage: React.FC = () => {
       if (reportType !== 'all' && r.reportType !== reportType) return false;
       if (publisherId !== 'all' && r.publisherId !== publisherId) return false;
       if (q) {
-        const hay = `${r.title} ${r.subtitle} ${r.reportCode} ${r.geography} ${r.aeoBrief}`.toLowerCase();
+        const industryName = industryById.get(r.industryId) ?? '';
+        const publisherName = publisherById.get(r.publisherId) ?? '';
+        const hay = [
+          r.title,
+          r.subtitle,
+          r.reportCode,
+          r.geography,
+          r.aeoBrief,
+          r.seo?.metaTitle,
+          r.seo?.metaDescription,
+          industryName,
+          publisherName,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -77,7 +100,7 @@ export const ReportsCatalogPage: React.FC = () => {
     });
 
     return list;
-  }, [publishedReports, query, industrySlug, geography, reportType, publisherId, sortBy, state.industries]);
+  }, [publishedReports, query, industrySlug, geography, reportType, publisherId, sortBy, state.industries, state.publishers]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -100,13 +123,15 @@ export const ReportsCatalogPage: React.FC = () => {
   );
 
   const activeIndustryObj = state.industries.find((i) => i.slug === industrySlug);
+  const hasSearchQuery = Boolean(urlSearchQuery.trim());
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
       <SeoHead
         title={`${activeIndustryObj ? `${activeIndustryObj.name} ` : ''}Market Research Reports Catalogue | UVMR Group`}
-        description="Filter syndicated market research dossiers and UVMR Research Studio reports across 15 industries, global geographies, and vetted publishers."
+        description="Filter syndicated market research reports and UVMR Research Studio reports across 15 industries, global geographies, and vetted publishers."
         canonical="https://uvmrgroup.com/reports"
+        robots={hasSearchQuery ? 'noindex, follow' : 'index, follow'}
       />
 
       <Breadcrumbs
@@ -127,7 +152,7 @@ export const ReportsCatalogPage: React.FC = () => {
             {activeIndustryObj ? `${activeIndustryObj.name} Reports` : 'Syndicated & Proprietary Market Reports'}
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-muted)] max-w-2xl">
-            Multi-publisher market sizing dossiers with transparent licensing, AEO structured briefs, and Phase 1 mock
+            Multi-publisher market sizing reports with transparent licensing, AEO structured briefs, and Phase 1 mock
             forecast datasets.
           </p>
         </div>
@@ -310,7 +335,7 @@ export const ReportsCatalogPage: React.FC = () => {
               Need Custom Granularity?
             </p>
             <p className="text-[0.7rem] text-[var(--text-secondary)]">
-              UVMR Research Studio builds custom TAM models and country breakdowns in 2–4 weeks.
+              UVMR Research Studio builds custom TAM models and country breakdowns in 2â€“4 weeks.
             </p>
             <Link to="/custom-research" className="inline-block text-xs font-bold text-[var(--accent-crimson)] hover:underline">
               Scope Custom Study &rarr;
@@ -323,7 +348,7 @@ export const ReportsCatalogPage: React.FC = () => {
           {/* Sort & Count Bar */}
           <div className="uvmr-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Showing <strong className="text-[var(--text-primary)]">{filtered.length}</strong> live catalog dossiers
+              Showing <strong className="text-[var(--text-primary)]">{filtered.length}</strong> live catalog reports
             </p>
 
             <div className="flex items-center gap-2">
@@ -390,7 +415,7 @@ export const ReportsCatalogPage: React.FC = () => {
         open={compareOpen}
         onClose={() => setCompareOpen(false)}
         title="Side-by-Side Report Comparison"
-        subtitle={`Comparing ${compareReports.length} shortlisted market dossiers`}
+        subtitle={`Comparing ${compareReports.length} shortlisted market reports`}
         maxWidthClass="max-w-4xl"
       >
         {compareReports.length === 0 ? (

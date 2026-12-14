@@ -50,7 +50,7 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
       <SeoHead
-        title={`${isSample ? 'Request Free Sample' : 'Download Brochure'} — ${report.title} | UVMR Group`}
+        title={`${isSample ? 'Request Free Sample' : 'Download Brochure'} â€” ${report.title} | UVMR Group`}
         description={`Confidential corporate ${isSample ? 'sample request' : 'brochure download'} for ${report.title}.`}
       />
 
@@ -72,7 +72,7 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
               {isSample ? 'Request Free Sample Pages & Databook' : 'Download Executive Report Brochure'}
             </h1>
             <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-              Protected by UVMR’s Institutional Procurement Firewall. Your identity is never sold to unsolicited parties.
+              Protected by UVMRâ€™s Institutional Procurement Firewall. Your identity is never sold to unsolicited parties.
             </p>
           </div>
 
@@ -284,7 +284,7 @@ export const ThankYouPage: React.FC = () => {
     },
     brochure: {
       title: 'Executive Brochure Prospectus Ready',
-      subtitle: 'Your prospectus request is verified. You can review the report summary below or inspect the full dossier.',
+      subtitle: 'Your prospectus request is verified. You can review the report summary below or inspect the full report.',
     },
     order: {
       title: 'Institutional License Order Confirmed',

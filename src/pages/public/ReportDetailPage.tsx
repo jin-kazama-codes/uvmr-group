@@ -157,7 +157,7 @@ export const ReportDetailPage: React.FC = () => {
     return (
       <div className="max-w-[1400px] mx-auto px-4 py-12">
         <EmptyState
-          title="Report Dossier Not Found"
+          title="Report Not Found"
           description="The requested report slug could not be found in the UVMR catalog."
           action={
             <Link to="/reports" className="px-4 py-2 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-semibold">
@@ -385,7 +385,7 @@ export const ReportDetailPage: React.FC = () => {
         {/* Left Sticky Scrollspy Sidebar */}
         <aside className="lg:col-span-3 lg:sticky lg:top-20 uvmr-card p-4 space-y-4">
           <p className="text-[0.68rem] font-bold uppercase tracking-widest text-[var(--text-muted)] px-2">
-            Dossier Chapters
+            Report Chapters
           </p>
           <nav aria-label="Report chapters" className="space-y-1">
             {CHAPTERS.map((ch) => {
@@ -483,7 +483,7 @@ export const ReportDetailPage: React.FC = () => {
             <MarketTrajectoryChart
               data={report.marketStats}
               unit={report.marketStatsUnit}
-              title={`${report.title.split(':')[0]} — Projected Trajectory (${report.studyHorizon})`}
+              title={`${report.title.split(':')[0]} â€” Projected Trajectory (${report.studyHorizon})`}
             />
           </article>
 
@@ -514,7 +514,7 @@ export const ReportDetailPage: React.FC = () => {
                 <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
                   {report.restraints.map((r, i) => (
                     <li key={i} className="flex gap-2">
-                      <span className="text-[var(--accent-crimson)] font-bold">−</span>
+                      <span className="text-[var(--accent-crimson)] font-bold">âˆ’</span>
                       <span>{r}</span>
                     </li>
                   ))}
@@ -598,7 +598,7 @@ export const ReportDetailPage: React.FC = () => {
           {/* Chapter 6: Table of Contents */}
           <article id="ch-toc" className="scroll-mt-24 space-y-4">
             <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              6. Dossier Table of Contents
+              6. Report Table of Contents
             </h2>
             <div className="space-y-2.5">
               {report.toc.map((ch, idx) => {
@@ -846,7 +846,7 @@ export const ReportDetailPage: React.FC = () => {
           {relatedReports.length > 0 && (
             <section className="pt-6 border-t border-[var(--border-subtle)] space-y-4">
               <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">
-                Related Intelligence Dossiers
+                Related Intelligence Reports
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {relatedReports.map((rel) => (
@@ -882,7 +882,7 @@ export const ReportDetailPage: React.FC = () => {
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         title="Complete Institutional License Order"
-        subtitle={`${report.reportCode} • ${selectedTier} • Phase 1 Simulated Checkout`}
+        subtitle={`${report.reportCode} â€¢ ${selectedTier} â€¢ Phase 1 Simulated Checkout`}
       >
         <form onSubmit={handleCheckoutSubmit} className="space-y-4">
           <div className="p-4 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-between gap-4">

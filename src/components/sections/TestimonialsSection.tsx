@@ -84,7 +84,7 @@ const ROW_TWO: TestimonialItem[] = [
   {
     id: 't-6',
     quote:
-      'UVMR’s 4-stage methodology vetting guarantees that every syndicated dossier on the marketplace holds up to institutional boardroom scrutiny.',
+      'UVMRâ€™s 4-stage methodology vetting guarantees that every syndicated report on the marketplace holds up to institutional boardroom scrutiny.',
     author: 'David Chen',
     role: 'Managing Analyst',
     company: 'Nexus Silicon Research',
@@ -110,7 +110,7 @@ const TestimonialCard: React.FC<{ item: TestimonialItem }> = ({ item }) => (
       </div>
 
       <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-        “{item.quote}”
+        â€œ{item.quote}â€
       </p>
     </div>
 
@@ -155,13 +155,7 @@ export const TestimonialsSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <MagicCard className="p-3.5">
-                <span className="text-[0.65rem] uppercase tracking-wider text-[var(--text-muted)] block">
-                  Privacy SLA
-                </span>
-                <NumberTicker value={99.4} decimals={1} suffix="%" className="text-xl font-bold text-[var(--accent-emerald)]" />
-              </MagicCard>
+            <div className="grid grid-cols-2 gap-3">
               <MagicCard className="p-3.5">
                 <span className="text-[0.65rem] uppercase tracking-wider text-[var(--text-muted)] block">
                   Avg Rating
@@ -182,14 +176,11 @@ export const TestimonialsSection: React.FC = () => {
               <div className="p-6 sm:p-8 h-full flex flex-col justify-between gap-6 uvmr-liquid-glass rounded-2xl">
                 <div className="flex items-center justify-between">
                   <Quote className="w-8 h-8 text-[var(--text-muted)] opacity-75" />
-                  <span className="text-[0.68rem] font-mono-telemetry px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-bold">
-                    FEATURED ENTERPRISE CASE (MOCK)
-                  </span>
                 </div>
 
                 <blockquote className="text-lg sm:text-2xl font-editorial text-[var(--text-primary)] leading-snug">
-                  “Consolidating third-party syndicated studies alongside UVMR Research Studio’s bottom-up econometric
-                  models gave our investment committee a single auditable source of truth across 15 industries.”
+                  â€œConsolidating third-party syndicated studies alongside UVMR Research Studioâ€™s bottom-up econometric
+                  models gave our investment committee a single auditable source of truth across 15 industries.â€
                 </blockquote>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[var(--border-subtle)]">

@@ -145,7 +145,7 @@ export const AdminDashboardPage: React.FC = () => {
       return {
         label: p.name,
         value: pubSales + count * 1200,
-        displayValue: `$${(pubSales + count * 1200).toLocaleString()} (${count} dossiers)`,
+        displayValue: `$${(pubSales + count * 1200).toLocaleString()} (${count} reports)`,
         color: p.accentHex,
       };
     })

@@ -72,7 +72,7 @@ export const CustomResearchPage: React.FC = () => {
             </h1>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
               When off-the-shelf syndicated studies lack the country granularity, SKU segmentation, or primary interview
-              depth your investment committee requires, UVMR Research Studio delivers custom econometric dossiers in 2–5 weeks.
+              depth your investment committee requires, UVMR Research Studio delivers custom econometric reports in 2â€“5 weeks.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -183,7 +183,7 @@ export const CustomResearchPage: React.FC = () => {
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe target geographies, horizon (e.g. 2026–2032), key questions, and desired deliverables..."
+                  placeholder="Describe target geographies, horizon (e.g. 2026â€“2032), key questions, and desired deliverables..."
                   className="uvmr-textarea"
                 />
               </div>
@@ -206,7 +206,7 @@ export const CustomResearchPage: React.FC = () => {
 export const AboutUsPage: React.FC = () => (
   <div className="space-y-12 py-8 sm:py-12">
     <SeoHead
-      title="About Us | UVMR Group — Institutional B2B Market Research Platform"
+      title="About Us | UVMR Group â€” Institutional B2B Market Research Platform"
       description="Learn how UVMR Group solves market research fragmentation via our 4-stage publisher vetting protocol and UVMR Research Studio."
       canonical="https://uvmrgroup.com/about-us"
     />
@@ -222,7 +222,7 @@ export const AboutUsPage: React.FC = () => (
           </h1>
           <p className="text-base text-[var(--text-secondary)] leading-relaxed">
             UVMR Group bridges fragmented global syndicated research publishing with institutional enterprise procurement.
-            We pair a neutral multi-publisher marketplace with our internal UVMR Research Studio — ensuring strategic
+            We pair a neutral multi-publisher marketplace with our internal UVMR Research Studio â€” ensuring strategic
             decision-makers compare methodologies transparently under strict confidentiality.
           </p>
         </div>
@@ -258,7 +258,7 @@ export const AboutUsPage: React.FC = () => (
               Neutral, Confidential &amp; Centralized (UVMR)
             </h3>
             <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
-              <li>&bull; 120+ vetted publisher catalogs + UVMR Original dossiers in one interface.</li>
+              <li>&bull; 120+ vetted publisher catalogs + UVMR Original reports in one interface.</li>
               <li>&bull; Standardized taxonomy, AEO/Dataset schemas &amp; transparent licensing.</li>
               <li>&bull; Institutional Procurement Firewall protecting corporate buyer identity.</li>
             </ul>
@@ -425,7 +425,7 @@ export const LegalPage: React.FC<{ docType: 'privacy' | 'terms' | 'security' }> 
       sections: [
         {
           h: '1. Institutional Confidentiality & Procurement Firewall',
-          p: 'UVMR Group processes corporate contact data strictly to fulfill report licensing, sample evaluation, and custom research engagements. Search history and dossier inquiries remain compartmentalized from third-party publishers unless an authorized delivery requires license registration.',
+          p: 'UVMR Group processes corporate contact data strictly to fulfill report licensing, sample evaluation, and custom research engagements. Search history and report inquiries remain compartmentalized from third-party publishers unless an authorized delivery requires license registration.',
         },
         {
           h: '2. Cookies & Local Preferences',
@@ -488,12 +488,12 @@ export const LegalPage: React.FC<{ docType: 'privacy' | 'terms' | 'security' }> 
 
 export const NotFoundPage: React.FC = () => (
   <div className="max-w-3xl mx-auto px-4 py-16 sm:py-24 text-center space-y-6">
-    <SeoHead title="404 — Intelligence Page Not Found | UVMR Group" description="Requested page not found." robots="noindex, nofollow" />
+    <SeoHead title="404 â€” Intelligence Page Not Found | UVMR Group" description="Requested page not found." robots="noindex, nofollow" />
     <span className="inline-block px-3 py-1 rounded-full bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] font-mono-telemetry text-xs font-bold">
       HTTP 404 &bull; ROUTE NOT FOUND
     </span>
     <h1 className="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)]">
-      Dossier or Page Not Found
+      Report or Page Not Found
     </h1>
     <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-lg mx-auto">
       The requested market report, publisher storefront, or workspace route could not be located.

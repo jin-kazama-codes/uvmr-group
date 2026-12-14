@@ -104,7 +104,7 @@ export const AdminLeadsPage: React.FC = () => {
           value={l.status}
           onChange={(e) => {
             updateLeadStatus(l.id, e.target.value as LeadEnquiry['status']);
-            pushToast({ title: 'Lead Status Updated', description: `#${l.serialNo} → ${e.target.value}` });
+            pushToast({ title: 'Lead Status Updated', description: `#${l.serialNo} â†’ ${e.target.value}` });
           }}
           className="uvmr-select !w-auto !min-h-[32px] !py-1 text-xs font-semibold"
         >
@@ -151,7 +151,7 @@ export const AdminLeadsPage: React.FC = () => {
       <SeoHead title="Leads & Enquiries CRM | UVMR Admin" description="Centralized sample, brochure, and advisory enquiries." />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">CRM — All Leads &amp; Enquiries</h1>
+          <h1 className="text-2xl font-display font-bold">CRM â€” All Leads &amp; Enquiries</h1>
           <p className="text-xs text-[var(--text-muted)]">
             Every frontend Sample Request, Brochure Download, Contact, and Custom Research brief streams here live.
           </p>
@@ -191,8 +191,8 @@ export const AdminLeadsPage: React.FC = () => {
       <ModalDialog
         open={Boolean(inspectLead)}
         onClose={() => setInspectLead(null)}
-        title={`Lead #${inspectLead?.serialNo} — ${inspectLead?.company}`}
-        subtitle={`${inspectLead?.type} • ${inspectLead?.createdAt.slice(0, 10)}`}
+        title={`Lead #${inspectLead?.serialNo} â€” ${inspectLead?.company}`}
+        subtitle={`${inspectLead?.type} â€¢ ${inspectLead?.createdAt.slice(0, 10)}`}
       >
         {inspectLead && (
           <div className="space-y-4 text-xs sm:text-sm">
@@ -407,7 +407,7 @@ export const AdminPipelinePage: React.FC = () => {
                         value={opp.stage}
                         onChange={(e) => {
                           moveOpportunityStage(opp.id, e.target.value as PipelineStage);
-                          pushToast({ title: 'Deal Moved', description: `${opp.title} → ${e.target.value}` });
+                          pushToast({ title: 'Deal Moved', description: `${opp.title} â†’ ${e.target.value}` });
                         }}
                         className="uvmr-select !min-h-[30px] !py-0.5 text-[0.7rem]"
                       >
@@ -488,7 +488,7 @@ export const AdminOrdersPage: React.FC = () => {
     },
     {
       key: 'report',
-      header: 'Dossier & License',
+      header: 'Report & License',
       render: (o) => (
         <div className="text-xs max-w-[240px]">
           <p className="font-semibold truncate">{o.reportCode}: {o.reportTitle}</p>
@@ -511,7 +511,7 @@ export const AdminOrdersPage: React.FC = () => {
           value={o.paymentStatus}
           onChange={(e) => {
             updateOrderStatus(o.id, e.target.value as Order['paymentStatus']);
-            pushToast({ title: 'Order Updated', description: `${o.orderNumber} → ${e.target.value}` });
+            pushToast({ title: 'Order Updated', description: `${o.orderNumber} â†’ ${e.target.value}` });
           }}
           className="uvmr-select !w-auto !min-h-[32px] !py-1 text-xs font-semibold"
         >

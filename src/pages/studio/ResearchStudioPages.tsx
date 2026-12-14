@@ -130,7 +130,7 @@ export const StudioDashboardPage: React.FC = () => {
 
         <div className="lg:col-span-7 uvmr-card p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-display font-bold">Active Research Dossiers</h2>
+            <h2 className="text-base font-display font-bold">Active Research Reports</h2>
             <Link to="/studio/projects" className="text-xs font-semibold text-[var(--accent-crimson)] hover:underline">
               All Projects &rarr;
             </Link>
@@ -310,7 +310,7 @@ export const StudioCreateProjectPage: React.FC = () => {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <SeoHead title="Create Research Project | UVMR Studio" description="Initialize new UVMR original research dossier." />
+      <SeoHead title="Create Research Project | UVMR Studio" description="Initialize new UVMR original research report." />
       <div>
         <StatusBadge tone="crimson">Stage 1: Research Initiation</StatusBadge>
         <h1 className="mt-1.5 text-2xl font-display font-bold">Create Internal Research Project</h1>
@@ -318,7 +318,7 @@ export const StudioCreateProjectPage: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="uvmr-card p-6 space-y-5">
         <div>
-          <label className="block text-xs font-semibold mb-1">Research Dossier Title *</label>
+          <label className="block text-xs font-semibold mb-1">Research Report Title *</label>
           <input
             required
             value={title}
@@ -514,7 +514,7 @@ export const StudioApprovalsQueuePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <SeoHead title="Editorial Approval Queue | UVMR Studio" description="Approve and publish internal research dossiers." />
+      <SeoHead title="Editorial Approval Queue | UVMR Studio" description="Approve and publish internal research reports." />
       <h1 className="text-2xl font-display font-bold">Editorial Review &amp; Approval Queue</h1>
       <div className="space-y-3">
         {state.studioProjects.map((p) => (

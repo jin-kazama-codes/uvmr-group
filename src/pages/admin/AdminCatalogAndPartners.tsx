@@ -179,7 +179,7 @@ export const AdminReportsPage: React.FC = () => {
       <ModalDialog
         open={Boolean(faqReport)}
         onClose={() => setFaqReport(null)}
-        title={`Manage FAQs — ${faqReport?.reportCode || ''}`}
+        title={`Manage FAQs â€” ${faqReport?.reportCode || ''}`}
         subtitle={faqReport?.title}
       >
         {faqReport && (
@@ -317,7 +317,7 @@ export const AdminPublishersPage: React.FC = () => {
     },
     {
       key: 'reports',
-      header: 'Live Dossiers',
+      header: 'Live Reports',
       render: (p) => (
         <span className="font-mono-telemetry">
           {state.reports.filter((r) => r.publisherId === p.id).length} (+{p.legacyCatalogCount})
@@ -571,7 +571,7 @@ export const AdminPublisherAgreementsPage: React.FC = () => {
                 <td className="font-mono-telemetry font-bold">{p.contractNumber}</td>
                 <th className="font-semibold text-[var(--text-primary)]">{p.name}</th>
                 <td>{p.legalName}</td>
-                <td className="font-mono-telemetry text-xs">{formatDateShort(p.contractStart)} – {formatDateShort(p.contractEnd)}</td>
+                <td className="font-mono-telemetry text-xs">{formatDateShort(p.contractStart)} â€“ {formatDateShort(p.contractEnd)}</td>
                 <td className="font-mono-telemetry font-bold">{p.commissionRate}%</td>
                 <td>
                   <StatusBadge tone={p.agreementStatus === 'active' ? 'emerald' : 'amber'}>

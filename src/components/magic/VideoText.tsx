@@ -48,11 +48,8 @@ export const VideoText: React.FC<{
     const ro = new ResizeObserver(syncSize);
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
-    // Ensure Space Grotesk webfont is loaded before drawing text mask
-    let fontLoaded = false;
-    document.fonts?.ready?.then(() => {
-      fontLoaded = true;
-    });
+    // Ensure Plus Jakarta Sans webfont is loaded before drawing text mask
+    document.fonts?.ready?.catch(() => {});
 
     let t = 0;
     let raf = 0;
@@ -110,9 +107,7 @@ export const VideoText: React.FC<{
       const fontSize = Math.round(
         Math.min(cssH * 0.66, (cssW * 0.92) / Math.max(text.length * 0.62, 1)) * dpr
       );
-      const fontFamily = fontLoaded
-        ? '"Space Grotesk", "Plus Jakarta Sans", sans-serif'
-        : '"Plus Jakarta Sans", sans-serif';
+      const fontFamily = '"Plus Jakarta Sans", sans-serif';
       ctx.font = `700 ${fontSize}px ${fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

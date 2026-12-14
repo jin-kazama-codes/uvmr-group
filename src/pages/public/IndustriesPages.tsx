@@ -256,7 +256,7 @@ export const IndustryDetailPage: React.FC = () => {
         </div>
         <div className="uvmr-card p-5">
           <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-            <Globe2 className="w-4 h-4 text-[var(--text-muted)]" /> Live Marketplace Dossiers
+            <Globe2 className="w-4 h-4 text-[var(--text-muted)]" /> Live Marketplace Reports
           </dt>
           <dd className="mt-1 text-2xl font-mono-telemetry font-bold text-[var(--text-primary)]">
             {sectorReports.length} Published
@@ -268,7 +268,7 @@ export const IndustryDetailPage: React.FC = () => {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-            {industry.name} Research Dossiers
+            {industry.name} Research Reports
           </h2>
           <Link
             to={`/reports?industry=${industry.slug}`}
@@ -280,7 +280,7 @@ export const IndustryDetailPage: React.FC = () => {
 
         {sectorReports.length === 0 ? (
           <EmptyState
-            title="Live Catalog Dossiers Coming Soon"
+            title="Live Catalog Reports Coming Soon"
             description="Browse our full catalog or commission a custom research study in this sector."
             action={
               <Link

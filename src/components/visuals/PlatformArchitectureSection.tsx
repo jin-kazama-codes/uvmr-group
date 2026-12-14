@@ -69,7 +69,7 @@ export const PlatformArchitectureSection: React.FC = () => {
         <div className="space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <StatusBadge tone="neutral">
+              <StatusBadge tone="crimson" dot className="px-3 py-1 font-bold tracking-wider">
                 <HyperText text="WHY CHOOSE UVMR GROUP" className="text-[0.68rem]" />
               </StatusBadge>
               <h2 className="mt-2.5 text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
@@ -149,10 +149,10 @@ export const PlatformArchitectureSection: React.FC = () => {
         {/* Block 2: Trust Pillars */}
         <div className="pt-8 border-t border-[var(--border-subtle)] space-y-6">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-              Institutional Governance
-            </span>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
+            <StatusBadge tone="crimson" dot className="px-3 py-1 font-bold tracking-wider">
+              <HyperText text="WHY TRUST US" className="text-[0.68rem]" />
+            </StatusBadge>
+            <h2 className="mt-2.5 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
               Reliable, <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Confidential</span> &amp; Transparent
             </h2>
           </div>

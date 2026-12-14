@@ -349,7 +349,7 @@ export const AdminIndustriesPage: React.FC = () => {
                     }}
                     className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] text-xs font-semibold"
                   >
-                    {ind.featured ? 'Featured ✓' : 'Standard'}
+                    {ind.featured ? 'Featured âœ“' : 'Standard'}
                   </button>
                 </td>
               </tr>
@@ -372,7 +372,7 @@ export const AdminDatasetsPage: React.FC = () => {
       <div>
         <h1 className="text-2xl font-display font-bold">Dataset Catalogue &amp; Google Dataset Schema Manager</h1>
         <p className="text-xs text-[var(--text-muted)]">
-          Manage structured dataset metadata emitted inside each dossier’s JSON-LD for Google Dataset Search &amp; Phase 2 AI indexing.
+          Manage structured dataset metadata emitted inside each reportâ€™s JSON-LD for Google Dataset Search &amp; Phase 2 AI indexing.
         </p>
       </div>
 
@@ -536,7 +536,7 @@ export const AdminSeoSitemapPage: React.FC = () => {
               changefreq: 'weekly',
               lastmod: new Date().toISOString().slice(0, 10),
             });
-            pushToast({ title: 'URL Added to Sitemap', description: `${newLoc} → ${activeBucket}` });
+            pushToast({ title: 'URL Added to Sitemap', description: `${newLoc} â†’ ${activeBucket}` });
           }}
           className="flex flex-col sm:flex-row gap-2"
         >
@@ -629,7 +629,7 @@ export const AdminSeoSitemapPage: React.FC = () => {
             });
             setNewSrc('');
             setNewTgt('');
-            pushToast({ title: '301 Redirect Added', description: `${newSrc} → ${newTgt}` });
+            pushToast({ title: '301 Redirect Added', description: `${newSrc} â†’ ${newTgt}` });
           }}
           className="grid grid-cols-1 sm:grid-cols-3 gap-2"
         >
@@ -718,7 +718,7 @@ export const AdminUsersPage: React.FC = () => {
                     onClick={() => {
                       const nextStatus = u.status === 'Active' ? 'Suspended' : 'Active';
                       saveUser({ ...u, status: nextStatus });
-                      pushToast({ title: 'User Updated', description: `${u.name} → ${nextStatus}` });
+                      pushToast({ title: 'User Updated', description: `${u.name} â†’ ${nextStatus}` });
                     }}
                   >
                     <StatusBadge tone={u.status === 'Active' ? 'emerald' : 'crimson'}>{u.status}</StatusBadge>

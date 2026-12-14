@@ -7,8 +7,6 @@ import {
   ChevronRight,
   FileText,
   Layers,
-  Sparkles,
-  TrendingUp,
 } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import type { Industry, MacroCluster } from '../../types/domain';
@@ -156,7 +154,7 @@ export const IndustriesShowcaseSection: React.FC = () => {
             </h2>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
               Select a macro cluster or inspect any sector telemetry node below for market valuations, growth velocity,
-              and syndicated dossiers.
+              and syndicated reports.
             </p>
           </div>
 
@@ -266,17 +264,6 @@ export const IndustriesShowcaseSection: React.FC = () => {
                       aria-hidden="true"
                       className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-white/45 rounded-br"
                     />
-
-                    <div className="absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 text-[0.7rem] font-mono-telemetry font-semibold text-white">
-                        <Sparkles className="w-3 h-3 text-slate-300" />
-                        {activeIndustry.marketSizeHighlight} Global Market
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-emerald-400/35 text-[0.7rem] font-mono-telemetry font-bold text-emerald-300">
-                        <TrendingUp className="w-3 h-3" />
-                        {activeIndustry.cagrHighlight} CAGR
-                      </span>
-                    </div>
                   </div>
 
                   {/* Editorial Content & Live Telemetry */}
@@ -290,31 +277,13 @@ export const IndustriesShowcaseSection: React.FC = () => {
                       </p>
                     </div>
 
-                    {/* 3-Box Telemetry Benchmark Strip */}
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div className="uvmr-liquid-glass rounded-xl p-3 border border-[var(--border-subtle)]">
-                        <div className="text-[0.62rem] font-mono-telemetry uppercase tracking-wider text-[var(--text-muted)]">
-                          Valuation
-                        </div>
-                        <div className="mt-1 text-base font-display font-bold text-[var(--text-primary)]">
-                          {activeIndustry.marketSizeHighlight}
-                        </div>
+                    {/* Reports Count Box */}
+                    <div className="uvmr-liquid-glass rounded-xl p-3 border border-[var(--border-subtle)] flex items-center justify-between">
+                      <div className="text-[0.62rem] font-mono-telemetry uppercase tracking-wider text-[var(--text-muted)]">
+                        Reports
                       </div>
-                      <div className="uvmr-liquid-glass rounded-xl p-3 border border-[var(--border-subtle)]">
-                        <div className="text-[0.62rem] font-mono-telemetry uppercase tracking-wider text-[var(--text-muted)]">
-                          Growth Rate
-                        </div>
-                        <div className="mt-1 text-base font-display font-bold text-[var(--accent-emerald)]">
-                          {activeIndustry.cagrHighlight}
-                        </div>
-                      </div>
-                      <div className="uvmr-liquid-glass rounded-xl p-3 border border-[var(--border-subtle)]">
-                        <div className="text-[0.62rem] font-mono-telemetry uppercase tracking-wider text-[var(--text-muted)]">
-                          Dossiers
-                        </div>
-                        <div className="mt-1 text-base font-display font-bold text-[var(--text-primary)]">
-                          <NumberTicker value={activeTotalReports} />
-                        </div>
+                      <div className="text-base font-display font-bold text-[var(--text-primary)]">
+                        <NumberTicker value={activeTotalReports} />
                       </div>
                     </div>
 
@@ -331,10 +300,10 @@ export const IndustriesShowcaseSection: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Indexed Coverage / Live Dossiers Preview (fills remaining vertical space cleanly) */}
+                  {/* Indexed Coverage / Live Reports Preview (fills remaining vertical space cleanly) */}
                   <div className="flex-1 flex flex-col justify-end gap-2 pt-1">
                     <div className="text-[0.64rem] font-mono-telemetry uppercase tracking-wider text-[var(--text-muted)]">
-                      {activeSectorReports.length > 0 ? 'Live Indexed Dossiers' : 'Sector Research Scope'}
+                      {activeSectorReports.length > 0 ? 'Live Indexed Reports' : 'Sector Research Scope'}
                     </div>
                     {activeSectorReports.length > 0 ? (
                       <div className="space-y-2">
@@ -349,9 +318,6 @@ export const IndustriesShowcaseSection: React.FC = () => {
                               <span className="text-xs font-medium text-[var(--text-primary)] truncate">
                                 {rep.title}
                               </span>
-                            </span>
-                            <span className="text-[0.68rem] font-mono-telemetry font-bold text-[var(--accent-emerald)] shrink-0">
-                              {rep.cagr}
                             </span>
                           </Link>
                         ))}
@@ -389,15 +355,15 @@ export const IndustriesShowcaseSection: React.FC = () => {
           {/* RIGHT: 15 LIQUID GLASS BENTO SECTOR NODES */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              {/* <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
                 <Layers className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-                <span>Hover or focus a sector node to preview benchmarks · Click to browse its reports</span>
-              </p>
+                <span>Hover or focus a sector node to preview benchmarks Â· Click to browse its reports</span>
+              </p> */}
               <Link
                 to="/industries"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-crimson)] transition-colors"
               >
-                View Full 15-Sector Directory
+                View Full 15-Industry Directory
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -420,7 +386,7 @@ export const IndustriesShowcaseSection: React.FC = () => {
                         ? 'opacity-100 scale-100 hover:-translate-y-0.5'
                         : 'opacity-25 saturate-0 blur-[1px] scale-[0.98]',
                       isActive &&
-                        'ring-1 ring-[var(--accent-crimson)]/55 border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 shadow-[var(--shadow-md)]'
+                      'ring-1 ring-[var(--accent-crimson)]/55 border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 shadow-[var(--shadow-md)]'
                     )}
                   >
                     {/* Non-color active structural indicator bar */}
@@ -449,12 +415,10 @@ export const IndustriesShowcaseSection: React.FC = () => {
                           />
                         </div>
 
-                        <div className="flex flex-col items-end gap-0.5 text-right min-w-0">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--accent-emerald-soft)] text-[var(--accent-emerald)] font-mono-telemetry text-[0.66rem] font-bold">
-                            +{ind.cagrHighlight}
-                          </span>
-                          <span className="font-mono-telemetry text-[0.66rem] text-[var(--text-muted)]">
-                            {ind.marketSizeHighlight}
+                        <div className="flex items-center justify-end text-right min-w-0">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-mono-telemetry text-[0.68rem] font-semibold">
+                            <span aria-hidden="true" className={cn('w-1.5 h-1.5 rounded-full shrink-0', meta.dotClass)} />
+                            {totalCount} Reports
                           </span>
                         </div>
                       </div>
@@ -470,11 +434,7 @@ export const IndustriesShowcaseSection: React.FC = () => {
                       </div>
 
                       {/* Footer Telemetry */}
-                      <div className="pt-2 border-t border-[var(--border-subtle)]/75 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-mono-telemetry font-semibold text-[var(--text-secondary)]">
-                          <span aria-hidden="true" className={cn('w-1.5 h-1.5 rounded-full shrink-0', meta.dotClass)} />
-                          {totalCount} Reports
-                        </span>
+                      <div className="pt-2 border-t border-[var(--border-subtle)]/75 flex items-center justify-end gap-2">
                         <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-[var(--text-muted)] group-hover:text-[var(--accent-emerald)] transition-colors">
                           {isActive ? 'Inspecting' : 'Open'}
                           <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />

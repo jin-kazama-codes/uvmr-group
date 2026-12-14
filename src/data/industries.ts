@@ -59,7 +59,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     description:
       'Institutional wealth tech, real-time cross-border payment rails, embedded commercial insurance, and regulatory AI compliance.',
     themes: ['Embedded FinTech', 'Cross-Border Rails', 'InsurTech Underwriting', 'Core Banking Cloud'],
-    itemListDescription: 'Banking, financial services, payments infrastructure, and insurance intelligence dossiers.',
+    itemListDescription: 'Banking, financial services, payments infrastructure, and insurance intelligence reports.',
     marketSizeHighlight: '$1.42T',
     cagrHighlight: '9.8%',
     featured: true,
@@ -155,7 +155,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     description:
       'Functional nutrition, cold-chain frozen foods, precision fermentation proteins, and clean-label beverage formulations.',
     themes: ['Functional Beverages', 'Precision Fermentation', 'Frozen Supply Chains', 'Clean-Label'],
-    itemListDescription: 'Global food processing, beverage innovation, and ingredient market dossiers.',
+    itemListDescription: 'Global food processing, beverage innovation, and ingredient market reports.',
     marketSizeHighlight: '$1.31T',
     cagrHighlight: '7.1%',
     featured: true,
@@ -235,7 +235,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     description:
       'Multi-modal freight corridors, automated Grade-A warehousing, temperature-controlled 3PL networks, and port electrification.',
     themes: ['Cold-Chain 3PL', 'Automated Warehousing', 'Maritime Electrification', 'Nearshoring Corridors'],
-    itemListDescription: 'Freight forwarding, warehousing infrastructure, and supply chain logistics dossiers.',
+    itemListDescription: 'Freight forwarding, warehousing infrastructure, and supply chain logistics reports.',
     marketSizeHighlight: '$1.56T',
     cagrHighlight: '8.35%',
     featured: true,

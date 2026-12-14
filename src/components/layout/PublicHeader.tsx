@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Building2,
-  Check,
   ChevronDown,
   FlaskConical,
   LayoutDashboard,
@@ -13,24 +12,20 @@ import {
   X,
 } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
-import type { CurrencyCode } from '../../types/domain';
-import { CURRENCY_CONFIG, cn } from '../../utils/format';
+import { cn } from '../../utils/format';
 import { BrandLogo } from '../ui/BrandLogo';
-import { ThemeToggle } from '../ui/ThemeToggle';
 
 export const PublicHeader: React.FC = () => {
-  const { state, setCurrency } = usePlatform();
+  const { state } = usePlatform();
   const navigate = useNavigate();
   const [megaOpen, setMegaOpen] = useState(false);
   const [megaSearch, setMegaSearch] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileIndOpen, setMobileIndOpen] = useState(false);
   const [portalMenuOpen, setPortalMenuOpen] = useState(false);
-  const [currencyOpen, setCurrencyOpen] = useState(false);
 
   const megaRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
-  const currencyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -38,7 +33,6 @@ export const PublicHeader: React.FC = () => {
         setMegaOpen(false);
         setMobileOpen(false);
         setPortalMenuOpen(false);
-        setCurrencyOpen(false);
       }
     };
     const onClickOutside = (e: MouseEvent) => {
@@ -48,9 +42,6 @@ export const PublicHeader: React.FC = () => {
       }
       if (portalRef.current && !portalRef.current.contains(target)) {
         setPortalMenuOpen(false);
-      }
-      if (currencyRef.current && !currencyRef.current.contains(target)) {
-        setCurrencyOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -83,8 +74,8 @@ export const PublicHeader: React.FC = () => {
           <BrandLogo subtitle="PUBLISHER PARTNER" size="md" />
         </Link>
 
-        {/* Center/Left Primary Nav (Desktop) */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5">
+        {/* Right-Aligned Primary Nav (Desktop) */}
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 ml-auto">
           <NavLink to="/reports" className={navLinkClass}>
             Reports
           </NavLink>
@@ -195,17 +186,11 @@ export const PublicHeader: React.FC = () => {
             )}
           </div>
 
-          <NavLink to="/publishers" className={navLinkClass}>
-            Publishers
-          </NavLink>
           <NavLink to="/insights" className={navLinkClass}>
             Insights
           </NavLink>
           <NavLink to="/blogs" className={navLinkClass}>
             Blogs
-          </NavLink>
-          <NavLink to="/custom-research" className={navLinkClass}>
-            Custom Research
           </NavLink>
           <NavLink to="/about-us" className={navLinkClass}>
             About Us
@@ -217,55 +202,6 @@ export const PublicHeader: React.FC = () => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Custom Liquid Glass Currency Dropdown */}
-          <div ref={currencyRef} className="relative hidden sm:block">
-            <button
-              type="button"
-              onClick={() => setCurrencyOpen((v) => !v)}
-              aria-expanded={currencyOpen}
-              aria-label="Currency selector"
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] font-display text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-subtle)] transition-colors"
-            >
-              <span>{CURRENCY_CONFIG[state.currency].label}</span>
-              <ChevronDown className={cn('w-3.5 h-3.5 opacity-65 transition-transform', currencyOpen && 'rotate-180')} />
-            </button>
-
-            {currencyOpen && (
-              <div
-                role="listbox"
-                aria-label="Select display currency"
-                className="absolute right-0 mt-2 w-40 uvmr-liquid-glass-strong rounded-xl shadow-[var(--shadow-lg)] p-1.5 z-50"
-              >
-                {(Object.keys(CURRENCY_CONFIG) as CurrencyCode[]).map((code) => {
-                  const selected = state.currency === code;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      onClick={() => {
-                        setCurrency(code);
-                        setCurrencyOpen(false);
-                      }}
-                      className={cn(
-                        'w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg font-display text-xs transition-colors',
-                        selected
-                          ? 'bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] font-semibold'
-                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] font-medium'
-                      )}
-                    >
-                      <span>{CURRENCY_CONFIG[code].label}</span>
-                      {selected && <Check className="w-3.5 h-3.5" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <ThemeToggle compact />
-
           {/* Portal / Account Dropdown */}
           <div ref={portalRef} className="relative hidden sm:block">
             <button
@@ -357,17 +293,11 @@ export const PublicHeader: React.FC = () => {
             <Link to="/reports" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 rounded-lg bg-[var(--bg-subtle)] text-sm font-semibold">
               Reports
             </Link>
-            <Link to="/publishers" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 rounded-lg bg-[var(--bg-subtle)] text-sm font-semibold">
-              Publishers
-            </Link>
             <Link to="/insights" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 rounded-lg bg-[var(--bg-subtle)] text-sm font-semibold">
               Insights
             </Link>
             <Link to="/blogs" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 rounded-lg bg-[var(--bg-subtle)] text-sm font-semibold">
               Blogs
-            </Link>
-            <Link to="/custom-research" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 rounded-lg bg-[var(--bg-subtle)] text-sm font-semibold">
-              Custom Research
             </Link>
             <Link to="/about-us" onClick={() => setMobileOpen(false)} className="px-3 py-2.5 rounded-lg bg-[var(--bg-subtle)] text-sm font-semibold">
               About Us
