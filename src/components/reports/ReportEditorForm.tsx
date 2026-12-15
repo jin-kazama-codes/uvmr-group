@@ -79,13 +79,13 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
       coverImage: defaultInd?.image ?? '/assets/images/transportation-logistics.jpg',
       status: mode === 'admin' ? 'published' : 'pending_review',
       popularityScore: 80,
-      historicalPeriod: '2021 – 2025',
+      historicalPeriod: '2021 â€“ 2025',
       baseYear: '2025',
       baseYearValue: 'US$ 42.5 Bn',
       forecastYear: '2032',
       forecastValue: 'US$ 96.8 Bn',
       cagr: '12.48%',
-      studyHorizon: '2021 – 2032',
+      studyHorizon: '2021 â€“ 2032',
       aeoBrief: '',
       executiveOverview: '',
       marketStatsOverview: 'Annual simulated market sizing trajectory.',
@@ -116,8 +116,8 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
         { name: 'Tier-1 Incumbent Leader (Mock)', headquarters: 'USA', marketSharePct: 22.5, specialty: 'Enterprise Scale', tier: 'Tier 1 Leader' },
       ],
       toc: [
-        { number: '1', title: 'Executive Overview & Market Bridge', sections: ['1.1 Scope', '1.2 Macro Sizing'], pages: 'pp. 1–24' },
-        { number: '2', title: 'Forecast Statistics & Regional Attribution', sections: ['2.1 Base vs Bull Models'], pages: 'pp. 25–110' },
+        { number: '1', title: 'Executive Overview & Market Bridge', sections: ['1.1 Scope', '1.2 Macro Sizing'], pages: 'pp. 1â€“24' },
+        { number: '2', title: 'Forecast Statistics & Regional Attribution', sections: ['2.1 Base vs Bull Models'], pages: 'pp. 25â€“110' },
       ],
       methodology: 'UVMR 4-tier primary interview & econometric triangulation framework.',
       faqs: [
@@ -206,7 +206,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
           className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--accent-cyan)]"
         >
           <Eye className="w-3.5 h-3.5 text-[var(--accent-cyan)]" />
-          <span>Live Dossier Preview</span>
+          <span>Live Report Preview</span>
         </button>
       </div>
 
@@ -634,7 +634,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
                           number: String(form.toc.length + 1),
                           title: 'New Chapter Title',
                           sections: ['Section 1.1 Overview'],
-                          pages: 'pp. 1–20',
+                          pages: 'pp. 1â€“20',
                         },
                       ],
                     })
@@ -958,8 +958,8 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
       <ModalDialog
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
-        title={form.title || 'Untitled Report Dossier'}
-        subtitle={`${form.reportCode} • ${form.geography} • ${form.status.toUpperCase()}`}
+        title={form.title || 'Untitled Report'}
+        subtitle={`${form.reportCode} â€¢ ${form.geography} â€¢ ${form.status.toUpperCase()}`}
         maxWidthClass="max-w-3xl"
       >
         <div className="space-y-4">

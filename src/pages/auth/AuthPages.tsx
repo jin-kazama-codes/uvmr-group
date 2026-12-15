@@ -98,7 +98,7 @@ export const LoginPage: React.FC = () => {
             Unified Access Across <AuroraText>Marketplace, Studio &amp; Liquid Glass CRM</AuroraText>.
           </h1>
           <p className="text-sm text-slate-300 leading-relaxed max-w-md">
-            Enterprise buyers manage purchased dossiers &amp; team seats; vetted publishers publish and track royalties;
+            Enterprise buyers manage purchased reports &amp; team seats; vetted publishers publish and track royalties;
             internal analysts author UVMR Research Studio models.
           </p>
         </div>
@@ -225,7 +225,7 @@ export const LoginPage: React.FC = () => {
                   <FlaskConical className="w-5 h-5 text-[var(--accent-emerald)] shrink-0" />
                   <div>
                     <span className="text-xs font-bold block text-[var(--text-primary)]">Research Studio</span>
-                    <span className="text-[0.68rem] text-[var(--text-muted)]">UVMR Original Dossiers</span>
+                    <span className="text-[0.68rem] text-[var(--text-muted)]">UVMR Original Reports</span>
                   </div>
                 </button>
               </MagicCard>

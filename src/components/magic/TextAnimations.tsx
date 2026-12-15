@@ -81,7 +81,7 @@ export const WordRotate: React.FC<{
   }, [words, intervalMs]);
 
   return (
-    <span className="inline-block overflow-hidden align-bottom">
+    <span className="inline-block overflow-hidden align-bottom pb-[0.14em] -mb-[0.14em]">
       <span key={words[index]} className={cn('inline-block uvmr-word-rotate-enter', className)}>
         {words[index]}
       </span>

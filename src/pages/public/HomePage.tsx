@@ -2,15 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  BookOpen,
-  Building2,
   Compass,
   FileText,
   Pause,
   Play,
   Search,
-  Sparkles,
-  TrendingUp,
 } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { cn } from '../../utils/format';
@@ -60,33 +56,42 @@ export const HomePage: React.FC = () => {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const suggestions = useMemo(() => {
+  const reportSuggestions = useMemo(() => {
     const q = heroQuery.trim().toLowerCase();
-    if (!q) {
-      return {
-        reports: publishedReports.slice(0, 3),
-        insights: publishedInsights.slice(0, 2),
-        blogs: publishedBlogs.slice(0, 2),
-      };
-    }
-    return {
-      reports: publishedReports
-        .filter(
-          (r) =>
-            r.title.toLowerCase().includes(q) ||
-            r.reportCode.toLowerCase().includes(q) ||
-            r.geography.toLowerCase().includes(q)
-        )
-        .slice(0, 4),
-      insights: publishedInsights.filter((i) => i.title.toLowerCase().includes(q)).slice(0, 2),
-      blogs: publishedBlogs.filter((b) => b.title.toLowerCase().includes(q)).slice(0, 2),
-    };
-  }, [heroQuery, publishedReports, publishedInsights, publishedBlogs]);
+    if (q.length < 2) return [];
+
+    const industryById = new Map(state.industries.map((i) => [i.id, i.name]));
+    const publisherById = new Map(state.publishers.map((p) => [p.id, p.name]));
+
+    return publishedReports
+      .filter((r) => {
+        const industryName = industryById.get(r.industryId) ?? '';
+        const publisherName = publisherById.get(r.publisherId) ?? '';
+        const hay = [
+          r.title,
+          r.subtitle,
+          r.reportCode,
+          r.geography,
+          r.aeoBrief,
+          r.seo?.metaTitle,
+          r.seo?.metaDescription,
+          industryName,
+          publisherName,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      })
+      .sort((a, b) => b.popularityScore - a.popularityScore)
+      .slice(0, 6);
+  }, [heroQuery, publishedReports, state.industries, state.publishers]);
 
   const handleHeroSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchFocused(false);
-    navigate(`/search?q=${encodeURIComponent(heroQuery.trim())}`);
+    const trimmed = heroQuery.trim();
+    navigate(trimmed ? `/reports?q=${encodeURIComponent(trimmed)}` : '/reports');
   };
 
   const homeSchema = useMemo(
@@ -117,28 +122,29 @@ export const HomePage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="UVMR Group — Global Market Intelligence Marketplace & Research Studio"
-        description="Explore verified syndicated research from 120+ vetted global publishers and proprietary UVMR Research Studio dossiers across 15 strategic industry verticals."
+        title="UVMR Group â€” Global Market Intelligence Marketplace & Research Studio"
+        description="Explore verified syndicated research from 120+ vetted global publishers and proprietary UVMR Research Studio reports across 15 strategic industry verticals."
         canonical="https://uvmrgroup.com/"
         jsonLd={homeSchema}
       />
 
       {/* 1. BEAMED 3D HERO SECTION (THREE.JS WAVE + PARTICLES + RIPPLE + TEXT ANIMATIONS) */}
-      <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-        {/* Three.js 3D Background Lattice */}
-        <HeroThreeField />
-        {/* Interactive Canvas Particles */}
-        <Particles quantity={48} className="opacity-75" />
+      <section className="relative z-20 overflow-x-clip border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+        {/* Background Lattice & Particles Clipped Within Hero */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <HeroThreeField />
+          <Particles quantity={48} className="opacity-75" />
+        </div>
 
-        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-10 sm:pb-16 lg:pt-10 lg:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Typography, Text Animations & Search Omnibar */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)]">
               <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] uvmr-pulse-dot shadow-[0_0_10px_var(--accent-emerald)]" />
-              <HyperText text="UVMR MARKETPLACE // STUDIO 2026" className="text-[0.7rem] tracking-wider" />
+              <HyperText text="UVMR GROUP // PUBLISHER PARTNER" className="text-[0.7rem] tracking-wider" />
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.7rem] font-display font-bold text-[var(--text-primary)] leading-[1.05] tracking-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.7rem] font-display font-bold text-[var(--text-primary)] leading-[1.14] tracking-tight">
               Precision{' '}
               <WordRotate
                 words={['Market Sizing', 'Supply Chains', 'Sovereign AI', 'Capital Flows']}
@@ -164,7 +170,7 @@ export const HomePage: React.FC = () => {
                     className="flex flex-col sm:flex-row gap-2 p-2 rounded-2xl uvmr-liquid-glass-strong"
                   >
                     <div className="relative flex-1 flex items-center">
-                      <Search className="w-5 h-5 text-[var(--accent-emerald)] absolute left-3.5 pointer-events-none" />
+                      <Search className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-emerald)] absolute left-3 sm:left-3.5 pointer-events-none" />
                       <label htmlFor="hero-global-search" className="visually-hidden">
                         Search reports, insights, blogs, or industry sectors
                       </label>
@@ -177,8 +183,8 @@ export const HomePage: React.FC = () => {
                           setHeroQuery(e.target.value);
                           setSearchFocused(true);
                         }}
-                        placeholder="Search India Logistics, BESS, PCB, Sovereign AI, UVMR-101..."
-                        className="w-full min-h-[48px] pl-11 pr-3 bg-transparent text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                        placeholder="Search market intelligence report"
+                        className="w-full min-h-[48px] pl-10 sm:pl-11 pr-2 bg-transparent text-[0.8125rem] sm:text-sm md:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                       />
                     </div>
                     <ShimmerButton type="submit" variant="crimson" className="shrink-0 !min-h-[48px] !px-6">
@@ -189,80 +195,43 @@ export const HomePage: React.FC = () => {
                 </search>
               </BorderBeam>
 
-              {searchFocused && (
+              {searchFocused && heroQuery.trim().length >= 2 && (
                 <div
                   role="region"
                   aria-label="Search suggestions"
-                  className="absolute left-0 right-0 mt-2.5 uvmr-liquid-glass-strong rounded-2xl p-4 z-50 space-y-4 max-h-[70dvh] overflow-y-auto shadow-[var(--shadow-lg)]"
+                  className="absolute left-0 right-0 mt-2.5 uvmr-liquid-glass-strong rounded-2xl p-4 z-50 space-y-2 shadow-[var(--shadow-lg)]"
                 >
-                  {suggestions.reports.length > 0 && (
-                    <div>
-                      <p className="text-[0.68rem] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2 flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-[var(--accent-crimson)]" />
-                        Market Research Reports
-                      </p>
-                      <div className="space-y-1">
-                        {suggestions.reports.map((r) => (
-                          <Link
-                            key={r.id}
-                            to={`/reports/${r.slug}`}
-                            onClick={() => setSearchFocused(false)}
-                            className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-[var(--accent-emerald-soft)] transition-colors"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
-                                {r.title}
-                              </div>
-                              <div className="text-[0.7rem] text-[var(--text-muted)]">
-                                {r.reportCode} &bull; {r.geography} &bull; {r.baseYearValue} &rarr; {r.forecastValue}
-                              </div>
+                  <p className="text-[0.68rem] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-[var(--accent-crimson)]" />
+                    Matching Market Research Reports
+                  </p>
+                  {reportSuggestions.length > 0 ? (
+                    <div className="space-y-1 max-h-[285px] overflow-y-auto pr-1">
+                      {reportSuggestions.map((r) => (
+                        <Link
+                          key={r.id}
+                          to={`/reports/${r.slug}`}
+                          onClick={() => setSearchFocused(false)}
+                          className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
+                              {r.title}
                             </div>
-                            <span className="text-[0.7rem] font-mono-telemetry font-bold text-[var(--accent-emerald)] shrink-0">
-                              {r.cagr}
-                            </span>
-                          </Link>
-                        ))}
-                      </div>
+                            <div className="text-[0.7rem] text-[var(--text-muted)] truncate">
+                              {r.reportCode} &bull; {r.geography} &bull; {r.baseYearValue} &rarr; {r.forecastValue}
+                            </div>
+                          </div>
+                          <span className="text-[0.7rem] font-mono-telemetry font-bold text-[var(--accent-emerald)] shrink-0">
+                            {r.cagr}
+                          </span>
+                        </Link>
+                      ))}
                     </div>
-                  )}
-
-                  {(suggestions.insights.length > 0 || suggestions.blogs.length > 0) && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--border-subtle)]">
-                      {suggestions.insights.length > 0 && (
-                        <div>
-                          <p className="text-[0.68rem] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5 flex items-center gap-1">
-                            <TrendingUp className="w-3 h-3 text-[var(--accent-emerald)]" /> Insights
-                          </p>
-                          {suggestions.insights.map((ins) => (
-                            <Link
-                              key={ins.id}
-                              to={`/insights/${ins.slug}`}
-                              onClick={() => setSearchFocused(false)}
-                              className="block px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] truncate"
-                            >
-                              {ins.title}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                      {suggestions.blogs.length > 0 && (
-                        <div>
-                          <p className="text-[0.68rem] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5 flex items-center gap-1">
-                            <BookOpen className="w-3 h-3 text-[var(--text-muted)]" /> Strategic Blogs
-                          </p>
-                          {suggestions.blogs.map((bl) => (
-                            <Link
-                              key={bl.id}
-                              to={`/blogs/${bl.slug}`}
-                              onClick={() => setSearchFocused(false)}
-                              className="block px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] truncate"
-                            >
-                              {bl.title}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                  ) : (
+                    <p className="text-xs text-[var(--text-muted)] px-2 py-2">
+                      No matching reports found for &ldquo;{heroQuery.trim()}&rdquo;. Press Enter to view the full catalogue.
+                    </p>
                   )}
                 </div>
               )}
@@ -280,7 +249,7 @@ export const HomePage: React.FC = () => {
               </MagicCard>
               <MagicCard liquidGlass className="p-4">
                 <dt className="text-[0.66rem] uppercase tracking-wider text-[var(--text-muted)] font-semibold">
-                  Indexed Dossiers
+                  Indexed Reports
                 </dt>
                 <dd className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] mt-0.5">
                   <NumberTicker value={5200 + publishedReports.length} suffix="+" />
@@ -296,23 +265,12 @@ export const HomePage: React.FC = () => {
               </MagicCard>
             </dl>
 
-            {/* Primary & Secondary Action Buttons */}
+            {/* Primary Action Button */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <ShimmerButton to="/reports" variant="glass">
                 <Compass className="w-4 h-4 text-[var(--text-secondary)]" />
                 <span>Explore Catalogue</span>
               </ShimmerButton>
-              <ShimmerButton to="/publishers" variant="glass">
-                <Building2 className="w-4 h-4 text-[var(--text-secondary)]" />
-                <span>Vetted Publishers</span>
-              </ShimmerButton>
-              <Link
-                to="/custom-research"
-                className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors"
-              >
-                <Sparkles className="w-4 h-4 text-[var(--accent-crimson)]" />
-                <span>Commission Custom Study &rarr;</span>
-              </Link>
             </div>
           </div>
 
@@ -333,51 +291,41 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. TWO-WAY MOVING TICKER STRIP (PUBLISHERS + MARKET SIGNALS) */}
-      <section aria-label="Vetted global publishers and market coverage" className="py-8 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3">
-        <MarqueeRow direction="left" durationSec={36} paused={marqueePaused}>
-          {state.publishers
-            .filter((p) => p.verificationStatus === 'verified')
-            .map((p) => (
+      {/* 2. MOVING REPORT CARDS STRIP */}
+      <section aria-label="Featured market research reports" className="py-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <MarqueeRow direction="left" durationSec={38} paused={marqueePaused}>
+          {publishedReports.slice(0, 10).map((r) => {
+            const industry = state.industries.find((i) => i.id === r.industryId);
+            const categoryImg = industry?.image || r.coverImage;
+            return (
               <Link
-                key={p.id}
-                to={`/publishers/${p.slug}`}
+                key={r.id}
+                to={`/reports/${r.slug}`}
                 className="uvmr-liquid-glass px-4 py-2.5 rounded-xl flex items-center gap-3 hover:border-[var(--border-strong)] transition-colors shrink-0"
               >
-                <span
-                  className={cn(
-                    'w-7 h-7 rounded-lg text-[0.7rem] font-bold flex items-center justify-center shrink-0 border',
-                    p.isInternalStudio
-                      ? 'bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] border-[var(--accent-crimson)]/40'
-                      : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-strong)]'
-                  )}
-                >
-                  {p.monogram}
-                </span>
-                <div>
-                  <span className="text-xs font-display font-bold text-[var(--text-primary)] block">{p.name}</span>
-                  <span className="text-[0.65rem] text-[var(--text-muted)]">{p.headquarters}</span>
+                <img
+                  src={categoryImg}
+                  alt={industry?.name || r.title}
+                  loading="lazy"
+                  className="w-8 h-8 rounded-lg object-cover shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
+                />
+                <div className="min-w-0">
+                  <span className="text-xs font-display font-bold text-[var(--text-primary)] block max-w-[220px] truncate">
+                    {r.title}
+                  </span>
+                  <span className="text-[0.65rem] text-[var(--text-muted)] flex items-center gap-1.5">
+                    <span className="font-mono-telemetry font-semibold text-[var(--accent-crimson)]">
+                      {r.reportCode}
+                    </span>
+                    <span>&bull;</span>
+                    <span className="truncate max-w-[120px]">{industry?.name || r.geography}</span>
+                    <span>&bull;</span>
+                    <span className="font-mono-telemetry font-bold text-[var(--accent-emerald)]">{r.cagr}</span>
+                  </span>
                 </div>
               </Link>
-            ))}
-        </MarqueeRow>
-
-        <MarqueeRow direction="right" durationSec={40} paused={marqueePaused}>
-          {publishedReports.slice(0, 8).map((r) => (
-            <Link
-              key={r.id}
-              to={`/reports/${r.slug}`}
-              className="uvmr-card px-4 py-2 rounded-xl flex items-center gap-3 hover:border-[var(--accent-amber)] transition-colors shrink-0"
-            >
-              <span className="text-[0.68rem] font-mono-telemetry font-bold text-[var(--accent-crimson)]">
-                {r.reportCode}
-              </span>
-              <span className="text-xs font-semibold text-[var(--text-primary)] max-w-[240px] truncate">{r.title}</span>
-              <span className="text-[0.68rem] font-mono-telemetry font-bold text-[var(--accent-emerald)]">
-                {r.cagr}
-              </span>
-            </Link>
-          ))}
+            );
+          })}
         </MarqueeRow>
       </section>
 
@@ -389,18 +337,15 @@ export const HomePage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[var(--text-muted)]">
-                Flagship Marketplace &amp; Studio Dossiers
-              </span>
               <h2 className="mt-1 text-3xl font-display font-bold text-[var(--text-primary)]">
-                High-Demand <AuroraText>Market Intelligence</AuroraText>
+                High-Demand <AuroraText>Market Intelligence Reports</AuroraText>
               </h2>
             </div>
             <Link
               to="/reports"
               className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-crimson)] transition-colors inline-flex items-center gap-1.5"
             >
-              <span>View Full Catalogue ({publishedReports.length} Live Dossiers)</span>
+              <span>View All Reports ({publishedReports.length})</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -449,16 +394,11 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 5. TWO-WAY MOVING INSIGHTS & COMPETITOR BLOGS CAROUSELS */}
-      <section id="insights" className="py-16 sm:py-20 bg-[var(--bg-canvas)] space-y-12 overflow-hidden">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <StatusBadge tone="neutral">
-              <HyperText text="DUAL-TRACK INTELLIGENCE STREAM" className="text-[0.68rem]" />
-            </StatusBadge>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
-              Strategic <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Insights</span> &amp; Competitor Blogs
-            </h2>
-          </div>
+      <section id="insights" className="py-16 sm:py-20 bg-[var(--bg-canvas)] space-y-10 overflow-hidden">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
+            Strategic <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Insights</span>
+          </h2>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -476,6 +416,43 @@ export const HomePage: React.FC = () => {
             >
               View All Insights
             </Link>
+          </div>
+        </div>
+
+        {/* Track 1: Insights moving Left */}
+        <MarqueeRow direction="left" durationSec={46} paused={marqueePaused}>
+          {publishedInsights.map((ins) => {
+            const ind = state.industries.find((i) => i.id === ins.industryId);
+            return (
+              <MagicCard key={ins.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
+                <Link to={`/insights/${ins.slug}`} className="h-full flex flex-col justify-between gap-4">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <StatusBadge tone="neutral">{ind?.name || 'Insight'}</StatusBadge>
+                      <span className="font-mono-telemetry text-[var(--text-muted)]">{ins.monthYear}</span>
+                    </div>
+                    <h3 className="text-base font-display font-bold text-[var(--text-primary)] leading-snug">
+                      {ins.title}
+                    </h3>
+                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{ins.excerpt}</p>
+                  </div>
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-end">
+                    <span className="text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1">
+                      Read Insight <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              </MagicCard>
+            );
+          })}
+        </MarqueeRow>
+
+        {/* Clear Separation + Track 2: Competitor Blogs moving Right */}
+        <div id="blogs" className="pt-10 border-t border-[var(--border-subtle)] space-y-6">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+            <h3 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
+              Competitor <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Blogs</span>
+            </h3>
             <Link
               to="/blogs"
               className="px-4 py-2 rounded-xl uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
@@ -483,32 +460,27 @@ export const HomePage: React.FC = () => {
               View All Blogs
             </Link>
           </div>
-        </div>
 
-        {/* Track 1: Insights moving Left */}
-        <div className="space-y-5">
-          <MarqueeRow direction="left" durationSec={46} paused={marqueePaused}>
-            {publishedInsights.map((ins) => {
-              const ind = state.industries.find((i) => i.id === ins.industryId);
+          <MarqueeRow direction="right" durationSec={50} paused={marqueePaused}>
+            {publishedBlogs.map((blog) => {
+              const ind = state.industries.find((i) => i.id === blog.industryId);
               return (
-                <MagicCard key={ins.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
-                  <Link to={`/insights/${ins.slug}`} className="h-full flex flex-col justify-between gap-4">
+                <MagicCard key={blog.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
+                  <Link to={`/blogs/${blog.slug}`} className="h-full flex flex-col justify-between gap-4">
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <StatusBadge tone="neutral">{ind?.name || 'Insight'}</StatusBadge>
-                        <span className="font-mono-telemetry text-[var(--text-muted)]">{ins.monthYear}</span>
+                        <StatusBadge tone="neutral">{blog.competitorFocus}</StatusBadge>
+                        <span className="font-mono-telemetry text-[var(--text-muted)]">{blog.readTime}</span>
                       </div>
                       <h3 className="text-base font-display font-bold text-[var(--text-primary)] leading-snug">
-                        {ins.title}
+                        {blog.title}
                       </h3>
-                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{ins.excerpt}</p>
+                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{blog.excerpt}</p>
                     </div>
-                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
-                      <span className="text-base font-mono-telemetry font-bold text-[var(--accent-emerald)]">
-                        {ins.telemetryMetric}
-                      </span>
-                      <span className="text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1">
-                        Read Insight <ArrowRight className="w-3.5 h-3.5" />
+                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                      <span className="text-[var(--text-muted)] truncate">{ind?.name}</span>
+                      <span className="font-bold text-[var(--accent-crimson)] inline-flex items-center gap-1 shrink-0">
+                        Read Blog <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
                   </Link>
@@ -516,37 +488,6 @@ export const HomePage: React.FC = () => {
               );
             })}
           </MarqueeRow>
-
-          {/* Track 2: Competitor Blogs moving Right */}
-          <div id="blogs">
-            <MarqueeRow direction="right" durationSec={50} paused={marqueePaused}>
-              {publishedBlogs.map((blog) => {
-                const ind = state.industries.find((i) => i.id === blog.industryId);
-                return (
-                  <MagicCard key={blog.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
-                    <Link to={`/blogs/${blog.slug}`} className="h-full flex flex-col justify-between gap-4">
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <StatusBadge tone="neutral">{blog.competitorFocus}</StatusBadge>
-                          <span className="font-mono-telemetry text-[var(--text-muted)]">{blog.readTime}</span>
-                        </div>
-                        <h3 className="text-base font-display font-bold text-[var(--text-primary)] leading-snug">
-                          {blog.title}
-                        </h3>
-                        <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{blog.excerpt}</p>
-                      </div>
-                      <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
-                        <span className="text-[var(--text-muted)] truncate">{ind?.name}</span>
-                        <span className="font-bold text-[var(--accent-crimson)] inline-flex items-center gap-1 shrink-0">
-                          Read Blog <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  </MagicCard>
-                );
-              })}
-            </MarqueeRow>
-          </div>
         </div>
       </section>
 

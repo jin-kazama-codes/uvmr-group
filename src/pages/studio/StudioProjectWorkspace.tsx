@@ -141,7 +141,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <SeoHead title={`${project.projectCode} — UVMR Research Studio`} description={project.title} />
+      <SeoHead title={`${project.projectCode} â€” UVMR Research Studio`} description={project.title} />
 
       {/* Top Project Header + 8-Stage Pipeline Stepper */}
       <div className="uvmr-card p-5 sm:p-6 space-y-5">
@@ -178,7 +178,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
               className="px-4 py-2 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-bold hover:bg-[var(--accent-crimson-hover)] inline-flex items-center gap-1.5"
             >
               <Rocket className="w-3.5 h-3.5" />
-              <span>Publish Dossier</span>
+              <span>Publish Report</span>
             </button>
           </div>
         </div>
@@ -668,7 +668,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
               <div>
                 <h2 className="text-lg font-display font-bold">Market Sizing &amp; Forecast Model (TAM / SAM / SOM)</h2>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Adjust scenario assumptions — changes propagate automatically when publishing to UVMR Marketplace.
+                  Adjust scenario assumptions â€” changes propagate automatically when publishing to UVMR Marketplace.
                 </p>
               </div>
               <div className="inline-flex rounded-xl border border-[var(--border-strong)] p-1 bg-[var(--bg-subtle)]">
@@ -793,7 +793,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
                 <MarketTrajectoryChart
                   data={modeledSeries}
                   unit={project.marketModel.unit}
-                  title={`Modeled Output (${project.marketModel.baseYear}–${project.marketModel.forecastYear} @ ${activeCagr}% CAGR)`}
+                  title={`Modeled Output (${project.marketModel.baseYear}â€“${project.marketModel.forecastYear} @ ${activeCagr}% CAGR)`}
                 />
               </div>
               <div className="lg:col-span-5 uvmr-card p-5 bg-[var(--bg-subtle)]">
@@ -1065,7 +1065,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
                         : 'border-[var(--border-strong)] text-[var(--text-primary)]'
                     )}
                   >
-                    {rc.resolved ? 'Resolved ✓' : 'Mark Resolved'}
+                    {rc.resolved ? 'Resolved âœ“' : 'Mark Resolved'}
                   </button>
                 </div>
               ))}
@@ -1127,7 +1127,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
         {tab === 'preview' && (
           <div className="space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-display font-bold">Marketplace Dossier Preview (Phase 1 Mock Output)</h2>
+              <h2 className="text-lg font-display font-bold">Marketplace Report Preview (Phase 1 Mock Output)</h2>
               <StatusBadge tone="crimson">UVMR Research Studio Original</StatusBadge>
             </div>
             <div className="p-6 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] space-y-5">
@@ -1162,7 +1162,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
           <div className="space-y-5">
             <h2 className="text-lg font-display font-bold">Publish to UVMR Marketplace</h2>
             <p className="text-sm text-[var(--text-secondary)]">
-              Publishing converts this Research Studio workspace into an active, SEO/AEO-indexed dossier owned by{' '}
+              Publishing converts this Research Studio workspace into an active, SEO/AEO-indexed report owned by{' '}
               <strong>UVMR Research Studio</strong> and adds it immediately to the public Marketplace catalogue,
               industry directory, and global search.
             </p>

@@ -226,7 +226,7 @@ export const InsightDetailPage: React.FC = () => {
         {relatedReports.length > 0 && (
           <section className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">
             <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">
-              Referenced Market Dossiers
+              Referenced Market Reports
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {relatedReports.map((r) => (
@@ -473,7 +473,7 @@ export const BlogDetailPage: React.FC = () => {
                 <Link key={r.id} to={`/reports/${r.slug}`} className="uvmr-card uvmr-card-interactive p-5 space-y-1.5">
                   <span className="text-xs font-mono-telemetry font-bold text-[var(--accent-crimson)]">{r.reportCode}</span>
                   <h3 className="text-sm font-display font-bold text-[var(--text-primary)]">{r.title}</h3>
-                  <p className="text-xs text-[var(--text-muted)]">View full 8-chapter dossier &rarr;</p>
+                  <p className="text-xs text-[var(--text-muted)]">View full 8-chapter report &rarr;</p>
                 </Link>
               ))}
             </div>

@@ -190,7 +190,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ report, compact = false 
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         title={report.title}
-        subtitle={`${report.reportCode} • ${publisher?.name || 'UVMR'} • ${report.geography} • Phase 1 Mock Dataset`}
+        subtitle={`${report.reportCode} â€¢ ${publisher?.name || 'UVMR'} â€¢ ${report.geography} â€¢ Phase 1 Mock Dataset`}
         maxWidthClass="max-w-3xl"
         footer={
           <>
@@ -206,7 +206,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ report, compact = false 
               onClick={() => setPreviewOpen(false)}
               className="px-5 py-2 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-semibold hover:bg-[var(--accent-crimson-hover)]"
             >
-              Open Full Report Dossier &rarr;
+              Open Full Report &rarr;
             </Link>
           </>
         }

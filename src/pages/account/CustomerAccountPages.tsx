@@ -237,7 +237,7 @@ export const CustomerOrdersPage: React.FC = () => {
       {myOrders.length === 0 ? (
         <EmptyState
           title="No Purchased Reports Yet"
-          description="Acquire your first syndicated or UVMR Studio dossier from the marketplace."
+          description="Acquire your first syndicated or UVMR Studio report from the marketplace."
           action={
             <Link to="/reports" className="px-4 py-2 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-bold">
               Browse Marketplace
@@ -298,7 +298,7 @@ export const CustomerOrdersPage: React.FC = () => {
         open={Boolean(activeOrder)}
         onClose={() => setActiveOrder(null)}
         title="Licensed Deliverables Vault"
-        subtitle={activeOrder ? `${activeOrder.orderNumber} • ${activeOrder.reportTitle}` : undefined}
+        subtitle={activeOrder ? `${activeOrder.orderNumber} â€¢ ${activeOrder.reportTitle}` : undefined}
       >
         {activeOrder && (
           <div className="space-y-4">
@@ -311,7 +311,7 @@ export const CustomerOrdersPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              {['Full Analytical Dossier (PDF)', 'Editable Market Sizing Model (XLSX)', 'Boardroom Executive Deck (PPTX)'].map(
+              {['Full Analytical Report (PDF)', 'Editable Market Sizing Model (XLSX)', 'Boardroom Executive Deck (PPTX)'].map(
                 (file) => (
                   <div key={file} className="uvmr-card p-3.5 flex items-center justify-between">
                     <span className="text-xs font-semibold text-[var(--text-primary)]">{file}</span>
@@ -344,7 +344,7 @@ export const CustomerSavedPage: React.FC = () => {
       <SeoHead title="Saved Reports & Favourites | UVMR Group" description="Compare and manage saved market reports." />
       <div>
         <h1 className="text-2xl font-display font-bold text-[var(--text-primary)]">Saved Reports &amp; Favourites</h1>
-        <p className="text-xs text-[var(--text-muted)] mt-1">Shortlisted dossiers ready for team review or licensing.</p>
+        <p className="text-xs text-[var(--text-muted)] mt-1">Shortlisted reports ready for team review or licensing.</p>
       </div>
 
       {saved.length === 0 ? (

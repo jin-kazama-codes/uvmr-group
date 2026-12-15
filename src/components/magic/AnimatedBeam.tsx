@@ -31,7 +31,7 @@ export const BeamedArchitectureCanvas: React.FC<{ activeStageIndex: number }> = 
   ];
 
   const rightNodes = [
-    { icon: FileSpreadsheet, title: '8-Chapter Dossiers', sub: 'AEO + Dataset' },
+    { icon: FileSpreadsheet, title: '8-Chapter Reports', sub: 'AEO + Dataset' },
     { icon: Lock, title: 'Buyer Firewall', sub: 'Zero Leakage' },
     { icon: Database, title: 'Phase 2 AI Ready', sub: 'Normalized Graph' },
   ];
