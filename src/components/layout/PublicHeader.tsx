@@ -77,7 +77,7 @@ export const PublicHeader: React.FC = () => {
     );
 
   return (
-    <header className="sticky top-0 z-50 w-full uvmr-surface-glass border-b border-[var(--border-subtle)] font-display">
+    <header className="sticky top-0 z-50 w-full bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border-b border-[var(--border-subtle)] font-display">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Left: Brand Logo */}
         <Link to="/" className="shrink-0" aria-label="UVMR Group Homepage">
@@ -292,7 +292,7 @@ export const PublicHeader: React.FC = () => {
             </button>
 
             {portalMenuOpen && (
-              <div className="absolute right-0 mt-2 w-64 uvmr-liquid-glass-strong rounded-2xl shadow-[var(--shadow-lg)] p-2 z-50">
+              <div className="absolute right-0 mt-2 w-64 bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.18)] p-2 z-[90]">
                 <div className="px-3 py-2 border-b border-[var(--border-subtle)] mb-1">
                   <p className="font-display text-xs font-bold text-[var(--text-primary)] truncate">
                     {state.session.authenticated ? state.session.name : 'Guest Explorer'}

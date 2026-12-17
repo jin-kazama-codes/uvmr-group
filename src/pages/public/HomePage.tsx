@@ -201,7 +201,7 @@ export const HomePage: React.FC = () => {
                 <div
                   role="region"
                   aria-label="Search suggestions"
-                  className="absolute left-0 right-0 mt-2.5 uvmr-liquid-glass-strong rounded-2xl p-4 z-50 space-y-2 shadow-[var(--shadow-lg)]"
+                  className="absolute left-0 right-0 mt-2.5 bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl p-4 z-[90] space-y-2 shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
                 >
                   <p className="text-[0.68rem] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2 flex items-center gap-1.5">
                     <FileText className="w-3.5 h-3.5 text-[var(--accent-crimson)]" />
