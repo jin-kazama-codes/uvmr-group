@@ -190,7 +190,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ report, compact = false 
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         title={report.title}
-        subtitle={`${report.reportCode} â€¢ ${publisher?.name || 'UVMR'} â€¢ ${report.geography} â€¢ Phase 1 Mock Dataset`}
+        subtitle={`${report.reportCode} • ${publisher?.name || 'UVMR'} • ${report.geography} • Phase 1 Mock Dataset`}
         maxWidthClass="max-w-3xl"
         footer={
           <>

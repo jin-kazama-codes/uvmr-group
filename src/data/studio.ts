@@ -33,11 +33,11 @@ export const INITIAL_STUDIO_PROJECTS: ResearchProject[] = [
     ],
     tasks: [
       { id: 'tsk-1', title: 'Reconcile CONCOR & private CTO container tonnage', assignee: 'Dr. Meera Subramanian', stage: 'sources', status: 'done', dueDate: '2026-10-05' },
-      { id: 'tsk-2', title: 'Finalize 2020â€“2032 modal CAGR sensitivity table', assignee: 'Dr. Meera Subramanian', stage: 'market_model', status: 'done', dueDate: '2026-10-20' },
+      { id: 'tsk-2', title: 'Finalize 2020–2032 modal CAGR sensitivity table', assignee: 'Dr. Meera Subramanian', stage: 'market_model', status: 'done', dueDate: '2026-10-20' },
       { id: 'tsk-3', title: 'Verify JSON-LD Dataset & FAQ schema tags', assignee: 'Elena Vance', stage: 'publish', status: 'done', dueDate: '2026-11-12' },
     ],
     sources: [
-      { id: 'src-1', title: 'Mock Primary Interview #04 â€” Western DFC Intermodal Operator', type: 'Primary Interview', citation: 'UVMR Field Log #IN-LOG-04 (Simulated)', reliability: 'High', verified: true, notes: 'Confirmed double-stack container dwell time reduction.' },
+      { id: 'src-1', title: 'Mock Primary Interview #04 — Western DFC Intermodal Operator', type: 'Primary Interview', citation: 'UVMR Field Log #IN-LOG-04 (Simulated)', reliability: 'High', verified: true, notes: 'Confirmed double-stack container dwell time reduction.' },
       { id: 'src-2', title: 'Simulated Ministry Multimodal Corridor Prospectus', type: 'Regulatory Filing', citation: 'National Logistics Policy Mock Digest', reliability: 'High', verified: true, notes: 'Used to frame corridor CapEx assumptions.' },
     ],
     notes: [
@@ -86,7 +86,7 @@ export const INITIAL_STUDIO_PROJECTS: ResearchProject[] = [
     draftContent: {
       aeoBrief: 'Published flagship report live on UVMR Marketplace as UVMR-101.',
       executiveOverview: 'Comprehensive synthesis published to UVMR Marketplace.',
-      marketStatsOverview: 'Modeled across 2020â€“2032.',
+      marketStatsOverview: 'Modeled across 2020–2032.',
       trendsOverview: 'Multimodal policy catalysts & Grade-A REIT expansion.',
       drivers: ['PM Gati Shakti integration', 'PLI manufacturing corridors'],
       restraints: ['Fragmented fleet ownership'],
@@ -187,7 +187,7 @@ export const INITIAL_STUDIO_PROJECTS: ResearchProject[] = [
         'Phase 1 Mock Sizing Brief: The global dry-electrode and solid-state EV battery manufacturing market is modeled at US$ 4.8 Bn in 2025, scaling to US$ 46.5 Bn by 2032 (38.3% simulated CAGR).',
       executiveOverview:
         'Dry-electrode battery manufacturing eliminates toxic solvent evaporation ovens, dramatically shrinking gigafactory floor footprints and cell manufacturing energy intensity. Concurrently, semi-solid and all-solid-state electrolyte platforms are transitioning from laboratory prototypes to automotive pilot qualification lines.\n\nThis UVMR Research Studio report presents a clearly labeled Phase 1 simulated market model across equipment CapEx, electrolyte precursors, and cell pack revenue.',
-      marketStatsOverview: 'Simulated forecast curves modeling 2025â€“2032 commercialization ramp under Conservative, Base, and Optimistic yield assumptions.',
+      marketStatsOverview: 'Simulated forecast curves modeling 2025–2032 commercialization ramp under Conservative, Base, and Optimistic yield assumptions.',
       trendsOverview: 'Equipment makers and cell OEMs are co-developing high-pressure roll-to-roll calendering and isostatic pressing tooling.',
       drivers: [
         'Gigafactory energy cost reduction via elimination of NMP solvent drying ovens.',
@@ -239,14 +239,14 @@ export const INITIAL_STUDIO_PROJECTS: ResearchProject[] = [
       scopeOut: ['Traditional >1GW utility pressurized water reactors', 'Fusion experimental concepts'],
       researchQuestions: [
         'What LCOE threshold makes co-located SMRs competitive against gas-with-CCS baseload?',
-        'How severely do HALEU enrichment bottlenecks constrain 2030â€“2035 deployment?',
+        'How severely do HALEU enrichment bottlenecks constrain 2030–2035 deployment?',
       ],
       hypothesis: 'Hyperscale PPA off-takers are underwriting first-of-a-kind SMR engineering costs ahead of utility ratebases.',
     },
     milestones: [
       { id: 'ms-301', title: 'NRC & European Regulatory Docket Audit', dueDate: '2026-11-12', owner: 'Dr. Meera Subramanian', completed: true },
       { id: 'ms-302', title: 'TAM/SAM/SOM & PPA Pricing Model', dueDate: '2026-12-15', owner: 'Dr. Meera Subramanian', completed: false },
-      { id: 'ms-303', title: 'Draft Report Chapters 1â€“8', dueDate: '2027-01-04', owner: 'Dr. Meera Subramanian', completed: false },
+      { id: 'ms-303', title: 'Draft Report Chapters 1–8', dueDate: '2027-01-04', owner: 'Dr. Meera Subramanian', completed: false },
     ],
     tasks: [
       { id: 'tsk-301', title: 'Validate HALEU fuel enrichment capacity tables', assignee: 'Dr. Meera Subramanian', stage: 'sources', status: 'done', dueDate: '2026-11-22' },
@@ -365,7 +365,7 @@ export const INITIAL_STUDIO_PROJECTS: ResearchProject[] = [
       tamUsd: 45,
       samUsd: 40.9,
       somUsd: 16.2,
-      assumptions: 'Initial source gathering phase â€” simulated baseline estimate.',
+      assumptions: 'Initial source gathering phase — simulated baseline estimate.',
     },
     chartConfigs: [],
     reviewComments: [],

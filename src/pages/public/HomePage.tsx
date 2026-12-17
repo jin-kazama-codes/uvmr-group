@@ -122,7 +122,7 @@ export const HomePage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="UVMR Group â€” Global Market Intelligence Marketplace & Research Studio"
+        title="UVMR Group — Global Market Intelligence Marketplace & Research Studio"
         description="Explore verified syndicated research from 120+ vetted global publishers and proprietary UVMR Research Studio reports across 15 strategic industry verticals."
         canonical="https://uvmrgroup.com/"
         jsonLd={homeSchema}
@@ -141,7 +141,9 @@ export const HomePage: React.FC = () => {
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)]">
               <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] uvmr-pulse-dot shadow-[0_0_10px_var(--accent-emerald)]" />
-              <HyperText text="UVMR GROUP // PUBLISHER PARTNER" className="text-[0.7rem] tracking-wider" />
+              <span className="font-mono-telemetry font-semibold text-[0.7rem] tracking-wider">
+                UVMR GROUP // PUBLISHER PARTNER
+              </span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.7rem] font-display font-bold text-[var(--text-primary)] leading-[1.14] tracking-tight">
@@ -394,8 +396,9 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 5. TWO-WAY MOVING INSIGHTS & COMPETITOR BLOGS CAROUSELS */}
-      <section id="insights" className="py-16 sm:py-20 bg-[var(--bg-canvas)] space-y-10 overflow-hidden">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+      <section id="insights" className="py-16 sm:py-20 bg-[var(--bg-canvas)] overflow-hidden">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
             Strategic <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Insights</span>
           </h2>
@@ -447,9 +450,9 @@ export const HomePage: React.FC = () => {
           })}
         </MarqueeRow>
 
-        {/* Clear Separation + Track 2: Competitor Blogs moving Right */}
-        <div id="blogs" className="pt-10 border-t border-[var(--border-subtle)] space-y-6">
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+          {/* Clear Separation + Track 2: Competitor Blogs moving Right */}
+          <div id="blogs" className="pt-10 border-t border-[var(--border-subtle)] space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
             <h3 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
               Competitor <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Blogs</span>
             </h3>
@@ -487,7 +490,8 @@ export const HomePage: React.FC = () => {
                 </MagicCard>
               );
             })}
-          </MarqueeRow>
+            </MarqueeRow>
+          </div>
         </div>
       </section>
 

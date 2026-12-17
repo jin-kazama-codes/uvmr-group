@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { BrandLogo } from '../ui/BrandLogo';
-import { ThemeToggle } from '../ui/ThemeToggle';
 
 const ENTERPRISE_SECTORS = [
   { label: 'Aerospace & Defense', slug: 'aerospace-defense' },
@@ -31,16 +30,6 @@ export const PublicFooter: React.FC = () => {
     } catch {
       // ignore
     }
-  };
-
-  const scrollToTop = () => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReduced ? 'auto' : 'smooth',
-    });
   };
 
   return (
@@ -130,7 +119,7 @@ export const PublicFooter: React.FC = () => {
         </div>
 
         {/* Bottom Copyright & Legal Links Bar */}
-        <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+        <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[var(--text-muted)] md:pr-32">
           <p>&copy; {new Date().getFullYear()} UVMR Group Inc. Unified B2B Market Research Aggregator. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -153,19 +142,6 @@ export const PublicFooter: React.FC = () => {
               <Lock className="w-3 h-3" aria-hidden="true" />
               <span>Admin Login</span>
             </Link>
-
-            <div className="flex items-center gap-2 ml-1 sm:ml-2">
-              <ThemeToggle compact className="min-h-0 w-9 h-9 rounded-full border-[var(--border-strong)]" />
-              <button
-                type="button"
-                onClick={scrollToTop}
-                aria-label="Scroll to top"
-                title="Scroll to top"
-                className="w-9 h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] inline-flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)] transition-colors"
-              >
-                <ArrowUp className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
           </div>
         </div>
       </div>

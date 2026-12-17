@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, Calendar, CheckCircle2, Clock, Search, TrendingUp, User } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, CheckCircle2, Clock, Search } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { formatDateShort } from '../../utils/format';
 import { Breadcrumbs, EmptyState, StatusBadge } from '../../components/ui/UiPrimitives';
 import { SeoHead } from '../../components/seo/SeoHead';
+import { ArticleAuthorCard, EditorialContactSection } from '../../components/editorial/EditorialExtras';
 
 export const InsightsListPage: React.FC = () => {
   const { state } = usePlatform();
@@ -28,19 +29,16 @@ export const InsightsListPage: React.FC = () => {
         description="Industry-wise analyst briefings, macro CapEx benchmarks, and simulated market telemetry across 15 verticals."
         canonical="https://uvmrgroup.com/insights"
       />
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Strategic Insights' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Insights' }]} />
 
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[var(--border-subtle)]">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-            Executive Intelligence Briefs
+            LATEST MARKET INSIGHTS
           </span>
           <h1 className="mt-1 text-2xl sm:text-4xl font-display font-bold text-[var(--text-primary)] tracking-tight">
             Strategic Insights &amp; Analysis
           </h1>
-          <p className="mt-1.5 text-sm text-[var(--text-muted)] max-w-2xl">
-            Concise monthly briefings synthesizing CapEx flows, supply-chain decoupling, and regulatory inflection points.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -93,14 +91,8 @@ export const InsightsListPage: React.FC = () => {
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{ins.excerpt}</p>
                 </div>
 
-                <div className="pt-4 border-t border-[var(--border-subtle)] flex items-end justify-between gap-3">
-                  <div>
-                    <span className="text-lg font-mono-telemetry font-bold text-[var(--accent-crimson)] block">
-                      {ins.telemetryMetric}
-                    </span>
-                    <span className="text-[0.68rem] text-[var(--text-muted)]">{ins.telemetryLabel}</span>
-                  </div>
-                  <span className="text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1 shrink-0">
+                <div className="pt-4 border-t border-[var(--border-subtle)] flex justify-end">
+                  <span className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#C81E32] to-[#E54B5D] text-white text-xs font-bold shadow-[0_6px_18px_rgba(200,30,50,0.28)] hover:brightness-110 transition-all inline-flex items-center gap-1.5 shrink-0">
                     Read <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -109,6 +101,8 @@ export const InsightsListPage: React.FC = () => {
           })}
         </div>
       )}
+
+      <EditorialContactSection source="Insights" />
     </div>
   );
 };
@@ -135,7 +129,10 @@ export const InsightDetailPage: React.FC = () => {
   }
 
   const ind = state.industries.find((i) => i.id === insight.industryId);
-  const relatedReports = state.reports.filter((r) => insight.relatedReportIds.includes(r.id));
+  const featuredImage = insight.image || ind?.image;
+  const authorProfile = insight.authorId
+    ? state.authors.find((a) => a.id === insight.authorId && a.active)
+    : state.authors.find((a) => a.name.toLowerCase() === insight.author.toLowerCase() && a.active);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -179,28 +176,18 @@ export const InsightDetailPage: React.FC = () => {
           <h1 className="text-2xl sm:text-4xl font-display font-bold text-[var(--text-primary)] leading-tight tracking-tight">
             {insight.title}
           </h1>
-
-          <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
-            <span className="inline-flex items-center gap-1.5 font-semibold">
-              <User className="w-3.5 h-3.5 text-[var(--accent-crimson)]" /> {insight.author}
-            </span>
-            <span>&bull;</span>
-            <span className="text-[var(--text-muted)]">{insight.authorRole}</span>
-          </div>
         </header>
 
-        {/* Telemetry Highlight Box */}
-        <div className="uvmr-liquid-glass rounded-2xl p-6 border-l-4 border-l-[var(--accent-crimson)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span className="text-[0.68rem] font-bold uppercase tracking-widest text-[var(--text-muted)] flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-[var(--accent-emerald)]" /> Telemetric Highlight (Phase 1 Mock)
-            </span>
-            <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">{insight.telemetryLabel}</p>
-          </div>
-          <span className="text-3xl font-display font-bold font-mono-telemetry text-[var(--accent-emerald)]">
-            {insight.telemetryMetric}
-          </span>
-        </div>
+        {/* Featured Image */}
+        {featuredImage && (
+          <figure className="uvmr-card overflow-hidden">
+            <img
+              src={featuredImage}
+              alt={insight.title}
+              className="w-full h-64 sm:h-80 object-cover"
+            />
+          </figure>
+        )}
 
         {/* Key Takeaways */}
         <div className="uvmr-card p-6 space-y-3 bg-[var(--bg-subtle)]">
@@ -223,25 +210,11 @@ export const InsightDetailPage: React.FC = () => {
           ))}
         </div>
 
-        {relatedReports.length > 0 && (
-          <section className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">
-            <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">
-              Referenced Market Reports
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {relatedReports.map((r) => (
-                <Link key={r.id} to={`/reports/${r.slug}`} className="uvmr-card uvmr-card-interactive p-5 space-y-2">
-                  <span className="text-xs font-mono-telemetry font-bold text-[var(--accent-crimson)]">{r.reportCode}</span>
-                  <h3 className="font-display font-bold text-sm text-[var(--text-primary)]">{r.title}</h3>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {r.baseYearValue} &rarr; {r.forecastValue} ({r.cagr} CAGR)
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Author Section at Bottom */}
+        <ArticleAuthorCard author={authorProfile} />
       </article>
+
+      <EditorialContactSection source="Insights" articleTitle={insight.title} />
     </div>
   );
 };
@@ -273,14 +246,11 @@ export const BlogsListPage: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[var(--border-subtle)]">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-            Competitive Teardowns
+            COMPETITIVE ANALYSIS
           </span>
           <h1 className="mt-1 text-2xl sm:text-4xl font-display font-bold text-[var(--text-primary)] tracking-tight">
             Blogs &amp; Market Competitors
           </h1>
-          <p className="mt-1.5 text-sm text-[var(--text-muted)] max-w-2xl">
-            Deep dives into market leaders, hyperscalers, semiconductor foundries, and regional logistics giants.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -319,8 +289,7 @@ export const BlogsListPage: React.FC = () => {
             return (
               <article key={blog.id} className="uvmr-card uvmr-card-interactive p-6 flex flex-col justify-between gap-4">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <StatusBadge tone="neutral">{blog.competitorFocus}</StatusBadge>
+                  <div className="flex items-center justify-end">
                     <span className="text-xs font-mono-telemetry text-[var(--text-muted)]">{blog.readTime}</span>
                   </div>
                   <h2 className="text-lg font-display font-bold text-[var(--text-primary)] leading-snug">
@@ -331,11 +300,11 @@ export const BlogsListPage: React.FC = () => {
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{blog.excerpt}</p>
                 </div>
 
-                <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 text-xs">
                   <span className="text-[var(--text-muted)]">{ind?.name} &bull; {formatDateShort(blog.publishedAt)}</span>
                   <Link
                     to={`/blogs/${blog.slug}`}
-                    className="font-bold text-[var(--accent-crimson)] hover:underline inline-flex items-center gap-1"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#C81E32] to-[#E54B5D] text-white text-xs font-bold shadow-[0_6px_18px_rgba(200,30,50,0.28)] hover:brightness-110 transition-all inline-flex items-center gap-1.5 shrink-0"
                   >
                     Read Blog <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -345,6 +314,8 @@ export const BlogsListPage: React.FC = () => {
           })}
         </div>
       )}
+
+      <EditorialContactSection source="Blogs" />
     </div>
   );
 };
@@ -371,7 +342,10 @@ export const BlogDetailPage: React.FC = () => {
   }
 
   const ind = state.industries.find((i) => i.id === blog.industryId);
-  const relatedReports = state.reports.filter((r) => blog.relatedReportIds.includes(r.id));
+  const featuredImage = blog.image || ind?.image;
+  const authorProfile = blog.authorId
+    ? state.authors.find((a) => a.id === blog.authorId && a.active)
+    : state.authors.find((a) => a.name.toLowerCase() === blog.author.toLowerCase() && a.active);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -413,13 +387,20 @@ export const BlogDetailPage: React.FC = () => {
           <h1 className="text-2xl sm:text-4xl font-display font-bold text-[var(--text-primary)] leading-tight tracking-tight">
             {blog.title}
           </h1>
-
-          <p className="text-xs text-[var(--text-muted)]">
-            By <strong className="text-[var(--text-primary)]">{blog.author}</strong> ({blog.authorRole}) &bull; Published{' '}
-            {formatDateShort(blog.publishedAt)}
-          </p>
         </header>
 
+        {/* Featured Image */}
+        {featuredImage && (
+          <figure className="uvmr-card overflow-hidden">
+            <img
+              src={featuredImage}
+              alt={blog.title}
+              className="w-full h-64 sm:h-80 object-cover"
+            />
+          </figure>
+        )}
+
+        {/* Single Unified Content Box */}
         <div className="uvmr-card p-6 sm:p-8 space-y-6">
           {blog.sections.map((sec) => (
             <section key={sec.heading} className="space-y-2.5">
@@ -433,53 +414,11 @@ export const BlogDetailPage: React.FC = () => {
           ))}
         </div>
 
-        {blog.comparisonRows && blog.comparisonRows.length > 0 && (
-          <section className="space-y-3">
-            <h2 className="text-lg font-display font-bold text-[var(--text-primary)]">
-              Competitive Benchmarking Matrix (Phase 1 Mock)
-            </h2>
-            <div className="uvmr-table-region">
-              <table className="uvmr-table">
-                <thead>
-                  <tr>
-                    <th>Competitor Cohort</th>
-                    <th>Market Positioning</th>
-                    <th>CapEx Focus</th>
-                    <th className="!text-right">Simulated Share</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {blog.comparisonRows.map((row) => (
-                    <tr key={row.company}>
-                      <th className="font-semibold text-[var(--text-primary)]">{row.company}</th>
-                      <td>{row.positioning}</td>
-                      <td>{row.capexFocus}</td>
-                      <td className="text-right font-mono-telemetry font-bold text-[var(--accent-crimson)]">
-                        {row.shareEstimate}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
-
-        {relatedReports.length > 0 && (
-          <section className="space-y-4 pt-4 border-t border-[var(--border-subtle)]">
-            <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">Companion Research Reports</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {relatedReports.map((r) => (
-                <Link key={r.id} to={`/reports/${r.slug}`} className="uvmr-card uvmr-card-interactive p-5 space-y-1.5">
-                  <span className="text-xs font-mono-telemetry font-bold text-[var(--accent-crimson)]">{r.reportCode}</span>
-                  <h3 className="text-sm font-display font-bold text-[var(--text-primary)]">{r.title}</h3>
-                  <p className="text-xs text-[var(--text-muted)]">View full 8-chapter report &rarr;</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Author Section at Bottom */}
+        <ArticleAuthorCard author={authorProfile} />
       </article>
+
+      <EditorialContactSection source="Blogs" articleTitle={blog.title} />
     </div>
   );
 };

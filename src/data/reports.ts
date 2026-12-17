@@ -4,6 +4,7 @@ interface SeedReportInput {
   id: string;
   reportCode: string;
   slug: string;
+  shortName?: string;
   title: string;
   subtitle: string;
   industryId: string;
@@ -12,6 +13,7 @@ interface SeedReportInput {
   reportType: Report['reportType'];
   ownership: Report['ownership'];
   publisherId: string;
+  authorId?: string;
   studioProjectId?: string;
   publishedAt: string;
   coverImage: string;
@@ -26,6 +28,8 @@ interface SeedReportInput {
   studyHorizon: string;
   marketStatsUnit: string;
   marketStats: { year: string; value: number }[];
+  graphImage?: string;
+  graphAlt?: string;
   pricing: { single: number; multi: number; enterprise: number };
   drivers: string[];
   restraints: string[];
@@ -36,12 +40,20 @@ interface SeedReportInput {
   reviewerNotes?: string;
 }
 
+function deriveShortReportName(title: string): string {
+  return title
+    .replace(/\s+Size,\s*Share,\s*Growth\s*&\s*Forecast$/i, '')
+    .replace(/\s*[:—|].*$/, '')
+    .trim();
+}
+
 function buildReport(input: SeedReportInput): Report {
   const isGlobal = input.geography === 'Global';
   return {
     id: input.id,
     reportCode: input.reportCode,
     slug: input.slug,
+    shortName: input.shortName ?? deriveShortReportName(input.title),
     title: input.title,
     subtitle: input.subtitle,
     industryId: input.industryId,
@@ -50,6 +62,7 @@ function buildReport(input: SeedReportInput): Report {
     reportType: input.reportType,
     ownership: input.ownership,
     publisherId: input.publisherId,
+    authorId: input.authorId ?? 'auth-1',
     studioProjectId: input.studioProjectId,
     publishedAt: input.publishedAt,
     updatedAt: input.publishedAt,
@@ -71,6 +84,8 @@ function buildReport(input: SeedReportInput): Report {
     marketStatsOverview: `Annual historical trajectory (${input.historicalPeriod}) and forecast expansion through ${input.forecastYear} modeled in ${input.marketStatsUnit}. Hover data points below to inspect yearly simulated market sizing.`,
     marketStatsUnit: input.marketStatsUnit,
     marketStats: input.marketStats,
+    graphImage: input.graphImage,
+    graphAlt: input.graphAlt,
     trendsOverview: `Macro structural inflection points, supply-chain bottlenecks, and commercial investment catalysts shaping industry margins between ${input.baseYear} and ${input.forecastYear}.`,
     drivers: input.drivers,
     restraints: input.restraints,
@@ -84,41 +99,41 @@ function buildReport(input: SeedReportInput): Report {
         number: '1',
         title: 'Executive Summary & Strategic Sizing Synthesis',
         sections: ['1.1 Scope & Taxonomy Boundaries', '1.2 Macro Market Valuation Bridge', '1.3 C-Suite Strategic Recommendations'],
-        pages: 'pp. 1â€“24',
+        pages: 'pp. 1–24',
       },
       {
         number: '2',
         title: 'Market Dynamics, Regulatory Catalysts & Risk Matrix',
         sections: ['2.1 Demand Acceleration Drivers', '2.2 Supply-Chain & Policy Constraints', '2.3 White-Space CapEx Opportunities'],
-        pages: 'pp. 25â€“58',
+        pages: 'pp. 25–58',
       },
       {
         number: '3',
         title: 'Market Size, Forecast & Historical Econometric Model',
         sections: ['3.1 Historical Volume & Value Baseline', '3.2 Forecast Scenario Sensitivity (Base/Bull/Bear)', '3.3 Unit Price & Margin Evolution'],
-        pages: 'pp. 59â€“96',
+        pages: 'pp. 59–96',
       },
       {
         number: '4',
         title: 'Granular Segment & Regional Attribution',
         sections: ['4.1 By Core Offering / Technology', '4.2 By Enterprise End-Use Vertical', '4.3 Cross-Regional Market Share Matrix'],
-        pages: 'pp. 97â€“164',
+        pages: 'pp. 97–164',
       },
       {
         number: '5',
         title: 'Competitive Landscape & Tier-1 Vendor Profiles',
         sections: ['5.1 Market Concentration & HHI Assessment', '5.2 M&A, Partnerships & Capacity Expansion', '5.3 Detailed Company Benchmarking'],
-        pages: 'pp. 165â€“228',
+        pages: 'pp. 165–228',
       },
       {
         number: '6',
         title: 'Research Methodology & Primary Audit Appendix',
         sections: ['6.1 Bottom-Up Supply Triangulation', '6.2 Primary Executive Interview Coverage', '6.3 Acronyms & Statistical Confidence'],
-        pages: `pp. 229â€“${input.pagesCount}`,
+        pages: `pp. 229–${input.pagesCount}`,
       },
     ],
     methodology:
-      'Built on UVMRâ€™s 4-tier verification architecture: (1) Primary supply-chain executive interviews and plant/capacity audits; (2) Econometric triangulation reconciling vendor revenue disclosures against macro procurement spend; (3) Cross-methodology variance validation; and (4) Senior Analyst peer review prior to marketplace publication.',
+      'Built on UVMR’s 4-tier verification architecture: (1) Primary supply-chain executive interviews and plant/capacity audits; (2) Econometric triangulation reconciling vendor revenue disclosures against macro procurement spend; (3) Cross-methodology variance validation; and (4) Senior Analyst peer review prior to marketplace publication.',
     faqs: [
       {
         id: `${input.id}-faq-1`,
@@ -147,7 +162,7 @@ function buildReport(input: SeedReportInput): Report {
       indexable: true,
       doFollow: true,
       sitemapBucket: isGlobal ? 'global-reports.xml' : 'regional-reports.xml',
-      datasetTitle: `${input.title} â€” Forecast & Segment Dataset`,
+      datasetTitle: `${input.title} — Forecast & Segment Dataset`,
       datasetDescription: `Structured time-series market sizing dataset (${input.studyHorizon}) across segments and regions.`,
       datasetVariables: ['Market Valuation', 'CAGR %', 'Segment Share', 'Regional Breakdown'],
     },
@@ -177,13 +192,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/transportation-logistics.jpg',
     pagesCount: 268,
     popularityScore: 99,
-    historicalPeriod: '2020 â€“ 2024',
+    historicalPeriod: '2020 – 2024',
     baseYear: '2024',
     baseYearValue: 'US$ 285.4 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 542.8 Bn',
     cagr: '8.35%',
-    studyHorizon: '2020 â€“ 2032',
+    studyHorizon: '2020 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2020', value: 215.2 },
@@ -253,13 +268,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/electronics-semiconductors.jpg',
     pagesCount: 312,
     popularityScore: 96,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 86.4 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 149.8 Bn',
     cagr: '8.18%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 68.1 },
@@ -321,13 +336,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/technology-media.jpg',
     pagesCount: 294,
     popularityScore: 98,
-    historicalPeriod: '2022 â€“ 2025',
+    historicalPeriod: '2022 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 148.0 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 482.5 Bn',
     cagr: '18.4%',
-    studyHorizon: '2022 â€“ 2032',
+    studyHorizon: '2022 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2022', value: 52.4 },
@@ -385,13 +400,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/energy-power-utilities.jpg',
     pagesCount: 245,
     popularityScore: 94,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 38.6 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 126.4 Bn',
     cagr: '18.45%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 13.8 },
@@ -450,13 +465,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/automotive-mobility.jpg',
     pagesCount: 224,
     popularityScore: 89,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 44.2 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 138.9 Bn',
     cagr: '17.75%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 14.2 },
@@ -502,13 +517,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/healthcare-pharmaceuticals.jpg',
     pagesCount: 286,
     popularityScore: 95,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 31.8 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 74.2 Bn',
     cagr: '12.86%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 18.2 },
@@ -554,13 +569,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/bfsi.jpg',
     pagesCount: 210,
     popularityScore: 87,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 62.5 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 156.2 Bn',
     cagr: '13.98%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 32.1 },
@@ -606,13 +621,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/chemicals-materials-mining.jpg',
     pagesCount: 198,
     popularityScore: 84,
-    historicalPeriod: '2022 â€“ 2025',
+    historicalPeriod: '2022 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 11.4 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 49.8 Bn',
     cagr: '23.43%',
-    studyHorizon: '2022 â€“ 2032',
+    studyHorizon: '2022 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2022', value: 4.9 },
@@ -659,13 +674,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/packaging.jpg',
     pagesCount: 186,
     popularityScore: 79,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 54.1 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 91.6 Bn',
     cagr: '7.81%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 39.8 },
@@ -711,13 +726,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/agriculture.jpg',
     pagesCount: 194,
     popularityScore: 76,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 18.7 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 39.4 Bn',
     cagr: '11.23%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 12.1 },
@@ -728,7 +743,7 @@ export const INITIAL_REPORTS: Report[] = [
       { year: '2032', value: 39.4 },
     ],
     pricing: { single: 2950, multi: 4500, enterprise: 6800 },
-    drivers: ['Farm labor scarcity and precision chemical reduction delivering 18â€“24% input savings.'],
+    drivers: ['Farm labor scarcity and precision chemical reduction delivering 18–24% input savings.'],
     restraints: ['Rural cellular dead-zones requiring low-earth-orbit satellite backhaul.'],
     opportunities: ['Computer-vision targeted spot spraying and autonomous orchard robotics.'],
     segments: [
@@ -763,13 +778,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/aerospace-defense.jpg',
     pagesCount: 252,
     popularityScore: 91,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 49.5 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 114.2 Bn',
     cagr: '12.68%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 29.4 },
@@ -815,13 +830,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/construction-real-estate.jpg',
     pagesCount: 215,
     popularityScore: 88,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 78.3 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 168.4 Bn',
     cagr: '11.55%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 44.1 },
@@ -867,13 +882,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/manufacturing-machinery-equipment.jpg',
     pagesCount: 238,
     popularityScore: 83,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 59.2 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 118.4 Bn',
     cagr: '10.41%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 38.4 },
@@ -919,13 +934,13 @@ export const INITIAL_REPORTS: Report[] = [
     coverImage: '/assets/images/food-beverages.jpg',
     pagesCount: 176,
     popularityScore: 81,
-    historicalPeriod: '2021 â€“ 2025',
+    historicalPeriod: '2021 – 2025',
     baseYear: '2025',
     baseYearValue: 'US$ 168.4 Bn',
     forecastYear: '2032',
     forecastValue: 'US$ 279.5 Bn',
     cagr: '7.51%',
-    studyHorizon: '2021 â€“ 2032',
+    studyHorizon: '2021 – 2032',
     marketStatsUnit: 'USD Billion',
     marketStats: [
       { year: '2021', value: 124.2 },

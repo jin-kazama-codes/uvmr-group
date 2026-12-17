@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Building2,
   ChevronDown,
-  FlaskConical,
   LayoutDashboard,
   Menu,
   Search,
@@ -19,6 +17,7 @@ export const PublicHeader: React.FC = () => {
   const { state } = usePlatform();
   const navigate = useNavigate();
   const [megaOpen, setMegaOpen] = useState(false);
+  const [megaPinned, setMegaPinned] = useState(false);
   const [megaSearch, setMegaSearch] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileIndOpen, setMobileIndOpen] = useState(false);
@@ -26,11 +25,21 @@ export const PublicHeader: React.FC = () => {
 
   const megaRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
+  const megaCloseTimerRef = useRef<number | null>(null);
+
+  const closeMegaMenu = () => {
+    if (megaCloseTimerRef.current) {
+      window.clearTimeout(megaCloseTimerRef.current);
+      megaCloseTimerRef.current = null;
+    }
+    setMegaOpen(false);
+    setMegaPinned(false);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMegaOpen(false);
+        closeMegaMenu();
         setMobileOpen(false);
         setPortalMenuOpen(false);
       }
@@ -38,7 +47,7 @@ export const PublicHeader: React.FC = () => {
     const onClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
       if (megaRef.current && !megaRef.current.contains(target)) {
-        setMegaOpen(false);
+        closeMegaMenu();
       }
       if (portalRef.current && !portalRef.current.contains(target)) {
         setPortalMenuOpen(false);
@@ -49,12 +58,13 @@ export const PublicHeader: React.FC = () => {
     return () => {
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onClickOutside);
+      if (megaCloseTimerRef.current) window.clearTimeout(megaCloseTimerRef.current);
     };
   }, []);
 
   const handleMegaSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setMegaOpen(false);
+    closeMegaMenu();
     navigate(`/reports?q=${encodeURIComponent(megaSearch.trim())}`);
   };
 
@@ -84,33 +94,65 @@ export const PublicHeader: React.FC = () => {
           <div
             ref={megaRef}
             className="relative"
-            onMouseEnter={() => setMegaOpen(true)}
-            onMouseLeave={() => setMegaOpen(false)}
+            onMouseEnter={() => {
+              if (megaCloseTimerRef.current) {
+                window.clearTimeout(megaCloseTimerRef.current);
+                megaCloseTimerRef.current = null;
+              }
+              setMegaOpen(true);
+            }}
+            onMouseLeave={() => {
+              if (megaPinned) return;
+              megaCloseTimerRef.current = window.setTimeout(() => {
+                setMegaOpen(false);
+              }, 160);
+            }}
           >
-            <button
-              type="button"
-              aria-expanded={megaOpen}
-              aria-controls="uvmr-mega-menu"
-              onClick={() => setMegaOpen((o) => !o)}
+            <div
               className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-display text-[0.875rem] font-medium tracking-[-0.01em] transition-colors whitespace-nowrap',
+                'inline-flex items-center rounded-lg transition-colors whitespace-nowrap',
                 megaOpen
                   ? 'text-[var(--text-primary)] bg-[var(--bg-subtle)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/65'
               )}
             >
-              <span>Industries</span>
-              <ChevronDown className={cn('w-3.5 h-3.5 transition-transform opacity-75', megaOpen && 'rotate-180')} />
-            </button>
+              <Link
+                to="/industries"
+                onClick={closeMegaMenu}
+                className="pl-3 pr-1 py-2 font-display text-[0.875rem] font-medium tracking-[-0.01em]"
+              >
+                Industries
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle Industries menu"
+                aria-expanded={megaOpen}
+                aria-controls="uvmr-mega-menu"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (megaCloseTimerRef.current) {
+                    window.clearTimeout(megaCloseTimerRef.current);
+                    megaCloseTimerRef.current = null;
+                  }
+                  const next = !megaOpen;
+                  setMegaOpen(next);
+                  setMegaPinned(next);
+                }}
+                className="pr-2.5 pl-1 py-2 inline-flex items-center"
+              >
+                <ChevronDown className={cn('w-3.5 h-3.5 transition-transform opacity-75', megaOpen && 'rotate-180')} />
+              </button>
+            </div>
 
             {megaOpen && (
               <div
                 id="uvmr-mega-menu"
                 role="region"
                 aria-label="Industries Mega Menu"
-                className="fixed left-1/2 -translate-x-1/2 top-16 w-[min(96vw,1080px)] pt-2 z-50"
+                className="fixed left-1/2 -translate-x-1/2 top-14 w-[min(96vw,1080px)] pt-3 z-[90]"
               >
-                <div className="uvmr-liquid-glass-strong rounded-2xl shadow-[var(--shadow-lg)] p-6">
+                <div className="bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.18)] p-6">
                   <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-[var(--border-subtle)]">
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-display font-bold text-[var(--text-primary)]">
@@ -121,7 +163,7 @@ export const PublicHeader: React.FC = () => {
                       </span>
                       <Link
                         to="/industries"
-                        onClick={() => setMegaOpen(false)}
+                        onClick={closeMegaMenu}
                         className="text-xs font-display font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-crimson)] transition-colors"
                       >
                         Explore Directory &rarr;
@@ -148,39 +190,73 @@ export const PublicHeader: React.FC = () => {
                     </form>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-1">
-                    {state.industries.map((ind) => {
-                      const liveCount = state.reports.filter(
-                        (r) => r.industryId === ind.id && r.status === 'published'
-                      ).length;
-                      return (
-                        <div
-                          key={ind.id}
-                          className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--bg-subtle)] transition-colors group"
-                        >
-                          <Link
-                            to={`/reports?industry=${ind.slug}`}
-                            onClick={() => setMegaOpen(false)}
-                            className="font-display text-[0.8rem] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] truncate"
-                          >
-                            {ind.name}
-                          </Link>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[0.68rem] font-mono-telemetry text-[var(--text-muted)]">
-                              {ind.baselineReportsCount + liveCount}
-                            </span>
-                            <Link
-                              to={`/industries/${ind.slug}`}
-                              onClick={() => setMegaOpen(false)}
-                              className="text-[0.68rem] font-display font-semibold text-[var(--accent-crimson)] opacity-80 group-hover:opacity-100 hover:underline"
-                            >
-                              Hub
-                            </Link>
+                  {(() => {
+                    const q = megaSearch.trim().toLowerCase();
+                    const filteredIndustries = q
+                      ? state.industries.filter((ind) => ind.name.toLowerCase().includes(q))
+                      : state.industries;
+                    const matchingReports = q
+                      ? state.reports
+                          .filter((r) => {
+                            if (r.status !== 'published') return false;
+                            const indName = state.industries.find((i) => i.id === r.industryId)?.name || '';
+                            return `${r.title} ${r.reportCode} ${r.subtitle} ${indName}`
+                              .toLowerCase()
+                              .includes(q);
+                          })
+                          .slice(0, 5)
+                      : [];
+
+                    return (
+                      <div className="space-y-4">
+                        {filteredIndustries.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-1">
+                            {filteredIndustries.map((ind) => (
+                              <Link
+                                key={ind.id}
+                                to={`/reports?industry=${ind.slug}`}
+                                onClick={closeMegaMenu}
+                                className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--bg-subtle)] transition-colors group font-display text-[0.8rem] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] truncate"
+                              >
+                                <span className="truncate">{ind.name}</span>
+                              </Link>
+                            ))}
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        )}
+
+                        {q && matchingReports.length > 0 && (
+                          <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+                            <p className="text-[0.68rem] font-bold uppercase tracking-widest text-[var(--accent-crimson)] px-2.5">
+                              Matching Reports ({matchingReports.length})
+                            </p>
+                            <div className="space-y-1">
+                              {matchingReports.map((rep) => (
+                                <Link
+                                  key={rep.id}
+                                  to={`/reports/${rep.slug}`}
+                                  onClick={closeMegaMenu}
+                                  className="flex items-center justify-between gap-3 px-2.5 py-2 rounded-lg hover:bg-[var(--bg-subtle)] transition-colors group"
+                                >
+                                  <span className="text-xs font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-crimson)] truncate">
+                                    {rep.title}
+                                  </span>
+                                  <span className="text-[0.68rem] font-mono-telemetry text-[var(--text-muted)] shrink-0">
+                                    {rep.reportCode}
+                                  </span>
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {q && filteredIndustries.length === 0 && matchingReports.length === 0 && (
+                          <p className="text-xs text-[var(--text-muted)] py-3 px-2.5">
+                            No matching industries or reports found for &ldquo;{megaSearch.trim()}&rdquo;.
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             )}
@@ -233,22 +309,6 @@ export const PublicHeader: React.FC = () => {
                 >
                   <User className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                   <span>Customer Account</span>
-                </Link>
-                <Link
-                  to="/publisher"
-                  onClick={() => setPortalMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg font-display text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors"
-                >
-                  <Building2 className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                  <span>Publisher Partner Portal</span>
-                </Link>
-                <Link
-                  to="/studio"
-                  onClick={() => setPortalMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg font-display text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors"
-                >
-                  <FlaskConical className="w-3.5 h-3.5 text-[var(--accent-emerald)]" />
-                  <span>UVMR Research Studio</span>
                 </Link>
                 <Link
                   to="/admin"
@@ -338,12 +398,6 @@ export const PublicHeader: React.FC = () => {
           <div className="border-t border-[var(--border-subtle)] pt-3 grid grid-cols-2 gap-2">
             <Link to="/account" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold text-center">
               Client Account
-            </Link>
-            <Link to="/publisher" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold text-center">
-              Publisher Portal
-            </Link>
-            <Link to="/studio" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold text-center">
-              Research Studio
             </Link>
             <Link to="/admin" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg bg-[var(--accent-crimson)] text-white text-xs font-semibold text-center">
               Admin CRM

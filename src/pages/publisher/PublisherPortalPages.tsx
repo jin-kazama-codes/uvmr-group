@@ -135,7 +135,7 @@ export const PublisherDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <SeoHead title={`Publisher Dashboard â€” ${pub.name} | UVMR`} description="Publisher partner analytics and catalog control." />
+      <SeoHead title={`Publisher Dashboard — ${pub.name} | UVMR`} description="Publisher partner analytics and catalog control." />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -399,7 +399,7 @@ export const PublisherReportEditorPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <SeoHead title={`${existing ? 'Edit' : 'Add'} Report â€” Publisher Portal`} description="Guided report submission." />
+      <SeoHead title={`${existing ? 'Edit' : 'Add'} Report — Publisher Portal`} description="Guided report submission." />
       <div>
         <h1 className="text-2xl font-display font-bold">
           {existing ? `Edit Report: ${existing.reportCode}` : 'Submit New Market Research Report'}
@@ -576,7 +576,7 @@ export const PublisherAnalyticsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <SeoHead title="Sales Analytics | Publisher Portal" description="Sales velocity and tier breakdown." />
-      <h1 className="text-2xl font-display font-bold">{pub.name} â€” Sales Analytics (Phase 1 Mock)</h1>
+      <h1 className="text-2xl font-display font-bold">{pub.name} — Sales Analytics (Phase 1 Mock)</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="uvmr-card p-6 space-y-4">
@@ -891,7 +891,7 @@ export const PublisherContractsPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
           <div>
             <span className="text-xs font-mono-telemetry font-bold text-[var(--accent-crimson)]">{pub.contractNumber}</span>
-            <h2 className="text-lg font-display font-bold mt-0.5">{pub.legalName} â€” Marketplace Reseller Schedule</h2>
+            <h2 className="text-lg font-display font-bold mt-0.5">{pub.legalName} — Marketplace Reseller Schedule</h2>
           </div>
           <StatusBadge tone={pub.agreementStatus === 'active' ? 'emerald' : 'amber'}>
             {pub.agreementStatus.replace('_', ' ').toUpperCase()}
@@ -901,7 +901,7 @@ export const PublisherContractsPage: React.FC = () => {
         <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]">
             <dt className="text-[var(--text-muted)]">Effective Term</dt>
-            <dd className="font-mono-telemetry font-bold mt-1">{formatDateShort(pub.contractStart)} â€“ {formatDateShort(pub.contractEnd)}</dd>
+            <dd className="font-mono-telemetry font-bold mt-1">{formatDateShort(pub.contractStart)} – {formatDateShort(pub.contractEnd)}</dd>
           </div>
           <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]">
             <dt className="text-[var(--text-muted)]">Platform Commission</dt>
