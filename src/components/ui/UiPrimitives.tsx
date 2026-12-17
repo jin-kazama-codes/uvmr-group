@@ -246,47 +246,75 @@ export const Pagination: React.FC<{
   page: number;
   totalPages: number;
   onPageChange: (next: number) => void;
-}> = ({ page, totalPages, onPageChange }) => {
-  if (totalPages <= 1) return null;
+  pageSize?: number;
+  pageSizeOptions?: number[];
+  onPageSizeChange?: (size: number) => void;
+}> = ({ page, totalPages, onPageChange, pageSize, pageSizeOptions, onPageSizeChange }) => {
+  if (totalPages <= 1 && !pageSizeOptions?.length) return null;
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-center gap-1.5 mt-6">
-      <button
-        type="button"
-        disabled={page <= 1}
-        onClick={() => onPageChange(page - 1)}
-        className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] inline-flex items-center justify-center text-[var(--text-secondary)] disabled:opacity-40 hover:border-[var(--border-strong)]"
-        aria-label="Previous page"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
-      {pages.map((p) => (
-        <button
-          key={p}
-          type="button"
-          onClick={() => onPageChange(p)}
-          aria-current={p === page ? 'page' : undefined}
-          className={cn(
-            'min-w-9 h-9 px-2.5 rounded-lg text-xs font-semibold border transition-colors',
-            p === page
-              ? 'bg-[var(--accent-crimson)] text-white border-[var(--accent-crimson)]'
-              : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
-          )}
-        >
-          {p}
-        </button>
-      ))}
-      <button
-        type="button"
-        disabled={page >= totalPages}
-        onClick={() => onPageChange(page + 1)}
-        className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] inline-flex items-center justify-center text-[var(--text-secondary)] disabled:opacity-40 hover:border-[var(--border-strong)]"
-        aria-label="Next page"
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
-    </nav>
+    <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
+      {pageSizeOptions && pageSizeOptions.length > 0 && onPageSizeChange ? (
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-[var(--text-muted)] font-semibold">Show</span>
+          <select
+            aria-label="Entries per page"
+            value={pageSize ?? pageSizeOptions[0]}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="uvmr-select !w-auto !min-h-[34px] !py-1 text-xs font-semibold"
+          >
+            {pageSizeOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+          <span className="text-[var(--text-muted)]">per page</span>
+        </div>
+      ) : (
+        <div />
+      )}
+
+      {totalPages > 1 && (
+        <nav aria-label="Pagination" className="flex items-center justify-center gap-1.5">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+            className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] inline-flex items-center justify-center text-[var(--text-secondary)] disabled:opacity-40 hover:border-[var(--border-strong)]"
+            aria-label="Previous page"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          {pages.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => onPageChange(p)}
+              aria-current={p === page ? 'page' : undefined}
+              className={cn(
+                'min-w-9 h-9 px-2.5 rounded-lg text-xs font-semibold border transition-colors',
+                p === page
+                  ? 'bg-[var(--accent-crimson)] text-white border-[var(--accent-crimson)]'
+                  : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+              )}
+            >
+              {p}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(page + 1)}
+            className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] inline-flex items-center justify-center text-[var(--text-secondary)] disabled:opacity-40 hover:border-[var(--border-strong)]"
+            aria-label="Next page"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </nav>
+      )}
+    </div>
   );
 };
 

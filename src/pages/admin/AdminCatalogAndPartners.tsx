@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -6,8 +6,8 @@ import {
   ExternalLink,
   FileText,
   FlaskConical,
-  HelpCircle,
   Plus,
+  Search,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
@@ -15,110 +15,44 @@ import { usePlatform } from '../../store/PlatformStore';
 import type { Publisher, Report } from '../../types/domain';
 import { cn, formatDateShort } from '../../utils/format';
 import { DataTable, type ColumnDef } from '../../components/ui/DataTable';
-import { StatusBadge, useToast } from '../../components/ui/UiPrimitives';
+import { Pagination, StatusBadge, useToast } from '../../components/ui/UiPrimitives';
 import { ModalDialog } from '../../components/ui/ModalDialog';
 import { ReportEditorForm } from '../../components/reports/ReportEditorForm';
 import { SeoHead } from '../../components/seo/SeoHead';
 
 /* ======================== 2. REPORTS MANAGEMENT ======================== */
 export const AdminReportsPage: React.FC = () => {
-  const { state, deleteReport, bulkUpdateReportsStatus, saveReport } = usePlatform();
+  const { state, deleteReport } = usePlatform();
   const { pushToast } = useToast();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [faqReport, setFaqReport] = useState<Report | null>(null);
 
-  const columns: ColumnDef<Report>[] = [
-    {
-      key: 'code',
-      header: 'ID',
-      sortable: true,
-      sortValue: (r) => r.reportCode,
-      render: (r) => <span className="font-mono-telemetry font-bold">{r.reportCode}</span>,
-    },
-    {
-      key: 'title',
-      header: 'Report Title & Sector',
-      sortable: true,
-      sortValue: (r) => r.title,
-      render: (r) => {
-        const ind = state.industries.find((i) => i.id === r.industryId);
-        return (
-          <div className="max-w-sm">
-            <Link to={`/reports/${r.slug}`} className="font-semibold text-[var(--text-primary)] hover:underline block truncate">
-              {r.title}
-            </Link>
-            <span className="text-[0.68rem] text-[var(--text-muted)]">{ind?.name} &bull; {r.geography}</span>
-          </div>
-        );
-      },
-    },
-    {
-      key: 'publisher',
-      header: 'Ownership / Publisher',
-      render: (r) => {
-        const pub = state.publishers.find((p) => p.id === r.publisherId);
-        return (
-          <StatusBadge tone={r.ownership === 'uvmr_original' ? 'crimson' : 'cyan'}>
-            {pub?.name || 'UVMR'}
-          </StatusBadge>
-        );
-      },
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      sortable: true,
-      sortValue: (r) => r.status,
-      render: (r) => (
-        <StatusBadge tone={r.status === 'published' ? 'emerald' : r.status === 'pending_review' ? 'amber' : 'neutral'}>
-          {r.status.replace('_', ' ')}
-        </StatusBadge>
-      ),
-    },
-    {
-      key: 'price',
-      header: 'Single / Ent',
-      render: (r) => (
-        <span className="font-mono-telemetry text-xs">
-          ${r.pricing.single.toLocaleString()} / ${r.pricing.enterprise.toLocaleString()}
-        </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (r) => (
-        <div className="inline-flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setFaqReport(r)}
-            className="px-2 py-1 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold hover:bg-[var(--bg-subtle)] inline-flex items-center gap-1"
-            title="Manage FAQs"
-          >
-            <HelpCircle className="w-3 h-3" /> {r.faqs.length}
-          </button>
-          <Link
-            to={`/admin/reports/${r.id}/edit`}
-            className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] text-xs font-semibold hover:bg-[var(--bg-subtle)] inline-flex items-center gap-1"
-          >
-            <Edit3 className="w-3 h-3" /> Edit
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              deleteReport(r.id);
-              pushToast({ title: 'Report Deleted', description: `${r.reportCode} removed.`, variant: 'info' });
-            }}
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-crimson)]"
-            aria-label={`Delete ${r.reportCode}`}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      ),
-    },
-  ];
+  const [titleQuery, setTitleQuery] = useState('');
+  const [industryFilter, setIndustryFilter] = useState('all');
+  const [countryFilter, setCountryFilter] = useState('all');
+  const [publisherFilter, setPublisherFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+
+  const countries = useMemo(
+    () => Array.from(new Set(state.reports.map((r) => r.geography))).sort(),
+    [state.reports]
+  );
+
+  const filtered = useMemo(() => {
+    const q = titleQuery.trim().toLowerCase();
+    return state.reports.filter((r) => {
+      if (industryFilter !== 'all' && r.industryId !== industryFilter) return false;
+      if (countryFilter !== 'all' && r.geography !== countryFilter) return false;
+      if (publisherFilter !== 'all' && r.publisherId !== publisherFilter) return false;
+      if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+      if (q && !r.title.toLowerCase().includes(q) && !r.reportCode.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [state.reports, titleQuery, industryFilter, countryFilter, publisherFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div className="space-y-6">
@@ -127,7 +61,7 @@ export const AdminReportsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-display font-bold">Reports Management</h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Unified catalog across third-party publishers and UVMR Research Studio.
+            Unified catalog across vetted publishers ({filtered.length} matching reports).
           </p>
         </div>
         <Link
@@ -138,103 +72,186 @@ export const AdminReportsPage: React.FC = () => {
         </Link>
       </div>
 
-      <DataTable
-        caption="All platform market research reports"
-        data={state.reports}
-        columns={columns}
-        searchPlaceholder="Search reports by title, code, geography..."
-        searchFilter={(r, q) => `${r.title} ${r.reportCode} ${r.geography}`.toLowerCase().includes(q)}
-        selectable
-        selectedIds={selectedIds}
-        onSelectionChange={setSelectedIds}
-        bulkActions={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                bulkUpdateReportsStatus(selectedIds, 'published');
-                setSelectedIds([]);
-                pushToast({ title: 'Bulk Published', description: 'Selected reports are now live.' });
-              }}
-              className="px-3 py-1 rounded-lg bg-[var(--accent-emerald)] text-white text-xs font-bold"
-            >
-              Publish Selected
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                bulkUpdateReportsStatus(selectedIds, 'unpublished');
-                setSelectedIds([]);
-                pushToast({ title: 'Bulk Unpublished', description: 'Selected reports hidden from public.' });
-              }}
-              className="px-3 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold"
-            >
-              Unpublish Selected
-            </button>
-          </>
-        }
-      />
+      {/* Top Filter & Search Bar */}
+      <div className="uvmr-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div className="relative lg:col-span-2">
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={titleQuery}
+            onChange={(e) => {
+              setTitleQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search reports by Report Title..."
+            className="uvmr-input !min-h-[38px] !pl-9 text-xs"
+          />
+        </div>
 
-      {/* Quick FAQ Manager Modal */}
-      <ModalDialog
-        open={Boolean(faqReport)}
-        onClose={() => setFaqReport(null)}
-        title={`Manage FAQs â€” ${faqReport?.reportCode || ''}`}
-        subtitle={faqReport?.title}
-      >
-        {faqReport && (
-          <div className="space-y-3">
-            {faqReport.faqs.map((f, idx) => (
-              <div key={f.id} className="p-3 rounded-xl bg-[var(--bg-subtle)] space-y-2">
-                <input
-                  value={f.question}
-                  onChange={(e) => {
-                    const next = [...faqReport.faqs];
-                    next[idx] = { ...f, question: e.target.value };
-                    setFaqReport({ ...faqReport, faqs: next });
-                  }}
-                  className="uvmr-input !min-h-[36px] text-xs font-semibold"
-                />
-                <textarea
-                  rows={2}
-                  value={f.answer}
-                  onChange={(e) => {
-                    const next = [...faqReport.faqs];
-                    next[idx] = { ...f, answer: e.target.value };
-                    setFaqReport({ ...faqReport, faqs: next });
-                  }}
-                  className="uvmr-textarea text-xs"
-                />
-              </div>
-            ))}
-            <div className="flex justify-between pt-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setFaqReport({
-                    ...faqReport,
-                    faqs: [...faqReport.faqs, { id: `faq-${Date.now()}`, question: 'New Question', answer: 'Answer' }],
-                  })
-                }
-                className="px-3 py-2 rounded-xl border border-[var(--border-strong)] text-xs font-semibold"
-              >
-                + Add FAQ
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  saveReport(faqReport);
-                  setFaqReport(null);
-                  pushToast({ title: 'FAQs Updated', description: 'Dynamic FAQPage JSON-LD updated.' });
-                }}
-                className="px-4 py-2 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-bold"
-              >
-                Save FAQs
-              </button>
-            </div>
-          </div>
-        )}
-      </ModalDialog>
+        <select
+          aria-label="Filter by Industry"
+          value={industryFilter}
+          onChange={(e) => {
+            setIndustryFilter(e.target.value);
+            setPage(1);
+          }}
+          className="uvmr-select !min-h-[38px] text-xs"
+        >
+          <option value="all">All Industries</option>
+          {state.industries.map((ind) => (
+            <option key={ind.id} value={ind.id}>
+              {ind.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by Country"
+          value={countryFilter}
+          onChange={(e) => {
+            setCountryFilter(e.target.value);
+            setPage(1);
+          }}
+          className="uvmr-select !min-h-[38px] text-xs"
+        >
+          <option value="all">All Countries / Regions</option>
+          {countries.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by Publisher"
+          value={publisherFilter}
+          onChange={(e) => {
+            setPublisherFilter(e.target.value);
+            setPage(1);
+          }}
+          className="uvmr-select !min-h-[38px] text-xs"
+        >
+          <option value="all">All Publishers</option>
+          {state.publishers.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by Status"
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+          className="uvmr-select !min-h-[38px] text-xs"
+        >
+          <option value="all">All Statuses</option>
+          <option value="published">Published</option>
+          <option value="pending_review">Pending Review</option>
+          <option value="draft">Draft</option>
+        </select>
+      </div>
+
+      {/* Report List Table */}
+      <div className="uvmr-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="uvmr-table">
+            <thead>
+              <tr>
+                <th>S. No.</th>
+                <th>Report ID</th>
+                <th>Report Title</th>
+                <th>Industry</th>
+                <th>Publisher</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paged.map((r, idx) => {
+                const ind = state.industries.find((i) => i.id === r.industryId);
+                const pub = state.publishers.find((p) => p.id === r.publisherId);
+                return (
+                  <tr key={r.id}>
+                    <td className="font-mono-telemetry text-xs">{(safePage - 1) * pageSize + idx + 1}</td>
+                    <td className="font-mono-telemetry text-xs font-bold text-[var(--text-primary)]">{r.reportCode}</td>
+                    <td className="max-w-[300px]">
+                      <span className="font-semibold text-xs text-[var(--text-primary)] block truncate">{r.title}</span>
+                    </td>
+                    <td className="text-xs text-[var(--text-secondary)]">{ind?.name || '—'}</td>
+                    <td className="text-xs">
+                      <StatusBadge tone={r.ownership === 'uvmr_original' ? 'crimson' : 'cyan'}>
+                        {pub?.name || 'UVMR'}
+                      </StatusBadge>
+                    </td>
+                    <td>
+                      <StatusBadge tone={r.status === 'published' ? 'emerald' : r.status === 'pending_review' ? 'amber' : 'neutral'}>
+                        {r.status.replace('_', ' ')}
+                      </StatusBadge>
+                    </td>
+                    <td className="font-mono-telemetry text-xs text-[var(--text-muted)] whitespace-nowrap">
+                      {formatDateShort(r.publishedAt)}
+                    </td>
+                    <td className="text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <Link
+                          to={`/admin/reports/${r.id}/edit`}
+                          className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] text-xs font-semibold hover:bg-[var(--bg-subtle)] inline-flex items-center gap-1"
+                        >
+                          <Edit3 className="w-3 h-3" /> Edit Report
+                        </Link>
+                        <a
+                          href={`/reports/${r.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] text-xs font-semibold hover:border-[var(--accent-emerald)] inline-flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3" /> View live
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            deleteReport(r.id);
+                            pushToast({ title: 'Report Deleted', description: `${r.reportCode} removed.`, variant: 'info' });
+                          }}
+                          className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-crimson)]"
+                          aria-label={`Delete ${r.reportCode}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {paged.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="text-center py-8 text-xs text-[var(--text-muted)]">
+                    No reports match the current filters.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Pagination (25, 50, 100) */}
+      <Pagination
+        page={safePage}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        pageSize={pageSize}
+        pageSizeOptions={[25, 50, 100]}
+        onPageSizeChange={(n) => {
+          setPageSize(n);
+          setPage(1);
+        }}
+      />
     </div>
   );
 };
@@ -274,12 +291,27 @@ export const AdminReportEditorPage: React.FC = () => {
 
 /* ======================== 4. PUBLISHER MANAGEMENT ======================== */
 export const AdminPublishersPage: React.FC = () => {
-  const { state, savePublisher } = usePlatform();
+  const { state, savePublisher, deletePublisher } = usePlatform();
   const { pushToast } = useToast();
   const [addOpen, setAddOpen] = useState(false);
+  const [editingPub, setEditingPub] = useState<Publisher | null>(null);
   const [name, setName] = useState('');
   const [hq, setHq] = useState('');
   const [commissionRate, setCommissionRate] = useState(25);
+
+  const handleDeletePublisher = (pub: Publisher) => {
+    const linkedCount = state.reports.filter((r) => r.publisherId === pub.id).length;
+    if (linkedCount > 0) {
+      pushToast({
+        title: 'Cannot Delete Publisher',
+        description: `${pub.name} has ${linkedCount} linked report(s). Reassign or delete those reports first.`,
+        variant: 'error',
+      });
+      return;
+    }
+    deletePublisher(pub.id);
+    pushToast({ title: 'Publisher Deleted', description: `${pub.name} removed.` });
+  };
 
   const columns: ColumnDef<Publisher>[] = [
     {
@@ -318,18 +350,32 @@ export const AdminPublishersPage: React.FC = () => {
     {
       key: 'reports',
       header: 'Live Reports',
-      render: (p) => (
-        <span className="font-mono-telemetry">
-          {state.reports.filter((r) => r.publisherId === p.id).length} (+{p.legacyCatalogCount})
-        </span>
-      ),
+      render: (p) => {
+        const livePublished = state.reports.filter((r) => r.publisherId === p.id && r.status === 'published').length;
+        return <span className="font-mono-telemetry font-semibold">{livePublished}</span>;
+      },
     },
     {
       key: 'actions',
       header: 'Actions',
       align: 'right',
       render: (p) => (
-        <div className="inline-flex gap-2">
+        <div className="inline-flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setEditingPub({ ...p })}
+            className="px-2.5 py-1 rounded-lg border border-[var(--border-strong)] text-xs font-semibold hover:bg-[var(--bg-subtle)] inline-flex items-center gap-1"
+          >
+            <Edit3 className="w-3 h-3" /> Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDeletePublisher(p)}
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-crimson)]"
+            aria-label={`Delete ${p.name}`}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
           <Link to={`/publishers/${p.slug}`} className="text-xs font-semibold text-[var(--text-secondary)] hover:underline inline-flex items-center gap-1">
             Storefront <ExternalLink className="w-3 h-3" />
           </Link>
@@ -427,6 +473,64 @@ export const AdminPublishersPage: React.FC = () => {
             <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-bold">Create &amp; Send to Vetting</button>
           </div>
         </form>
+      </ModalDialog>
+
+      <ModalDialog
+        open={Boolean(editingPub)}
+        onClose={() => setEditingPub(null)}
+        title={editingPub ? `Edit Publisher — ${editingPub.name}` : 'Edit Publisher'}
+      >
+        {editingPub && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              savePublisher({
+                ...editingPub,
+                monogram: editingPub.name.slice(0, 2).toUpperCase(),
+              });
+              pushToast({ title: 'Publisher Updated', description: `${editingPub.name} synced across all linked reports.` });
+              setEditingPub(null);
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label className="block text-xs font-semibold mb-1">Publisher Name *</label>
+              <input
+                required
+                value={editingPub.name}
+                onChange={(e) => setEditingPub({ ...editingPub, name: e.target.value })}
+                className="uvmr-input"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Headquarters</label>
+                <input
+                  value={editingPub.headquarters}
+                  onChange={(e) => setEditingPub({ ...editingPub, headquarters: e.target.value })}
+                  className="uvmr-input"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Commission %</label>
+                <input
+                  type="number"
+                  value={editingPub.commissionRate}
+                  onChange={(e) => setEditingPub({ ...editingPub, commissionRate: Number(e.target.value) })}
+                  className="uvmr-input"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setEditingPub(null)} className="px-4 py-2 rounded-xl border text-xs font-semibold">
+                Cancel
+              </button>
+              <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-bold">
+                Save Publisher
+              </button>
+            </div>
+          </form>
+        )}
       </ModalDialog>
     </div>
   );
@@ -571,7 +675,7 @@ export const AdminPublisherAgreementsPage: React.FC = () => {
                 <td className="font-mono-telemetry font-bold">{p.contractNumber}</td>
                 <th className="font-semibold text-[var(--text-primary)]">{p.name}</th>
                 <td>{p.legalName}</td>
-                <td className="font-mono-telemetry text-xs">{formatDateShort(p.contractStart)} â€“ {formatDateShort(p.contractEnd)}</td>
+                <td className="font-mono-telemetry text-xs">{formatDateShort(p.contractStart)} – {formatDateShort(p.contractEnd)}</td>
                 <td className="font-mono-telemetry font-bold">{p.commissionRate}%</td>
                 <td>
                   <StatusBadge tone={p.agreementStatus === 'active' ? 'emerald' : 'amber'}>

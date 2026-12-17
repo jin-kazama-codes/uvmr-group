@@ -84,7 +84,7 @@ const ROW_TWO: TestimonialItem[] = [
   {
     id: 't-6',
     quote:
-      'UVMRâ€™s 4-stage methodology vetting guarantees that every syndicated report on the marketplace holds up to institutional boardroom scrutiny.',
+      'UVMR’s 4-stage methodology vetting guarantees that every syndicated report on the marketplace holds up to institutional boardroom scrutiny.',
     author: 'David Chen',
     role: 'Managing Analyst',
     company: 'Nexus Silicon Research',
@@ -110,7 +110,7 @@ const TestimonialCard: React.FC<{ item: TestimonialItem }> = ({ item }) => (
       </div>
 
       <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-        â€œ{item.quote}â€
+        “{item.quote}”
       </p>
     </div>
 
@@ -179,8 +179,8 @@ export const TestimonialsSection: React.FC = () => {
                 </div>
 
                 <blockquote className="text-lg sm:text-2xl font-editorial text-[var(--text-primary)] leading-snug">
-                  â€œConsolidating third-party syndicated studies alongside UVMR Research Studioâ€™s bottom-up econometric
-                  models gave our investment committee a single auditable source of truth across 15 industries.â€
+                  “Consolidating third-party syndicated studies alongside UVMR Research Studio’s bottom-up econometric
+                  models gave our investment committee a single auditable source of truth across 15 industries.”
                 </blockquote>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[var(--border-subtle)]">

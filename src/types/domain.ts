@@ -40,6 +40,7 @@ export interface Industry {
   id: string;
   name: string;
   slug: string;
+  breadcrumb?: string;
   cluster: MacroCluster;
   clusterLabel: string;
   image: string;
@@ -50,6 +51,7 @@ export interface Industry {
   cagrHighlight: string;
   featured: boolean;
   baselineReportsCount: number;
+  seo?: SeoConfig;
 }
 
 export interface PublisherTeamMember {
@@ -69,6 +71,41 @@ export interface PublisherVetting {
   auditedBy?: string;
   auditedAt?: string;
   notes?: string;
+}
+
+export interface DiscountConfig {
+  enabled: boolean;
+  type: 'percent' | 'flat';
+  value: number;
+}
+
+export interface StaticPageConfig {
+  id: string;
+  title: string;
+  path: string;
+  breadcrumb: string;
+  h1Heading: string;
+  pageContent: string;
+  ogTitle?: string;
+  ogImage?: string;
+  seo: SeoConfig;
+  updatedAt: string;
+}
+
+export interface AuthorProfile {
+  id: string;
+  name: string;
+  slug: string;
+  designation: string;
+  company: string;
+  tagline: string;
+  linkedInUrl?: string;
+  image: string;
+  aboutHtml: string;
+  metaTitle: string;
+  metaDescription: string;
+  active: boolean;
+  updatedAt: string;
 }
 
 export interface Publisher {
@@ -98,6 +135,12 @@ export interface Publisher {
   legacyCatalogCount: number;
   isInternalStudio?: boolean;
   teamMembers: PublisherTeamMember[];
+  defaultPricing?: {
+    single: number;
+    multi: number;
+    enterprise: number;
+  };
+  discount?: DiscountConfig;
 }
 
 export interface MarketStatPoint {
@@ -142,6 +185,7 @@ export interface FaqItem {
 export interface SeoConfig {
   metaTitle: string;
   metaDescription: string;
+  metaKeywords?: string;
   canonicalUrl: string;
   breadcrumbLabel: string;
   indexable: boolean;
@@ -157,6 +201,7 @@ export interface Report {
   reportCode: string;
   slug: string;
   title: string;
+  shortName?: string;
   subtitle: string;
   industryId: string;
   geography: GeographyRegion;
@@ -164,6 +209,7 @@ export interface Report {
   reportType: ReportType;
   ownership: ReportOwnership;
   publisherId: string;
+  authorId?: string;
   studioProjectId?: string;
   publishedAt: string;
   updatedAt: string;
@@ -187,6 +233,9 @@ export interface Report {
   marketStatsOverview: string;
   marketStatsUnit: string;
   marketStats: MarketStatPoint[];
+  graphImage?: string;
+  graphAlt?: string;
+  contentHtml?: string;
   trendsOverview: string;
   drivers: string[];
   restraints: string[];
@@ -204,6 +253,7 @@ export interface Report {
     multi: number;
     enterprise: number;
   };
+  discount?: DiscountConfig;
   seo: SeoConfig;
   // Phase 2 Intelligence Architecture Hook
   intelligenceMeta: {
@@ -218,6 +268,11 @@ export interface Insight {
   slug: string;
   title: string;
   industryId: string;
+  breadcrumb?: string;
+  category?: string;
+  authorId?: string;
+  image?: string;
+  useIndustryImage?: boolean;
   monthYear: string;
   publishedAt: string;
   author: string;
@@ -243,6 +298,11 @@ export interface Blog {
   slug: string;
   title: string;
   industryId: string;
+  breadcrumb?: string;
+  category?: string;
+  authorId?: string;
+  image?: string;
+  useIndustryImage?: boolean;
   competitorFocus: string;
   publishedAt: string;
   author: string;
@@ -259,7 +319,7 @@ export interface Blog {
 export interface LeadEnquiry {
   id: string;
   serialNo: number;
-  type: 'Sample Request' | 'Brochure Download' | 'Custom Research' | 'Contact Inquiry';
+  type: 'Sample Request' | 'Brochure Download' | 'Custom Research' | 'Contact Inquiry' | 'Insights' | 'Blogs';
   reportId?: string;
   reportCode?: string;
   reportTitle?: string;
@@ -271,7 +331,18 @@ export interface LeadEnquiry {
   phone: string;
   country: string;
   message: string;
-  status: 'New' | 'Contacted' | 'Qualified' | 'Converted' | 'Archived';
+  status:
+    | 'Enquiry Received'
+    | 'Request Sent to Publisher'
+    | 'Request Received from Publisher'
+    | 'Sample Sent'
+    | 'Proposal / Quote Sent'
+    | 'Closed'
+    | 'New'
+    | 'Contacted'
+    | 'Qualified'
+    | 'Converted'
+    | 'Archived';
   assignedTo: string;
   createdAt: string;
   internalNotes?: string;
@@ -342,6 +413,20 @@ export interface Order {
   publisherNetUsd: number;
   createdAt: string;
   licenseKey: string;
+  reportStatus?:
+    | 'Order Received'
+    | 'Request Sent to Publisher'
+    | 'Report Received from Publisher'
+    | 'Dispatched'
+    | 'Delivered';
+  incompletePaymentStatus?: 'Payment Failed' | 'Abandoned' | 'Cancelled';
+  followUpStatus?: 'Pending' | 'Contacted' | 'Converted' | 'Closed';
+  failureReason?: string;
+  transactionId?: string;
+  appliedDiscountLabel?: string;
+  billingDetails?: string;
+  buyerPhone?: string;
+  buyerCountry?: string;
 }
 
 export interface Settlement {
@@ -535,8 +620,11 @@ export interface PlatformUser {
   organization: string;
   publisherId?: string;
   customerId?: string;
-  status: 'Active' | 'Pending' | 'Suspended';
+  status: 'Active' | 'Inactive' | 'Pending' | 'Suspended';
   lastLogin: string;
+  passwordHash?: string;
+  accessLevel?: 'Edit' | 'View';
+  moduleAccess?: { cms: boolean; crm: boolean };
 }
 
 export interface AuditEvent {

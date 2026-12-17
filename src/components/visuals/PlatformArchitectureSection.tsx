@@ -32,18 +32,18 @@ const STAGES = [
 const TRUST_PILLARS = [
   {
     icon: ShieldCheck,
-    title: 'Authentic Source Material',
-    desc: 'Every report is authored by 4-stage vetted independent research houses or UVMR Research Studio with direct publisher rights.',
+    title: 'Authentic Publisher Reports',
+    desc: 'Every report on our platform comes directly from verified global market research firms, backed by official publisher partner agreements and unmodified source data.',
   },
   {
     icon: Lock,
-    title: 'Strategic Confidentiality',
-    desc: 'UVMR operates as an institutional procurement firewall — search queries, M&A targets, and buyer identities stay strictly private.',
+    title: 'Strict Buyer Confidentiality',
+    desc: 'Your research topics, sample requests, and company details stay completely private. We protect your identity so your strategic plans are never exposed.',
   },
   {
     icon: FileText,
-    title: 'Transparent Scope & Licensing',
-    desc: 'Upfront visibility into study horizons, granular tables of contents, and Single, Multi-User, and Enterprise license tiers.',
+    title: 'Clear Scope & Licensing',
+    desc: 'Get upfront visibility into full tables of contents, forecast periods, and sample pages, along with straightforward Single-User, Multi-User, and Enterprise license options.',
   },
 ];
 
@@ -150,7 +150,7 @@ export const PlatformArchitectureSection: React.FC = () => {
         <div className="pt-8 border-t border-[var(--border-subtle)] space-y-6">
           <div>
             <StatusBadge tone="crimson" dot className="px-3 py-1 font-bold tracking-wider">
-              <HyperText text="WHY TRUST US" className="text-[0.68rem]" />
+              <HyperText text="WHY TRUST UVMR GROUP" className="text-[0.68rem]" />
             </StatusBadge>
             <h2 className="mt-2.5 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
               Reliable, <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Confidential</span> &amp; Transparent
@@ -161,12 +161,12 @@ export const PlatformArchitectureSection: React.FC = () => {
             {TRUST_PILLARS.map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <MagicCard key={pillar.title} liquidGlass className="p-6 space-y-3">
-                  <div className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] flex items-center justify-center">
+                <MagicCard key={pillar.title} liquidGlass className="p-6">
+                  <div className="w-11 h-11 mb-4 rounded-xl bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] flex items-center justify-center">
                     <Icon className="w-5 h-5" />
                   </div>
                   <h3 className="text-base font-display font-bold text-[var(--text-primary)]">{pillar.title}</h3>
-                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{pillar.desc}</p>
+                  <p className="mt-2 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{pillar.desc}</p>
                 </MagicCard>
               );
             })}

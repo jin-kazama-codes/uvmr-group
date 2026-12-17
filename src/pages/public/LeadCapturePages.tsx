@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Download, FileText, Lock, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Download, FileText, Lock, MessageSquare, ShieldCheck } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { Breadcrumbs, StatusBadge, useToast } from '../../components/ui/UiPrimitives';
 import { SeoHead } from '../../components/seo/SeoHead';
 
-export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = ({ mode }) => {
+export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'inquire' }> = ({ mode }) => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { state, submitLead } = usePlatform();
@@ -23,11 +23,12 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
   const [message, setMessage] = useState('');
 
   const isSample = mode === 'sample';
+  const isInquire = mode === 'inquire';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const lead = submitLead({
-      type: isSample ? 'Sample Request' : 'Brochure Download',
+      type: isSample ? 'Sample Request' : isInquire ? 'Contact Inquiry' : 'Brochure Download',
       reportId: report.id,
       reportCode: report.reportCode,
       reportTitle: report.title,
@@ -38,10 +39,14 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
       designation,
       phone,
       country,
-      message: message || `Requested ${isSample ? 'free evaluation sample' : 'PDF prospectus brochure'} for ${report.reportCode}.`,
+      message:
+        message ||
+        `Requested ${
+          isSample ? 'free evaluation sample' : isInquire ? 'pre-purchase inquiry' : 'PDF prospectus brochure'
+        } for ${report.reportCode}.`,
     });
     pushToast({
-      title: isSample ? 'Sample Request Logged' : 'Brochure Ready',
+      title: isSample ? 'Sample Request Logged' : isInquire ? 'Inquiry Submitted' : 'Brochure Ready',
       description: `Reference #${lead.serialNo} routed to Admin CRM & Publisher Desk.`,
     });
     navigate(`/thank-you?type=${mode}&ref=REQ-${lead.serialNo}&report=${report.slug}`);
@@ -50,8 +55,10 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
       <SeoHead
-        title={`${isSample ? 'Request Free Sample' : 'Download Brochure'} â€” ${report.title} | UVMR Group`}
-        description={`Confidential corporate ${isSample ? 'sample request' : 'brochure download'} for ${report.title}.`}
+        title={`${isSample ? 'Request Free Sample' : isInquire ? 'Inquire Before Buying' : 'Download Brochure'} — ${report.title} | UVMR Group`}
+        description={`Confidential corporate ${
+          isSample ? 'sample request' : isInquire ? 'pre-purchase inquiry' : 'brochure download'
+        } for ${report.title}.`}
       />
 
       <Breadcrumbs
@@ -59,7 +66,7 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
           { label: 'Home', to: '/' },
           { label: 'Reports', to: '/reports' },
           { label: report.reportCode, to: `/reports/${report.slug}` },
-          { label: isSample ? 'Request Sample' : 'Download Brochure' },
+          { label: isSample ? 'Request Sample' : isInquire ? 'Inquire Before Buying' : 'Download Brochure' },
         ]}
       />
 
@@ -67,12 +74,18 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
         {/* Form */}
         <div className="lg:col-span-7 uvmr-card p-6 sm:p-8 space-y-6">
           <div>
-            <StatusBadge tone="crimson">{isSample ? 'Evaluation Sample Desk' : 'Prospectus Brochure Access'}</StatusBadge>
+            <StatusBadge tone="crimson">
+              {isSample ? 'Evaluation Sample Desk' : isInquire ? 'Pre-Purchase Advisory Desk' : 'Prospectus Brochure Access'}
+            </StatusBadge>
             <h1 className="mt-2 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] tracking-tight">
-              {isSample ? 'Request Free Sample Pages & Databook' : 'Download Executive Report Brochure'}
+              {isSample
+                ? 'Request Free Sample Pages & Databook'
+                : isInquire
+                  ? 'Inquire Before Buying'
+                  : 'Download Executive Report Brochure'}
             </h1>
             <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-              Protected by UVMRâ€™s Institutional Procurement Firewall. Your identity is never sold to unsolicited parties.
+              Protected by UVMR’s Institutional Procurement Firewall. Your identity is never sold to unsolicited parties.
             </p>
           </div>
 
@@ -206,8 +219,14 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' }> = 
               type="submit"
               className="w-full min-h-[48px] rounded-xl bg-[var(--accent-crimson)] text-white text-sm font-bold hover:bg-[var(--accent-crimson-hover)] transition-colors flex items-center justify-center gap-2"
             >
-              {isSample ? <FileText className="w-4 h-4" /> : <Download className="w-4 h-4" />}
-              <span>{isSample ? 'Submit Confidential Sample Request' : 'Generate & Download Brochure'}</span>
+              {isSample ? <FileText className="w-4 h-4" /> : isInquire ? <MessageSquare className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+              <span>
+                {isSample
+                  ? 'Submit Confidential Sample Request'
+                  : isInquire
+                    ? 'Submit Pre-Purchase Inquiry'
+                    : 'Generate & Download Brochure'}
+              </span>
             </button>
           </form>
         </div>
@@ -277,26 +296,24 @@ export const ThankYouPage: React.FC = () => {
   const reportSlug = params.get('report');
   const report = reportSlug ? state.reports.find((r) => r.slug === reportSlug) : undefined;
 
-  const copyMap: Record<string, { title: string; subtitle: string }> = {
+  const copyMap: Record<string, { title: string }> = {
     sample: {
       title: 'Sample Request Received Confidentially',
-      subtitle: 'Your evaluation sample request has been logged into the UVMR Commercial Desk & Publisher Queue.',
+    },
+    inquire: {
+      title: 'Pre-Purchase Inquiry Received Confidentially',
     },
     brochure: {
       title: 'Executive Brochure Prospectus Ready',
-      subtitle: 'Your prospectus request is verified. You can review the report summary below or inspect the full report.',
     },
     order: {
       title: 'Institutional License Order Confirmed',
-      subtitle: 'Your report license has been provisioned under your Customer Account deliverables.',
     },
     custom: {
       title: 'Custom Research Brief Logged',
-      subtitle: 'A UVMR Principal Analyst will review your scoping parameters within 1 business day.',
     },
     contact: {
       title: 'Advisory Desk Inquiry Submitted',
-      subtitle: 'Thank you for contacting UVMR Group. Your inquiry reference has been routed to our regional team.',
     },
   };
 
@@ -316,7 +333,6 @@ export const ThankYouPage: React.FC = () => {
             Reference ID: {refCode}
           </span>
           <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] tracking-tight">{info.title}</h1>
-          <p className="text-sm text-[var(--text-secondary)] max-w-xl mx-auto">{info.subtitle}</p>
         </div>
 
         {report && (
@@ -346,16 +362,16 @@ export const ThankYouPage: React.FC = () => {
             </Link>
           )}
           <Link
-            to="/reports"
-            className="px-5 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--text-primary)]"
+            to="/"
+            className="px-5 py-2.5 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-bold hover:bg-[var(--accent-crimson-hover)] transition-colors"
           >
-            Continue Exploring Marketplace
+            Back to Home
           </Link>
           <Link
-            to="/admin/leads"
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-crimson)] hover:underline"
+            to="/industries"
+            className="px-5 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
           >
-            Inspect in Admin CRM &rarr;
+            Browse Industries
           </Link>
         </div>
       </div>

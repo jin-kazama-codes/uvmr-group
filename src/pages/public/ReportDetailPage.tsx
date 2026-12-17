@@ -2,24 +2,21 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowRight,
-  Bookmark,
-  Building2,
   Check,
   ChevronDown,
-  Code2,
-  Download,
   FileText,
-  Lock,
-  ShieldCheck,
+  Layers,
+  MessageSquare,
   ShoppingCart,
   Sparkles,
 } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
-import type { CurrencyCode, LicenseTier, Order } from '../../types/domain';
-import { CURRENCY_CONFIG, cn, formatCurrencyFromUsd, formatDateShort } from '../../utils/format';
+import type { LicenseTier, Order } from '../../types/domain';
+import { cn, formatCurrencyFromUsd, formatDateShort } from '../../utils/format';
+import { getEffectiveReportPricing } from '../../utils/pricing';
 import { Breadcrumbs, EmptyState, StatusBadge, useToast } from '../../components/ui/UiPrimitives';
 import { ModalDialog } from '../../components/ui/ModalDialog';
-import { HorizontalBarChart, MarketTrajectoryChart } from '../../components/charts/EditorialCharts';
+import { HorizontalBarChart } from '../../components/charts/EditorialCharts';
 import { PlatformArchitectureSection } from '../../components/visuals/PlatformArchitectureSection';
 import { SeoHead } from '../../components/seo/SeoHead';
 import { HyperText } from '../../components/magic/TextAnimations';
@@ -40,7 +37,7 @@ const CHAPTERS = [
 export const ReportDetailPage: React.FC = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { state, setCurrency, toggleSaveReport, createOrder } = usePlatform();
+  const { state, createOrder } = usePlatform();
   const { pushToast } = useToast();
 
   const report = state.reports.find((r) => r.slug === slug);
@@ -49,7 +46,6 @@ export const ReportDetailPage: React.FC = () => {
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [openTocIdx, setOpenTocIdx] = useState<number | null>(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [schemaModalOpen, setSchemaModalOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<Order['paymentMethod']>('Corporate Card');
   const [buyerName, setBuyerName] = useState(state.session.name || '');
   const [buyerEmail, setBuyerEmail] = useState(state.session.email || '');
@@ -75,6 +71,11 @@ export const ReportDetailPage: React.FC = () => {
 
   const industry = report ? state.industries.find((i) => i.id === report.industryId) : undefined;
   const publisher = report ? state.publishers.find((p) => p.id === report.publisherId) : undefined;
+  const author = report
+    ? state.authors.find((a) => a.id === report.authorId && a.active) ??
+    state.authors.find((a) => a.active) ??
+    state.authors[0]
+    : undefined;
   const relatedReports = useMemo(() => {
     if (!report) return [];
     return state.reports
@@ -93,13 +94,13 @@ export const ReportDetailPage: React.FC = () => {
           { '@type': 'ListItem', position: 2, name: 'Reports', item: 'https://uvmrgroup.com/reports' },
           ...(industry
             ? [
-                {
-                  '@type': 'ListItem',
-                  position: 3,
-                  name: industry.name,
-                  item: `https://uvmrgroup.com/industries/${industry.slug}`,
-                },
-              ]
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: industry.name,
+                item: `https://uvmrgroup.com/industries/${industry.slug}`,
+              },
+            ]
             : []),
           { '@type': 'ListItem', position: industry ? 4 : 3, name: report.title },
         ],
@@ -169,13 +170,32 @@ export const ReportDetailPage: React.FC = () => {
     );
   }
 
-  const isSaved = state.savedReportIds.includes(report.id);
+  const effectivePricing = getEffectiveReportPricing(report, publisher);
   const selectedUsdPrice =
     selectedTier === 'Single User'
-      ? report.pricing.single
+      ? effectivePricing.single
       : selectedTier === 'Multi-User'
-        ? report.pricing.multi
-        : report.pricing.enterprise;
+        ? effectivePricing.multi
+        : effectivePricing.enterprise;
+
+  const parsedHtmlChapters = useMemo(() => {
+    if (!report.contentHtml || !report.contentHtml.trim()) return null;
+    const headings: { id: string; num: string; label: string }[] = [];
+    let count = 0;
+    const htmlWithIds = report.contentHtml.replace(/<h2([^>]*)>(.*?)<\/h2>/gi, (_m, attrs, inner) => {
+      count += 1;
+      const cleanLabel = String(inner).replace(/<[^>]+>/g, '').trim();
+      const id = `ch-html-${count}`;
+      const cleanAttrs = String(attrs || '').replace(/\sid=["'][^"']*["']/gi, '');
+      headings.push({ id, num: String(count), label: cleanLabel || `Section ${count}` });
+      return `<h2 id="${id}"${cleanAttrs}>${inner}</h2>`;
+    });
+    return { headings, htmlWithIds };
+  }, [report.contentHtml]);
+
+  const sidebarChapters = parsedHtmlChapters && parsedHtmlChapters.headings.length > 0
+    ? parsedHtmlChapters.headings
+    : CHAPTERS;
 
   const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -206,31 +226,32 @@ export const ReportDetailPage: React.FC = () => {
         jsonLd={jsonLdGraph}
       />
 
-      {/* A. HERO DOSSIER HEADER */}
-      <section className="relative overflow-hidden uvmr-hero-grid border-b border-[var(--border-subtle)] py-8 sm:py-12">
+      {/* A. HERO REPORT HEADER */}
+      <section className="relative overflow-hidden uvmr-hero-grid border-b border-[var(--border-subtle)] py-6 sm:py-9">
         <Particles quantity={30} className="opacity-55" />
-        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <Breadcrumbs
             items={[
               { label: 'Home', to: '/' },
-              { label: 'Reports Catalogue', to: '/reports' },
-              ...(industry ? [{ label: industry.name, to: `/industries/${industry.slug}` }] : []),
-              { label: report.seo.breadcrumbLabel || report.title },
+              { label: 'Reports', to: '/reports' },
+              ...(industry ? [{ label: industry.name, to: `/reports?industry=${industry.slug}` }] : []),
+              {
+                label:
+                  report.shortName ||
+                  report.title
+                    .replace(/\s+Size,\s*Share,\s*Growth\s*&\s*Forecast$/i, '')
+                    .replace(/\s*[:—|].*$/, '')
+                    .trim(),
+              },
             ]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Title, AEO Brief & Semantic <dl> Stat Boxes */}
-            <div className="lg:col-span-8 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start lg:items-center">
+            {/* Left Title, Executive Summary & Semantic <dl> Stat Boxes */}
+            <div className="lg:col-span-8 space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-1 rounded-md uvmr-liquid-glass text-xs font-mono-telemetry font-bold">
                   <HyperText text={report.reportCode} />
-                </span>
-                <StatusBadge tone={report.ownership === 'uvmr_original' ? 'crimson' : 'cyan'}>
-                  {report.ownership === 'uvmr_original' ? 'UVMR Research Studio Original' : report.reportType}
-                </StatusBadge>
-                <span className="text-xs text-[var(--text-muted)]">
-                  Published {formatDateShort(report.publishedAt)} &bull; {report.geography}
                 </span>
               </div>
 
@@ -238,14 +259,11 @@ export const ReportDetailPage: React.FC = () => {
                 {report.title}
               </h1>
 
-              {/* AEO Sizing Brief Box */}
+              {/* Executive Summary Box */}
               <div className="p-4 sm:p-5 rounded-xl bg-[var(--bg-elevated)] border-l-4 border-[var(--accent-crimson)] border border-[var(--border-subtle)] shadow-sm">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="text-[0.68rem] font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-                    Executive AEO Sizing Brief
-                  </span>
-                  <span className="text-[0.65rem] font-mono-telemetry text-[var(--text-muted)]">
-                    PHASE 1 MOCK TELEMETRY
+                    Executive Summary
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{report.aeoBrief}</p>
@@ -279,7 +297,7 @@ export const ReportDetailPage: React.FC = () => {
                 </MagicCard>
                 <MagicCard liquidGlass className="p-4 border-t-2 border-t-[var(--border-strong)]">
                   <dt className="text-[0.68rem] uppercase tracking-wider font-semibold text-[var(--text-muted)]">
-                    Study Horizon
+                    Forecast Period
                   </dt>
                   <dd className="mt-1 text-lg sm:text-xl font-display font-bold font-mono-telemetry text-[var(--text-primary)]">
                     {report.studyHorizon}
@@ -290,7 +308,7 @@ export const ReportDetailPage: React.FC = () => {
 
             {/* Right Floating Visual Metadata Card */}
             <aside className="lg:col-span-4 uvmr-card overflow-hidden shadow-[var(--shadow-lg)] bg-[var(--bg-elevated)]">
-              <div className="relative h-40 overflow-hidden">
+              <div className="relative h-32 overflow-hidden">
                 <img src={report.coverImage} alt={report.title} className="w-full h-full object-cover" />
                 <div
                   className="absolute inset-0"
@@ -308,8 +326,8 @@ export const ReportDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-5 space-y-4">
-                <dl className="space-y-2 text-xs">
+              <div className="p-4 space-y-3">
+                <dl className="space-y-1.5 text-xs">
                   <div className="flex justify-between gap-2">
                     <dt className="text-[var(--text-muted)]">Publisher</dt>
                     <dd className="font-semibold text-right">
@@ -336,43 +354,47 @@ export const ReportDetailPage: React.FC = () => {
                     <dt className="text-[var(--text-muted)]">Coverage</dt>
                     <dd className="font-semibold text-[var(--text-primary)] text-right">{report.regions.join(', ')}</dd>
                   </div>
+                  {author && (
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-[var(--text-muted)]">Author</dt>
+                      <dd className="font-semibold text-right">
+                        <Link
+                          to={`/authors/${author.slug}`}
+                          className="text-[var(--text-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+                        >
+                          {author.name}
+                        </Link>
+                      </dd>
+                    </div>
+                  )}
                 </dl>
 
-                <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
+                <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
                   <ShimmerButton to={`/reports/${report.slug}/request-sample`} variant="crimson" className="w-full">
                     <FileText className="w-4 h-4" />
                     <span>Request Free Sample</span>
                   </ShimmerButton>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-[1.12fr_1fr] gap-2">
                     <Link
-                      to={`/reports/${report.slug}/download-brochure`}
-                      className="min-h-[40px] px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] flex items-center justify-center gap-1.5"
+                      to={`/reports/${report.slug}/inquire`}
+                      className="min-h-[42px] px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[11.5px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] hover:border-[var(--accent-crimson)]/40 hover:text-[var(--accent-crimson)] shadow-xs flex items-center justify-center gap-1.5 whitespace-nowrap transition-all"
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Brochure</span>
+                      <MessageSquare className="w-3.5 h-3.5 shrink-0 text-[var(--accent-crimson)]" />
+                      <span>Inquire Before Buying</span>
                     </Link>
                     <button
                       type="button"
-                      onClick={() => toggleSaveReport(report.id)}
-                      className={cn(
-                        'min-h-[40px] px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors',
-                        isSaved
-                          ? 'border-[var(--accent-crimson)] bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)]'
-                          : 'border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-                      )}
+                      onClick={() =>
+                        document
+                          .getElementById('licensing-procurement-section')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }
+                      className="min-h-[42px] px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[11.5px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] hover:border-[var(--accent-crimson)]/40 hover:text-[var(--accent-crimson)] shadow-xs flex items-center justify-center gap-1.5 whitespace-nowrap transition-all"
                     >
-                      <Bookmark className="w-3.5 h-3.5" fill={isSaved ? 'currentColor' : 'none'} />
-                      <span>{isSaved ? 'Saved' : 'Save'}</span>
+                      <Layers className="w-3.5 h-3.5 shrink-0 text-[var(--accent-crimson)]" />
+                      <span>Licensing Options</span>
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSchemaModalOpen(true)}
-                    className="w-full py-1.5 text-[0.7rem] font-mono-telemetry text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5"
-                  >
-                    <Code2 className="w-3.5 h-3.5" />
-                    <span>Inspect Live AEO/JSON-LD Schema</span>
-                  </button>
                 </div>
               </div>
             </aside>
@@ -385,10 +407,10 @@ export const ReportDetailPage: React.FC = () => {
         {/* Left Sticky Scrollspy Sidebar */}
         <aside className="lg:col-span-3 lg:sticky lg:top-20 uvmr-card p-4 space-y-4">
           <p className="text-[0.68rem] font-bold uppercase tracking-widest text-[var(--text-muted)] px-2">
-            Report Chapters
+            REPORT SECTIONS
           </p>
-          <nav aria-label="Report chapters" className="space-y-1">
-            {CHAPTERS.map((ch) => {
+          <nav aria-label="Report sections" className="space-y-1">
+            {sidebarChapters.map((ch) => {
               const active = activeChapter === ch.id;
               return (
                 <a
@@ -428,64 +450,50 @@ export const ReportDetailPage: React.FC = () => {
               Request Free Sample
             </Link>
             <Link
-              to={`/reports/${report.slug}/download-brochure`}
+              to={`/reports/${report.slug}/inquire`}
               className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border-strong)] text-xs font-semibold text-center flex items-center justify-center hover:bg-[var(--bg-subtle)]"
             >
-              Download Brochure
+              Inquire Before Buying
             </Link>
           </div>
         </aside>
 
         {/* Right Main Research Content */}
         <div className="lg:col-span-9 space-y-10">
-          {/* Pre-Overview CTA Banner */}
-          <div className="uvmr-card p-5 sm:p-6 bg-gradient-to-r from-[var(--accent-navy-soft)] via-[var(--bg-card)] to-[var(--accent-crimson-soft)] border-[var(--border-strong)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span className="text-[0.68rem] font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-                Get Priority Delivery Today
-              </span>
-              <h2 className="text-base sm:text-lg font-display font-bold text-[var(--text-primary)] mt-0.5">
-                Evaluate methodology &amp; sample databook tables before procuring.
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <Link
-                to={`/reports/${report.slug}/request-sample`}
-                className="px-4 py-2.5 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-semibold hover:bg-[var(--accent-crimson-hover)]"
-              >
-                Request Free Sample
-              </Link>
-              <Link
-                to={`/reports/${report.slug}/download-brochure`}
-                className="px-4 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--text-primary)]"
-              >
-                Download Brochure
-              </Link>
-            </div>
-          </div>
+          {report.graphImage?.trim() && (
+            <figure className="uvmr-card p-4 sm:p-5 overflow-hidden">
+              <img
+                src={report.graphImage.trim()}
+                alt={report.graphAlt || `${report.title} Market Trajectory Graph`}
+                className="w-full h-auto max-h-[520px] object-contain rounded-xl bg-[var(--bg-elevated)]"
+              />
+            </figure>
+          )}
 
-          {/* Chapter 1: Executive Overview */}
-          <article id="ch-overview" className="scroll-mt-24 space-y-3">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              1. Executive Overview
-            </h2>
-            <div className="uvmr-card p-6 space-y-4 text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
-              {report.executiveOverview}
-            </div>
-          </article>
-
-          {/* Chapter 2: Market Statistics & Live Chart */}
-          <article id="ch-stats" className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              2. Market Statistics &amp; Sizing Projections
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">{report.marketStatsOverview}</p>
-            <MarketTrajectoryChart
-              data={report.marketStats}
-              unit={report.marketStatsUnit}
-              title={`${report.title.split(':')[0]} â€” Projected Trajectory (${report.studyHorizon})`}
+          {parsedHtmlChapters ? (
+            <article
+              className="uvmr-card p-6 sm:p-8 text-sm text-[var(--text-secondary)] leading-relaxed space-y-4 [&_h2]:scroll-mt-24 [&_h2]:text-xl [&_h2]:sm:text-2xl [&_h2]:font-display [&_h2]:font-bold [&_h2]:text-[var(--text-primary)] [&_h2]:mt-8 [&_h2]:first:mt-0 [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-display [&_h3]:font-bold [&_h3]:text-[var(--text-primary)] [&_h3]:mt-5 [&_h3]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:text-left [&_th]:p-2.5 [&_th]:bg-[var(--bg-subtle)] [&_th]:border [&_th]:border-[var(--border-subtle)] [&_th]:font-semibold [&_th]:text-[var(--text-primary)] [&_td]:p-2.5 [&_td]:border [&_td]:border-[var(--border-subtle)]"
+              dangerouslySetInnerHTML={{ __html: parsedHtmlChapters.htmlWithIds }}
             />
-          </article>
+          ) : (
+            <>
+              {/* Chapter 1: Executive Overview */}
+              <article id="ch-overview" className="scroll-mt-24 space-y-3">
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
+                  1. Executive Overview
+                </h2>
+                <div className="uvmr-card p-6 space-y-4 text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
+                  {report.executiveOverview}
+                </div>
+              </article>
+
+              {/* Chapter 2: Market Statistics */}
+              <article id="ch-stats" className="scroll-mt-24 space-y-4">
+                <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
+                  2. Market Statistics &amp; Sizing Projections
+                </h2>
+                <p className="text-sm text-[var(--text-secondary)]">{report.marketStatsOverview}</p>
+              </article>
 
           {/* Chapter 3: Trends, Drivers, Restraints & Opportunities */}
           <article id="ch-trends" className="scroll-mt-24 space-y-4">
@@ -514,7 +522,7 @@ export const ReportDetailPage: React.FC = () => {
                 <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
                   {report.restraints.map((r, i) => (
                     <li key={i} className="flex gap-2">
-                      <span className="text-[var(--accent-crimson)] font-bold">âˆ’</span>
+                      <span className="text-[var(--accent-crimson)] font-bold">−</span>
                       <span>{r}</span>
                     </li>
                   ))}
@@ -674,61 +682,36 @@ export const ReportDetailPage: React.FC = () => {
               })}
             </div>
           </article>
+            </>
+          )}
 
           {/* C. COMMERCIAL PROCUREMENT & LICENSING SECTION */}
           <section id="licensing-procurement-section" className="scroll-mt-24 pt-6 border-t border-[var(--border-subtle)] space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-                  Commercial Procurement
-                </span>
-                <h2 className="mt-1 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
-                  Select License &amp; Instant Delivery
-                </h2>
-              </div>
-
-              {/* Currency Switcher */}
-              <div className="inline-flex rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] p-1">
-                {(Object.keys(CURRENCY_CONFIG) as CurrencyCode[]).map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => setCurrency(code)}
-                    className={cn(
-                      'px-3 py-1.5 rounded-lg text-xs font-mono-telemetry font-bold transition-colors',
-                      state.currency === code
-                        ? 'bg-[var(--accent-crimson)] text-white'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    )}
-                  >
-                    {CURRENCY_CONFIG[code].label}
-                  </button>
-                ))}
-              </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
+                UVMR Group
+              </span>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
+                Select License &amp; Delivery
+              </h2>
             </div>
 
             {/* 3 Horizontal License Tier Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
               {(
                 [
                   {
                     tier: 'Single User' as LicenseTier,
-                    usd: report.pricing.single,
-                    desc: 'Individual executive license (1 named seat). Non-transferable PDF + Databook.',
-                    features: ['1 Named Analyst Seat', 'Full PDF + Excel Model', '12 Months Analyst Support'],
+                    usd: effectivePricing.single,
                   },
                   {
                     tier: 'Multi-User' as LicenseTier,
-                    usd: report.pricing.multi,
+                    usd: effectivePricing.multi,
                     popular: true,
-                    desc: 'Departmental strategy team license covering up to 5 concurrent users.',
-                    features: ['Up to 5 Team Seats', 'Editable Excel + PPT Deck', '15% Custom Scope Credit'],
                   },
                   {
                     tier: 'Corporate Enterprise' as LicenseTier,
-                    usd: report.pricing.enterprise,
-                    desc: 'Organization-wide global intranet rights across subsidiaries and divisions.',
-                    features: ['Unlimited Global Seats', 'Boardroom Redistribution Rights', 'Dedicated Analyst Briefing Call'],
+                    usd: effectivePricing.enterprise,
                   },
                 ]
               ).map((card) => {
@@ -752,18 +735,20 @@ export const ReportDetailPage: React.FC = () => {
                         : 'hover:border-[var(--border-strong)]'
                     )}
                   >
-                    {card.popular && (
-                      <span className="inline-block self-start px-3 py-0.5 rounded-full bg-[var(--accent-crimson)] text-white text-[0.65rem] font-bold uppercase tracking-wider shadow">
-                        Most Popular
-                      </span>
-                    )}
-
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between">
+                      <div className="h-6 flex items-center">
+                        {card.popular && (
+                          <span className="inline-block px-3 py-0.5 rounded-full bg-[var(--accent-crimson)] text-white text-[0.65rem] font-bold uppercase tracking-wider shadow">
+                            Most Popular
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
                         <h3 className="text-base font-display font-bold text-[var(--text-primary)]">{card.tier}</h3>
                         <span
                           className={cn(
-                            'w-5 h-5 rounded-full border flex items-center justify-center',
+                            'w-5 h-5 shrink-0 rounded-full border flex items-center justify-center',
                             selected
                               ? 'bg-[var(--accent-emerald)] border-[var(--accent-emerald)] text-[#04111d]'
                               : 'border-[var(--border-strong)]'
@@ -776,17 +761,6 @@ export const ReportDetailPage: React.FC = () => {
                       <div className="text-2xl sm:text-3xl font-display font-bold font-mono-telemetry text-[var(--text-primary)]">
                         {formatCurrencyFromUsd(card.usd, state.currency)}
                       </div>
-
-                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">{card.desc}</p>
-
-                      <ul className="space-y-1.5 pt-2 text-xs text-[var(--text-secondary)]">
-                        {card.features.map((f) => (
-                          <li key={f} className="flex items-center gap-2">
-                            <Check className="w-3.5 h-3.5 text-[var(--accent-emerald)] shrink-0" />
-                            <span>{f}</span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
 
                     <button
@@ -797,7 +771,7 @@ export const ReportDetailPage: React.FC = () => {
                         setCheckoutOpen(true);
                       }}
                       className={cn(
-                        'w-full min-h-[42px] rounded-xl text-xs font-bold transition-colors',
+                        'mt-4 w-full min-h-[42px] rounded-xl text-xs font-bold transition-colors',
                         selected
                           ? 'bg-[var(--accent-crimson)] text-white hover:bg-[var(--accent-crimson-hover)]'
                           : 'bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--accent-crimson)] hover:text-white'
@@ -813,32 +787,11 @@ export const ReportDetailPage: React.FC = () => {
                     {innerCard}
                   </BorderBeam>
                 ) : (
-                  <div key={card.tier}>{innerCard}</div>
+                  <div key={card.tier} className="h-full">
+                    {innerCard}
+                  </div>
                 );
               })}
-            </div>
-
-            {/* Trust Guarantees & Secondary CTAs */}
-            <div className="uvmr-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-[var(--bg-subtle)]">
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="w-4 h-4 text-[var(--accent-emerald)]" /> Instant Encrypted Delivery
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[var(--text-secondary)]" /> Corporate PO &amp; Wire Supported
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-[var(--accent-crimson)]" /> Confidential Procurement Firewall
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Link
-                  to={`/reports/${report.slug}/request-sample`}
-                  className="text-xs font-bold text-[var(--accent-crimson)] hover:underline"
-                >
-                  Request Sample First &rarr;
-                </Link>
-              </div>
             </div>
           </section>
 
@@ -853,7 +806,7 @@ export const ReportDetailPage: React.FC = () => {
                   <Link
                     key={rel.id}
                     to={`/reports/${rel.slug}`}
-                    className="uvmr-card uvmr-card-interactive p-5 flex flex-col justify-between gap-3"
+                    className="group uvmr-card uvmr-card-interactive p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-2">
                       <span className="text-[0.68rem] font-mono-telemetry text-[var(--text-muted)]">{rel.reportCode}</span>
@@ -861,10 +814,10 @@ export const ReportDetailPage: React.FC = () => {
                         {rel.title}
                       </h3>
                     </div>
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--border-subtle)]">
-                      <span className="font-mono-telemetry font-bold text-[var(--accent-emerald)]">{rel.cagr} CAGR</span>
-                      <span className="text-[var(--accent-crimson)] font-semibold inline-flex items-center gap-1">
-                        View <ArrowRight className="w-3 h-3" />
+                    <div className="pt-2">
+                      <span className="w-full min-h-[38px] px-4 rounded-xl bg-[var(--accent-crimson)] text-white text-xs font-bold flex items-center justify-center gap-1.5 group-hover:bg-[var(--accent-crimson-hover)] transition-colors">
+                        <span>View Report</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
                   </Link>
@@ -882,7 +835,7 @@ export const ReportDetailPage: React.FC = () => {
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         title="Complete Institutional License Order"
-        subtitle={`${report.reportCode} â€¢ ${selectedTier} â€¢ Phase 1 Simulated Checkout`}
+        subtitle={`${report.reportCode} • ${selectedTier} • Phase 1 Simulated Checkout`}
       >
         <form onSubmit={handleCheckoutSubmit} className="space-y-4">
           <div className="p-4 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-between gap-4">
@@ -974,19 +927,6 @@ export const ReportDetailPage: React.FC = () => {
             </button>
           </div>
         </form>
-      </ModalDialog>
-
-      {/* Dynamic JSON-LD Schema Inspector Modal */}
-      <ModalDialog
-        open={schemaModalOpen}
-        onClose={() => setSchemaModalOpen(false)}
-        title="Dynamic AEO / GEO JSON-LD Output"
-        subtitle="Generated directly from central report record for Search & AI bots"
-        maxWidthClass="max-w-3xl"
-      >
-        <pre className="p-4 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[0.72rem] font-mono-telemetry overflow-x-auto text-[var(--text-secondary)]">
-          {JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLdGraph }, null, 2)}
-        </pre>
       </ModalDialog>
     </>
   );

@@ -19,10 +19,9 @@ interface ReportEditorFormProps {
 const STEPS = [
   '1. Core & Ownership',
   '2. Stats & Graph Generator',
-  '3. Executive & Trends',
-  '4. Segments, Players & TOC',
-  '5. FAQs & Media',
-  '6. Pricing, SEO & Status',
+  '3. Report Content',
+  '4. FAQs & Media',
+  '5. Pricing, SEO & Status',
 ];
 
 const GEOS: GeographyRegion[] = [
@@ -72,6 +71,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
       reportType: pub?.isInternalStudio ? 'UVMR Original Research' : 'Syndicated Market Report',
       ownership: pub?.isInternalStudio ? 'uvmr_original' : 'third_party',
       publisherId: pubId,
+      authorId: state.authors.find((a) => a.active)?.id ?? state.authors[0]?.id,
       publishedAt: new Date().toISOString().slice(0, 10),
       updatedAt: new Date().toISOString().slice(0, 10),
       formats: ['PDF', 'Excel Databook', 'PPT Executive Deck'],
@@ -79,13 +79,13 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
       coverImage: defaultInd?.image ?? '/assets/images/transportation-logistics.jpg',
       status: mode === 'admin' ? 'published' : 'pending_review',
       popularityScore: 80,
-      historicalPeriod: '2021 â€“ 2025',
+      historicalPeriod: '2021 - 2025',
       baseYear: '2025',
       baseYearValue: 'US$ 42.5 Bn',
       forecastYear: '2032',
       forecastValue: 'US$ 96.8 Bn',
       cagr: '12.48%',
-      studyHorizon: '2021 â€“ 2032',
+      studyHorizon: '2021 - 2032',
       aeoBrief: '',
       executiveOverview: '',
       marketStatsOverview: 'Annual simulated market sizing trajectory.',
@@ -116,8 +116,8 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
         { name: 'Tier-1 Incumbent Leader (Mock)', headquarters: 'USA', marketSharePct: 22.5, specialty: 'Enterprise Scale', tier: 'Tier 1 Leader' },
       ],
       toc: [
-        { number: '1', title: 'Executive Overview & Market Bridge', sections: ['1.1 Scope', '1.2 Macro Sizing'], pages: 'pp. 1â€“24' },
-        { number: '2', title: 'Forecast Statistics & Regional Attribution', sections: ['2.1 Base vs Bull Models'], pages: 'pp. 25â€“110' },
+        { number: '1', title: 'Executive Overview & Market Bridge', sections: ['1.1 Scope', '1.2 Macro Sizing'], pages: 'pp. 1-24' },
+        { number: '2', title: 'Forecast Statistics & Regional Attribution', sections: ['2.1 Base vs Bull Models'], pages: 'pp. 25-110' },
       ],
       methodology: 'UVMR 4-tier primary interview & econometric triangulation framework.',
       faqs: [
@@ -237,7 +237,16 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Short Report Name (Breadcrumb)</label>
+                <input
+                  value={form.shortName ?? ''}
+                  onChange={(e) => setForm({ ...form, shortName: e.target.value })}
+                  placeholder="e.g. Solid-State Electrolytes"
+                  className="uvmr-input"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">URL Slug *</label>
                 <input
@@ -331,6 +340,23 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
                   </select>
                 </div>
                 <div>
+                  <label className="block text-xs font-semibold mb-1">Report Author</label>
+                  <select
+                    value={form.authorId ?? ''}
+                    onChange={(e) => setForm({ ...form, authorId: e.target.value || undefined })}
+                    className="uvmr-select"
+                  >
+                    <option value="">Select Author</option>
+                    {state.authors
+                      .filter((a) => a.active)
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name} — {a.designation}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <div>
                   <label className="block text-xs font-semibold mb-1">Regions Covered</label>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {GEOS.map((g) => {
@@ -365,7 +391,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
 
         {step === 1 && (
           <div className="space-y-6">
-            <h2 className="text-lg font-display font-bold">2. Hero Stat Boxes &amp; Interactive Graph Generator</h2>
+            <h2 className="text-lg font-display font-bold">2. Hero Stat Boxes &amp; Graph Image</h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
@@ -396,12 +422,79 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
                 <input value={form.historicalPeriod} onChange={(e) => setForm({ ...form, historicalPeriod: e.target.value })} className="uvmr-input" />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">Study Horizon</label>
+                <label className="block text-xs font-semibold mb-1">Forecast Period</label>
                 <input value={form.studyHorizon} onChange={(e) => setForm({ ...form, studyHorizon: e.target.value })} className="uvmr-input" />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Graph Value Unit</label>
                 <input value={form.marketStatsUnit} onChange={(e) => setForm({ ...form, marketStatsUnit: e.target.value })} className="uvmr-input" />
+              </div>
+            </div>
+
+            {/* CMS-Managed Graph Image Upload + Alt Text (auto-hidden on frontend if empty) */}
+            <div className="p-4 rounded-xl bg-[var(--bg-subtle)]/60 border border-[var(--border-subtle)] space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                    CMS-Managed Graph Image (Optional)
+                  </h3>
+                  <p className="text-[0.68rem] text-[var(--text-muted)]">
+                    If left empty, the static graph image block is automatically hidden on the frontend.
+                  </p>
+                </div>
+                {form.graphImage && (
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, graphImage: '', graphAlt: '' })}
+                    className="text-xs font-semibold text-[var(--accent-crimson)] hover:underline"
+                  >
+                    Remove Image
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setForm((prev) => ({ ...prev, graphImage: reader.result as string }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                      className="text-xs"
+                    />
+                    {form.graphImage && (
+                      <img
+                        src={form.graphImage}
+                        alt={form.graphAlt || 'Graph preview'}
+                        className="h-12 w-20 rounded-lg object-cover border border-[var(--border-subtle)] bg-white"
+                      />
+                    )}
+                  </div>
+                  <input
+                    value={form.graphImage ?? ''}
+                    onChange={(e) => setForm({ ...form, graphImage: e.target.value })}
+                    placeholder="Or paste graph image URL (/assets/images/...)"
+                    className="uvmr-input text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Graph Image Alt Text</label>
+                  <input
+                    value={form.graphAlt ?? ''}
+                    onChange={(e) => setForm({ ...form, graphAlt: e.target.value })}
+                    placeholder="e.g. Global market trajectory 2025-2032"
+                    className="uvmr-input text-xs"
+                  />
+                </div>
               </div>
             </div>
 
@@ -479,8 +572,13 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
         )}
 
         {step === 2 && (
-          <div className="space-y-5">
-            <h2 className="text-lg font-display font-bold">3. Executive Summary &amp; Market Trends</h2>
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-lg font-display font-bold">3. Report Content (Rich Text HTML)</h2>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                Outputs clean semantic HTML and automatically populates the frontend left sidebar navigation from your &lt;h2&gt; headings.
+              </p>
+            </div>
             <div>
               <label className="block text-xs font-semibold mb-1">AEO Sizing Brief (Highlight Callout)</label>
               <textarea
@@ -491,195 +589,17 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
                 className="uvmr-textarea"
               />
             </div>
-
             <RichTextEditor
-              label="Chapter 1: Executive Overview *"
-              value={form.executiveOverview}
-              onChange={(executiveOverview) => setForm({ ...form, executiveOverview })}
-              rows={6}
-              placeholder="Write comprehensive institutional summary..."
+              label="Full Report Body *"
+              value={form.contentHtml ?? (form.executiveOverview ? `<h2>Executive Overview</h2><p>${form.executiveOverview}</p>` : '')}
+              onChange={(html) => setForm({ ...form, contentHtml: html })}
+              minHeightClass="min-h-[300px]"
             />
-
-            <RichTextEditor
-              label="Chapter 3: Market Trends & Dynamics Narrative"
-              value={form.trendsOverview}
-              onChange={(trendsOverview) => setForm({ ...form, trendsOverview })}
-              rows={4}
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-semibold mb-1">Drivers (one per line)</label>
-                <textarea
-                  rows={4}
-                  value={form.drivers.join('\n')}
-                  onChange={(e) => setForm({ ...form, drivers: e.target.value.split('\n').filter(Boolean) })}
-                  className="uvmr-textarea text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Restraints (one per line)</label>
-                <textarea
-                  rows={4}
-                  value={form.restraints.join('\n')}
-                  onChange={(e) => setForm({ ...form, restraints: e.target.value.split('\n').filter(Boolean) })}
-                  className="uvmr-textarea text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Opportunities (one per line)</label>
-                <textarea
-                  rows={4}
-                  value={form.opportunities.join('\n')}
-                  onChange={(e) => setForm({ ...form, opportunities: e.target.value.split('\n').filter(Boolean) })}
-                  className="uvmr-textarea text-xs"
-                />
-              </div>
-            </div>
           </div>
         )}
-
         {step === 3 && (
           <div className="space-y-5">
-            <h2 className="text-lg font-display font-bold">4. Segmentation, Key Players &amp; Table of Contents</h2>
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Key Players</h3>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      keyPlayers: [
-                        ...form.keyPlayers,
-                        { name: 'New Competitor', headquarters: 'Global', marketSharePct: 5, specialty: 'Core Segment', tier: 'Challenger' },
-                      ],
-                    })
-                  }
-                  className="px-2.5 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-bold inline-flex items-center gap-1"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Player
-                </button>
-              </div>
-              {form.keyPlayers.map((kp, i) => (
-                <div key={i} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  <input
-                    value={kp.name}
-                    onChange={(e) => {
-                      const next = [...form.keyPlayers];
-                      next[i] = { ...kp, name: e.target.value };
-                      setForm({ ...form, keyPlayers: next });
-                    }}
-                    placeholder="Company Name"
-                    className="uvmr-input !min-h-[38px] text-xs"
-                  />
-                  <input
-                    value={kp.headquarters}
-                    onChange={(e) => {
-                      const next = [...form.keyPlayers];
-                      next[i] = { ...kp, headquarters: e.target.value };
-                      setForm({ ...form, keyPlayers: next });
-                    }}
-                    placeholder="HQ"
-                    className="uvmr-input !min-h-[38px] text-xs"
-                  />
-                  <input
-                    value={kp.specialty}
-                    onChange={(e) => {
-                      const next = [...form.keyPlayers];
-                      next[i] = { ...kp, specialty: e.target.value };
-                      setForm({ ...form, keyPlayers: next });
-                    }}
-                    placeholder="Specialty"
-                    className="uvmr-input !min-h-[38px] text-xs"
-                  />
-                  <div className="flex gap-1.5">
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={kp.marketSharePct}
-                      onChange={(e) => {
-                        const next = [...form.keyPlayers];
-                        next[i] = { ...kp, marketSharePct: Number(e.target.value) };
-                        setForm({ ...form, keyPlayers: next });
-                      }}
-                      className="uvmr-input !min-h-[38px] text-xs font-mono-telemetry"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setForm({ ...form, keyPlayers: form.keyPlayers.filter((_, idx) => idx !== i) })}
-                      className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-crimson)]"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-3 pt-3 border-t border-[var(--border-subtle)]">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  Chapter Outline (TOC)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      toc: [
-                        ...form.toc,
-                        {
-                          number: String(form.toc.length + 1),
-                          title: 'New Chapter Title',
-                          sections: ['Section 1.1 Overview'],
-                          pages: 'pp. 1â€“20',
-                        },
-                      ],
-                    })
-                  }
-                  className="px-2.5 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-bold inline-flex items-center gap-1"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Chapter
-                </button>
-              </div>
-              {form.toc.map((ch, idx) => (
-                <div key={idx} className="p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] space-y-2">
-                  <div className="flex gap-2">
-                    <input
-                      value={ch.title}
-                      onChange={(e) => {
-                        const next = [...form.toc];
-                        next[idx] = { ...ch, title: e.target.value };
-                        setForm({ ...form, toc: next });
-                      }}
-                      className="uvmr-input !min-h-[36px] text-xs font-semibold"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setForm({ ...form, toc: form.toc.filter((_, i) => i !== idx) })}
-                      className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-crimson)]"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <RichTextEditor
-              label="Chapter 7: Research Methodology"
-              value={form.methodology}
-              onChange={(methodology) => setForm({ ...form, methodology })}
-              rows={3}
-            />
-          </div>
-        )}
-
-        {step === 4 && (
-          <div className="space-y-5">
-            <h2 className="text-lg font-display font-bold">5. Dynamic FAQs &amp; Report Media</h2>
+            <h2 className="text-lg font-display font-bold">4. Dynamic FAQs &amp; Report Media</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -768,9 +688,9 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
           </div>
         )}
 
-        {step === 5 && (
+        {step === 4 && (
           <div className="space-y-6">
-            <h2 className="text-lg font-display font-bold">6. Commercial Pricing, SEO Metadata, Dataset Schema &amp; Status</h2>
+            <h2 className="text-lg font-display font-bold">5. Commercial Pricing, SEO Metadata, Dataset Schema &amp; Status</h2>
 
             {/* Pricing Tiers */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -959,7 +879,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         title={form.title || 'Untitled Report'}
-        subtitle={`${form.reportCode} â€¢ ${form.geography} â€¢ ${form.status.toUpperCase()}`}
+        subtitle={`${form.reportCode} \u2022 ${form.geography} \u2022 ${form.status.toUpperCase()}`}
         maxWidthClass="max-w-3xl"
       >
         <div className="space-y-4">

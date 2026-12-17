@@ -335,7 +335,7 @@ export const ReportsCatalogPage: React.FC = () => {
               Need Custom Granularity?
             </p>
             <p className="text-[0.7rem] text-[var(--text-secondary)]">
-              UVMR Research Studio builds custom TAM models and country breakdowns in 2â€“4 weeks.
+              UVMR Research Studio builds custom TAM models and country breakdowns in 2–4 weeks.
             </p>
             <Link to="/custom-research" className="inline-block text-xs font-bold text-[var(--accent-crimson)] hover:underline">
               Scope Custom Study &rarr;

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type {
   AuditEvent,
+  AuthorProfile,
   Blog,
   CurrencyCode,
   CustomerAccount,
@@ -20,9 +21,11 @@ import type {
   SalesOpportunity,
   SessionState,
   Settlement,
+  StaticPageConfig,
   StudioStage,
   UserRole,
 } from '../types/domain';
+import { INITIAL_AUTHORS, INITIAL_STATIC_PAGES } from '../data/cmsDefaults';
 import { INITIAL_INDUSTRIES } from '../data/industries';
 import { INITIAL_PUBLISHERS } from '../data/publishers';
 import { INITIAL_REPORTS } from '../data/reports';
@@ -46,6 +49,8 @@ import { CURRENCY_CONFIG, formatCurrencyFromUsd, slugify } from '../utils/format
 const STORAGE_KEY = 'uvmr_platform_v1';
 
 export interface PlatformState {
+  staticPages: StaticPageConfig[];
+  authors: AuthorProfile[];
   industries: Industry[];
   publishers: Publisher[];
   reports: Report[];
@@ -58,6 +63,7 @@ export interface PlatformState {
   settlements: Settlement[];
   studioProjects: ResearchProject[];
   customSitemapUrls: CustomSitemapUrl[];
+  sitemapLastmod: string;
   redirects: RedirectRule[];
   users: PlatformUser[];
   auditLog: AuditEvent[];
@@ -85,6 +91,8 @@ function getDefaultSession(): SessionState {
 
 function buildInitialState(): PlatformState {
   return {
+    staticPages: INITIAL_STATIC_PAGES,
+    authors: INITIAL_AUTHORS,
     industries: INITIAL_INDUSTRIES,
     publishers: INITIAL_PUBLISHERS,
     reports: INITIAL_REPORTS,
@@ -97,6 +105,7 @@ function buildInitialState(): PlatformState {
     settlements: INITIAL_SETTLEMENTS,
     studioProjects: INITIAL_STUDIO_PROJECTS,
     customSitemapUrls: INITIAL_CUSTOM_SITEMAP_URLS,
+    sitemapLastmod: '2026-12-16',
     redirects: INITIAL_REDIRECTS,
     users: INITIAL_USERS,
     auditLog: INITIAL_AUDIT_LOG,
@@ -116,9 +125,22 @@ function loadPersistedState(): PlatformState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PlatformState>;
+    const hydratedReports = Array.isArray(parsed.reports)
+      ? parsed.reports.map((rep) => {
+          if (
+            rep.graphImage === '/assets/images/india-logistics-trajectory.png' ||
+            rep.graphImage === '/assets/images/pcb-substrate-trajectory.png' ||
+            rep.graphImage?.endsWith('-trajectory.svg')
+          ) {
+            return { ...rep, graphImage: '', graphAlt: '' };
+          }
+          return rep;
+        })
+      : fallback.reports;
     return {
       ...fallback,
       ...parsed,
+      reports: hydratedReports,
       settings: { ...fallback.settings, ...(parsed.settings ?? {}) },
       session: { ...fallback.session, ...(parsed.session ?? {}) },
     };
@@ -154,6 +176,11 @@ interface PlatformContextValue {
     company?: string;
   }) => Order;
   updateOrderStatus: (orderId: string, status: Order['paymentStatus']) => void;
+  updateOrderDetails: (orderId: string, partial: Partial<Order>) => void;
+  // Static Pages & Authors
+  saveStaticPage: (page: StaticPageConfig) => void;
+  saveAuthor: (author: AuthorProfile) => void;
+  deleteAuthor: (id: string) => void;
   // Reports CRUD
   saveReport: (report: Report) => void;
   deleteReport: (reportId: string) => void;
@@ -165,7 +192,9 @@ interface PlatformContextValue {
   deleteBlog: (id: string) => void;
   // Industries & Publishers
   saveIndustry: (industry: Industry) => void;
+  deleteIndustry: (id: string) => void;
   savePublisher: (publisher: Publisher) => void;
+  deletePublisher: (id: string) => void;
   updatePublisherVetting: (
     publisherId: string,
     vetting: Publisher['vetting'],
@@ -189,7 +218,9 @@ interface PlatformContextValue {
   publishStudioProjectToMarketplace: (projectId: string) => Report | null;
   // SEO, Redirects, Users, Settings, Notifications
   addCustomSitemapUrl: (url: Omit<CustomSitemapUrl, 'id'>) => void;
+  bulkAddSitemapUrls: (urls: Omit<CustomSitemapUrl, 'id'>[]) => void;
   deleteCustomSitemapUrl: (id: string) => void;
+  bulkDeleteSitemapUrls: (ids: string[]) => void;
   saveRedirect: (rule: RedirectRule) => void;
   deleteRedirect: (id: string) => void;
   saveUser: (user: PlatformUser) => void;
@@ -452,6 +483,44 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           auditLog: makeAudit(prev, 'ORDER_UPDATED', orderId, `Updated payment status to ${paymentStatus}`),
         })),
 
+      updateOrderDetails: (orderId, partial) =>
+        setState((prev) => ({
+          ...prev,
+          orders: prev.orders.map((o) => (o.id === orderId ? { ...o, ...partial } : o)),
+          auditLog: makeAudit(prev, 'ORDER_UPDATED', orderId, `Updated order details`),
+        })),
+
+      saveStaticPage: (page) =>
+        setState((prev) => {
+          const exists = prev.staticPages.some((p) => p.id === page.id);
+          return {
+            ...prev,
+            staticPages: exists
+              ? prev.staticPages.map((p) => (p.id === page.id ? page : p))
+              : [page, ...prev.staticPages],
+            auditLog: makeAudit(prev, 'STATIC_PAGE_SAVED', page.path, page.title),
+          };
+        }),
+
+      saveAuthor: (author) =>
+        setState((prev) => {
+          const exists = prev.authors.some((a) => a.id === author.id);
+          return {
+            ...prev,
+            authors: exists
+              ? prev.authors.map((a) => (a.id === author.id ? author : a))
+              : [author, ...prev.authors],
+            auditLog: makeAudit(prev, exists ? 'AUTHOR_UPDATED' : 'AUTHOR_CREATED', author.slug, author.name),
+          };
+        }),
+
+      deleteAuthor: (id) =>
+        setState((prev) => ({
+          ...prev,
+          authors: prev.authors.filter((a) => a.id !== id),
+          auditLog: makeAudit(prev, 'AUTHOR_DELETED', id, 'Removed author profile'),
+        })),
+
       saveReport: (report) =>
         setState((prev) => {
           const exists = prev.reports.some((r) => r.id === report.id);
@@ -517,10 +586,22 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         })),
 
       saveIndustry: (industry) =>
+        setState((prev) => {
+          const exists = prev.industries.some((ind) => ind.id === industry.id);
+          return {
+            ...prev,
+            industries: exists
+              ? prev.industries.map((ind) => (ind.id === industry.id ? industry : ind))
+              : [industry, ...prev.industries],
+            auditLog: makeAudit(prev, exists ? 'INDUSTRY_UPDATED' : 'INDUSTRY_ADDED', industry.slug, industry.name),
+          };
+        }),
+
+      deleteIndustry: (id) =>
         setState((prev) => ({
           ...prev,
-          industries: prev.industries.map((ind) => (ind.id === industry.id ? industry : ind)),
-          auditLog: makeAudit(prev, 'INDUSTRY_UPDATED', industry.slug, industry.name),
+          industries: prev.industries.filter((ind) => ind.id !== id),
+          auditLog: makeAudit(prev, 'INDUSTRY_DELETED', id, 'Deleted industry sector'),
         })),
 
       savePublisher: (publisher) =>
@@ -534,6 +615,13 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             auditLog: makeAudit(prev, exists ? 'PUBLISHER_UPDATED' : 'PUBLISHER_ADDED', publisher.name, publisher.contractNumber),
           };
         }),
+
+      deletePublisher: (id) =>
+        setState((prev) => ({
+          ...prev,
+          publishers: prev.publishers.filter((p) => p.id !== id),
+          auditLog: makeAudit(prev, 'PUBLISHER_DELETED', id, 'Deleted publisher'),
+        })),
 
       updatePublisherVetting: (publisherId, vetting, verificationStatus) =>
         setState((prev) => ({
@@ -858,17 +946,45 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       },
 
       addCustomSitemapUrl: (url) =>
-        setState((prev) => ({
-          ...prev,
-          customSitemapUrls: [{ ...url, id: `sm-${Date.now()}` }, ...prev.customSitemapUrls],
-          auditLog: makeAudit(prev, 'SITEMAP_URL_ADDED', url.bucket, url.loc),
-        })),
+        setState((prev) => {
+          const today = new Date().toISOString().slice(0, 10);
+          return {
+            ...prev,
+            customSitemapUrls: [{ ...url, id: `sm-${Date.now()}` }, ...prev.customSitemapUrls],
+            sitemapLastmod: today,
+            auditLog: makeAudit(prev, 'SITEMAP_URL_ADDED', url.bucket, url.loc),
+          };
+        }),
+
+      bulkAddSitemapUrls: (urls) =>
+        setState((prev) => {
+          const today = new Date().toISOString().slice(0, 10);
+          const stamped = urls.map((u, idx) => ({ ...u, id: `sm-${Date.now()}-${idx}` }));
+          return {
+            ...prev,
+            customSitemapUrls: [...stamped, ...prev.customSitemapUrls],
+            sitemapLastmod: today,
+            auditLog: makeAudit(prev, 'SITEMAP_BULK_ADDED', 'sitemap.xml', `Added ${urls.length} URLs`),
+          };
+        }),
 
       deleteCustomSitemapUrl: (id) =>
         setState((prev) => ({
           ...prev,
           customSitemapUrls: prev.customSitemapUrls.filter((u) => u.id !== id),
+          sitemapLastmod: new Date().toISOString().slice(0, 10),
         })),
+
+      bulkDeleteSitemapUrls: (ids) =>
+        setState((prev) => {
+          const idSet = new Set(ids);
+          return {
+            ...prev,
+            customSitemapUrls: prev.customSitemapUrls.filter((u) => !idSet.has(u.id)),
+            sitemapLastmod: new Date().toISOString().slice(0, 10),
+            auditLog: makeAudit(prev, 'SITEMAP_BULK_DELETED', 'sitemap.xml', `Deleted ${ids.length} URLs`),
+          };
+        }),
 
       saveRedirect: (rule) =>
         setState((prev) => {

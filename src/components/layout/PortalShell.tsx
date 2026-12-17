@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bell, Check, ExternalLink, LogOut, Menu, X } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
@@ -16,6 +16,12 @@ export interface PortalNavGroup {
     icon: React.ComponentType<{ className?: string }>;
     end?: boolean;
     badge?: string | number;
+    children?: {
+      to: string;
+      label: string;
+      badge?: string | number;
+      end?: boolean;
+    }[];
   }[];
 }
 
@@ -38,6 +44,26 @@ export const PortalShell: React.FC<PortalShellProps> = ({
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 
   const portalNotifs = state.notifications.filter((n) => n.portal === portalKey);
   const unreadCount = portalNotifs.filter((n) => !n.read).length;
@@ -65,7 +91,7 @@ export const PortalShell: React.FC<PortalShellProps> = ({
       >
         <div className="h-16 px-4 border-b border-[var(--glass-border-outer)] flex items-center justify-between">
           <Link to="/" aria-label="UVMR Home">
-            <BrandLogo subtitle={subtitle} size="sm" />
+            <BrandLogo size="sm" />
           </Link>
           <button
             type="button"
@@ -89,32 +115,63 @@ export const PortalShell: React.FC<PortalShellProps> = ({
                   ? location.pathname === item.to
                   : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
                 return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setSidebarOpen(false)}
-                    className={cn(
-                      'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all',
-                      active
-                        ? 'bg-gradient-to-r from-[var(--accent-crimson)] to-[#ff5068] text-white shadow-[var(--shadow-crimson)]'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--accent-emerald-soft)] hover:text-[var(--text-primary)]'
-                    )}
-                  >
-                    <span className="inline-flex items-center gap-2.5 min-w-0">
-                      <Icon className={cn('w-4 h-4 shrink-0', active ? 'text-white' : 'text-[var(--accent-emerald)]')} />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {item.badge !== undefined && (
-                      <span
-                        className={cn(
-                          'px-1.5 py-0.5 rounded-md text-[0.65rem] font-mono-telemetry',
-                          active ? 'bg-black/20 text-white' : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
-                        )}
-                      >
-                        {item.badge}
+                  <div key={item.to} className="space-y-1">
+                    <Link
+                      to={item.to}
+                      onClick={() => setSidebarOpen(false)}
+                      className={cn(
+                        'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all',
+                        active
+                          ? 'bg-gradient-to-r from-[var(--accent-crimson)] to-[#ff5068] text-white shadow-[var(--shadow-crimson)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--accent-emerald-soft)] hover:text-[var(--text-primary)]'
+                      )}
+                    >
+                      <span className="inline-flex items-center gap-2.5 min-w-0">
+                        <Icon className={cn('w-4 h-4 shrink-0', active ? 'text-white' : 'text-[var(--accent-emerald)]')} />
+                        <span className="truncate">{item.label}</span>
                       </span>
+                      {item.badge !== undefined && (
+                        <span
+                          className={cn(
+                            'px-1.5 py-0.5 rounded-md text-[0.65rem] font-mono-telemetry',
+                            active ? 'bg-black/20 text-white' : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                          )}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+
+                    {item.children && item.children.length > 0 && (
+                      <div className="ml-4 pl-3 border-l border-[var(--border-subtle)] space-y-1">
+                        {item.children.map((child) => {
+                          const childActive = child.end
+                            ? location.pathname === child.to
+                            : location.pathname === child.to || location.pathname.startsWith(`${child.to}/`);
+                          return (
+                            <Link
+                              key={child.to}
+                              to={child.to}
+                              onClick={() => setSidebarOpen(false)}
+                              className={cn(
+                                'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[0.72rem] font-semibold transition-colors',
+                                childActive
+                                  ? 'bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)]'
+                                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                              )}
+                            >
+                              <span className="truncate">{child.label}</span>
+                              {child.badge !== undefined && (
+                                <span className="px-1.5 py-0.5 rounded text-[0.62rem] font-mono-telemetry bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                                  {child.badge}
+                                </span>
+                              )}
+                            </Link>
+                          );
+                        })}
+                      </div>
                     )}
-                  </Link>
+                  </div>
                 );
               })}
             </div>
@@ -150,29 +207,18 @@ export const PortalShell: React.FC<PortalShellProps> = ({
             >
               <Menu className="w-4 h-4" />
             </button>
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/80 text-[0.65rem] font-mono-telemetry font-bold tracking-[0.14em] uppercase text-[var(--text-secondary)] whitespace-nowrap">
+              <span
+                aria-hidden="true"
+                className="w-1.5 h-1.5 rounded-full bg-[var(--accent-crimson)] shadow-[0_0_6px_var(--accent-crimson)]"
+              />
+              {subtitle}
+            </span>
             {headerExtra}
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[0.7rem] font-semibold">
-              <Link
-                to="/publisher"
-                className={cn(
-                  'px-2.5 py-1 rounded-lg transition-colors',
-                  portalKey === 'publisher' ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)]'
-                )}
-              >
-                Publisher
-              </Link>
-              <Link
-                to="/studio"
-                className={cn(
-                  'px-2.5 py-1 rounded-lg transition-colors',
-                  portalKey === 'studio' ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)]'
-                )}
-              >
-                Studio
-              </Link>
               <Link
                 to="/admin"
                 className={cn(
@@ -186,12 +232,13 @@ export const PortalShell: React.FC<PortalShellProps> = ({
 
             <ThemeToggle compact />
 
-            {/* Liquid Glass Notification Center */}
-            <div className="relative">
+            {/* Notification Center */}
+            <div ref={notifRef} className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Open notifications"
+                aria-expanded={notifOpen}
                 className="relative w-10 h-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] inline-flex items-center justify-center hover:border-[var(--accent-emerald)] transition-colors"
               >
                 <Bell className="w-4 h-4" />
@@ -203,7 +250,7 @@ export const PortalShell: React.FC<PortalShellProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 uvmr-liquid-glass-strong rounded-2xl p-3 z-50 space-y-2 shadow-[var(--shadow-lg)]">
+                <div className="absolute right-0 mt-2 w-80 bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl p-3 z-[90] space-y-2 shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
                   <div className="flex items-center justify-between px-1 pb-2 border-b border-[var(--border-subtle)]">
                     <span className="text-xs font-bold">Notifications ({unreadCount} unread)</span>
                     <button

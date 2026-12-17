@@ -173,7 +173,7 @@ export const INITIAL_LEADS: LeadEnquiry[] = [
 export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   {
     id: 'opp-1',
-    title: 'Apex Supply Chain â€” Multi-Report India Freight Bundle',
+    title: 'Apex Supply Chain — Multi-Report India Freight Bundle',
     accountId: 'acc-1',
     accountName: 'Apex Global Supply Chain Holdings',
     reportId: 'rep-india-logistics',
@@ -187,7 +187,7 @@ export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   },
   {
     id: 'opp-2',
-    title: 'EuroGrid Clean Capital â€” Custom Iberia BESS Scoping',
+    title: 'EuroGrid Clean Capital — Custom Iberia BESS Scoping',
     accountId: 'acc-3',
     accountName: 'Nordic Grid Transition Partners',
     reportId: 'rep-bess-global',
@@ -201,7 +201,7 @@ export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   },
   {
     id: 'opp-3',
-    title: 'Shinko Interconnects â€” PCB + Sovereign AI Dual License',
+    title: 'Shinko Interconnects — PCB + Sovereign AI Dual License',
     accountId: 'acc-2',
     accountName: 'Vanguard Semiconductors Europe GmbH',
     reportId: 'rep-pcb-global',
@@ -215,7 +215,7 @@ export const INITIAL_OPPORTUNITIES: SalesOpportunity[] = [
   },
   {
     id: 'opp-4',
-    title: 'Helios BioVentures â€” Annual Oncology CDMO Access',
+    title: 'Helios BioVentures — Annual Oncology CDMO Access',
     accountId: 'acc-4',
     accountName: 'Helios BioVentures Capital',
     reportId: 'rep-adc-biopharma',
@@ -281,7 +281,7 @@ export const INITIAL_ORDERS: Order[] = [
     licenseTier: 'Multi-User',
     currency: 'EUR',
     amountUsd: 6400,
-    displayAmount: 'â‚¬5,888',
+    displayAmount: '€5,888',
     paymentStatus: 'Paid',
     paymentMethod: 'Corporate Card',
     commissionPct: 25,
@@ -350,7 +350,7 @@ export const INITIAL_ORDERS: Order[] = [
     licenseTier: 'Single User',
     currency: 'INR',
     amountUsd: 3400,
-    displayAmount: 'â‚¹2,87,300',
+    displayAmount: '₹2,87,300',
     paymentStatus: 'Invoice Sent',
     paymentMethod: 'PO / Net-30',
     commissionPct: 22,

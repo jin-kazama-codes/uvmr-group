@@ -298,7 +298,7 @@ export const CustomerOrdersPage: React.FC = () => {
         open={Boolean(activeOrder)}
         onClose={() => setActiveOrder(null)}
         title="Licensed Deliverables Vault"
-        subtitle={activeOrder ? `${activeOrder.orderNumber} â€¢ ${activeOrder.reportTitle}` : undefined}
+        subtitle={activeOrder ? `${activeOrder.orderNumber} • ${activeOrder.reportTitle}` : undefined}
       >
         {activeOrder && (
           <div className="space-y-4">

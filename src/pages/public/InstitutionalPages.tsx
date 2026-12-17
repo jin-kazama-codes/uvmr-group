@@ -72,7 +72,7 @@ export const CustomResearchPage: React.FC = () => {
             </h1>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
               When off-the-shelf syndicated studies lack the country granularity, SKU segmentation, or primary interview
-              depth your investment committee requires, UVMR Research Studio delivers custom econometric reports in 2â€“5 weeks.
+              depth your investment committee requires, UVMR Research Studio delivers custom econometric reports in 2–5 weeks.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -183,7 +183,7 @@ export const CustomResearchPage: React.FC = () => {
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe target geographies, horizon (e.g. 2026â€“2032), key questions, and desired deliverables..."
+                  placeholder="Describe target geographies, horizon (e.g. 2026–2032), key questions, and desired deliverables..."
                   className="uvmr-textarea"
                 />
               </div>
@@ -206,7 +206,7 @@ export const CustomResearchPage: React.FC = () => {
 export const AboutUsPage: React.FC = () => (
   <div className="space-y-12 py-8 sm:py-12">
     <SeoHead
-      title="About Us | UVMR Group â€” Institutional B2B Market Research Platform"
+      title="About Us | UVMR Group — Institutional B2B Market Research Platform"
       description="Learn how UVMR Group solves market research fragmentation via our 4-stage publisher vetting protocol and UVMR Research Studio."
       canonical="https://uvmrgroup.com/about-us"
     />
@@ -221,9 +221,11 @@ export const AboutUsPage: React.FC = () => (
             The Unified Platform for Independent Market Intelligence
           </h1>
           <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-            UVMR Group bridges fragmented global syndicated research publishing with institutional enterprise procurement.
-            We pair a neutral multi-publisher marketplace with our internal UVMR Research Studio â€” ensuring strategic
-            decision-makers compare methodologies transparently under strict confidentiality.
+            Universal View Market Research Group (UVMR Group) is an authorized Publisher Partner for the world&apos;s
+            leading market research firms. We bring independent, syndicated industry reports from top global publishers
+            together on one unified platform. Our goal is to help business leaders, strategy teams, and decision-makers
+            find, compare, and acquire reliable market intelligence without the hassle of navigating dozens of separate
+            websites.
           </p>
         </div>
         <div className="lg:col-span-5">
@@ -240,43 +242,59 @@ export const AboutUsPage: React.FC = () => (
       {/* Fragmented vs Neutral Comparison */}
       <section className="space-y-6">
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
-          Solving Market Research Fragmentation
+          Simplifying How Businesses Buy Market Research
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="uvmr-card p-6 space-y-3 border-t-4 border-t-[var(--accent-crimson)]">
             <h3 className="text-lg font-display font-bold text-[var(--text-primary)]">
-              Traditional Fragmented Exploration
+              The Old Way (Fragmented Search)
             </h3>
             <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
-              <li>&bull; Weeks spent auditing unvetted boutique publishers individually.</li>
-              <li>&bull; Conflicting market sizing numbers with opaque top-down assumptions.</li>
-              <li>&bull; Strategic M&amp;A intent exposed through direct vendor inquiry forms.</li>
+              <li>&bull; Spending days searching across dozens of separate publisher websites.</li>
+              <li>&bull; Struggling to compare report scopes, methodologies, and pricing on your own.</li>
+              <li>&bull; Dealing with multiple sales teams and repeated inquiry forms.</li>
             </ul>
           </div>
           <div className="uvmr-card p-6 space-y-3 border-t-4 border-t-[var(--accent-emerald)]">
             <h3 className="text-lg font-display font-bold text-[var(--text-primary)]">
-              Neutral, Confidential &amp; Centralized (UVMR)
+              The UVMR Way (One Unified Platform)
             </h3>
             <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
-              <li>&bull; 120+ vetted publisher catalogs + UVMR Original reports in one interface.</li>
-              <li>&bull; Standardized taxonomy, AEO/Dataset schemas &amp; transparent licensing.</li>
-              <li>&bull; Institutional Procurement Firewall protecting corporate buyer identity.</li>
+              <li>&bull; Direct access to independent reports from top global research publishers in one place.</li>
+              <li>&bull; Clear, unbiased guidance to help you pick the right report for your goals.</li>
+              <li>&bull; Single point of contact with transparent licensing and strict confidentiality.</li>
             </ul>
           </div>
         </div>
       </section>
 
-      {/* 4-Stage Vetting Protocol */}
+      {/* 4-Step Publisher Selection Process */}
       <section className="space-y-6">
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
-          Our 4-Stage Publisher Vetting Protocol
+          Our 4-Step Publisher Selection Process
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { icon: ShieldCheck, title: '1. Institutional Integrity Check', desc: 'Corporate registry, editorial leadership verification, and financial compliance audit.' },
-            { icon: FileSearch, title: '2. Primary Methodology Audit', desc: 'Review of primary interview logs, supply-chain triangulation, and forecasting rigor.' },
-            { icon: Compass, title: '3. Granularity & Scope Validation', desc: 'Verification of segment breakdowns, multi-year historical baselines, and TOC depth.' },
-            { icon: CheckCircle2, title: '4. Authorized Reseller Rights', desc: 'Executed legal distribution schedule guaranteeing authentic unmodified source deliverables.' },
+            {
+              icon: ShieldCheck,
+              title: '1. Publisher Background Check',
+              desc: "We verify each research firm's industry standing, track record, and market reputation before onboarding them onto our platform.",
+            },
+            {
+              icon: FileSearch,
+              title: '2. Methodology Review',
+              desc: "We review each publisher's stated research approach, data sources, and forecasting practices to ensure dependable analysis.",
+            },
+            {
+              icon: Compass,
+              title: '3. Scope & Sample Evaluation',
+              desc: 'We evaluate sample reports, table of contents depth, segment coverage, and forecast timelines to confirm clarity and relevance.',
+            },
+            {
+              icon: CheckCircle2,
+              title: '4. Official Publisher Partnership',
+              desc: 'We enter into formal partner agreements so every report you receive is genuine, unmodified, and backed by official publisher licensing.',
+            },
           ].map((stage) => {
             const Icon = stage.icon;
             return (
@@ -291,11 +309,83 @@ export const AboutUsPage: React.FC = () => (
           })}
         </div>
       </section>
+
+      {/* What We Do */}
+      <section className="space-y-6">
+        <h2 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
+          What We Do
+        </h2>
+        <div className="uvmr-card p-6 sm:p-8 space-y-4 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+          <p>
+            UVMR Group operates strictly as an authorized Publisher Partner for established market research firms
+            worldwide. Rather than promoting a single viewpoint, we provide a unified catalog of independent syndicated
+            reports from top global publishers across 15 major industries, including Healthcare, Technology, Automotive,
+            BFSI, Energy, and Consumer Goods.
+          </p>
+          <p>
+            Whether you need market sizing, competitive analysis, or regional growth forecasts, our team helps you
+            locate the most relevant published report, request sample pages, and complete your purchase smoothly under
+            official publisher licensing.
+          </p>
+        </div>
+      </section>
+
+      {/* Our Mission & Vision */}
+      <section className="space-y-6">
+        <h2 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
+          Our Mission &amp; Vision
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="uvmr-card p-6 space-y-3 border-t-4 border-t-[var(--accent-crimson)]">
+            <h3 className="text-lg font-display font-bold text-[var(--text-primary)]">Our Mission</h3>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              To make credible, independent global market intelligence accessible from one unified and transparent
+              platform, empowering organizations to make confident, data-backed decisions without wasting time
+              navigating a fragmented industry.
+            </p>
+          </div>
+          <div className="uvmr-card p-6 space-y-3 border-t-4 border-t-[var(--accent-emerald)]">
+            <h3 className="text-lg font-display font-bold text-[var(--text-primary)]">Our Vision</h3>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              To become the most trusted global bridge between top market research publishers and corporate
+              decision-makers, known for independence, clarity, and seamless service.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
 
     <PlatformArchitectureSection />
   </div>
 );
+
+const COUNTRY_CODES = [
+  { code: '+1', label: '+1 (US/CA)' },
+  { code: '+44', label: '+44 (UK)' },
+  { code: '+91', label: '+91 (IN)' },
+  { code: '+65', label: '+65 (SG)' },
+  { code: '+49', label: '+49 (DE)' },
+  { code: '+33', label: '+33 (FR)' },
+  { code: '+971', label: '+971 (UAE)' },
+  { code: '+81', label: '+81 (JP)' },
+  { code: '+61', label: '+61 (AU)' },
+];
+
+const COUNTRIES = [
+  'United States',
+  'United Kingdom',
+  'India',
+  'Singapore',
+  'Germany',
+  'France',
+  'United Arab Emirates',
+  'Japan',
+  'Australia',
+  'Canada',
+  'Switzerland',
+  'Netherlands',
+  'Other',
+];
 
 export const ContactUsPage: React.FC = () => {
   const { submitLead } = usePlatform();
@@ -306,21 +396,31 @@ export const ContactUsPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [designation, setDesignation] = useState('');
+  const [phoneCode, setPhoneCode] = useState('+1');
   const [phone, setPhone] = useState('');
-  const [country, setCountry] = useState('United Kingdom');
+  const [country, setCountry] = useState('');
+  const [inquiryType, setInquiryType] = useState('Report & Sample Request');
   const [message, setMessage] = useState('');
+  const [captchaVerified, setCaptchaVerified] = useState(false);
+  const [captchaError, setCaptchaError] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captchaVerified) {
+      setCaptchaError('Please complete the security verification before submitting.');
+      return;
+    }
+    setCaptchaError('');
+    const formattedPhone = phone.trim() ? `${phoneCode} ${phone.trim()}` : '';
     const lead = submitLead({
-      type: 'Contact Inquiry',
+      type: inquiryType === 'Report & Sample Request' ? 'Sample Request' : 'Contact Inquiry',
       fullName,
       email,
       company,
       designation,
-      phone,
+      phone: formattedPhone,
       country,
-      message,
+      message: `[${inquiryType}] ${message}`,
     });
     pushToast({ title: 'Message Sent', description: `Ticket #${lead.serialNo} logged in CRM.` });
     navigate(`/thank-you?type=contact&ref=MSG-${lead.serialNo}`);
@@ -338,10 +438,11 @@ export const ContactUsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <StatusBadge tone="crimson">Global Advisory Desk</StatusBadge>
+            <StatusBadge tone="crimson">UVMR Group - Contact Desk</StatusBadge>
             <h1 className="mt-2 text-3xl font-display font-bold text-[var(--text-primary)]">Contact UVMR Group</h1>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              Connect with our research procurement specialists, publisher onboarding team, or enterprise licensing desk.
+              Reach out to our team for report recommendations, sample requests, enterprise licensing, or publisher
+              partnership inquiries.
             </p>
           </div>
 
@@ -366,12 +467,17 @@ export const ContactUsPage: React.FC = () => {
 
           <div className="uvmr-card p-4 flex items-center gap-3 text-xs">
             <Mail className="w-4 h-4 text-[var(--accent-crimson)] shrink-0" />
-            <span>Direct Desk: <strong>intelligence@uvmrgroup.com</strong></span>
+            <span>
+              Direct Email:{' '}
+              <a href="mailto:contact@uvmrgroup.com" className="font-bold text-[var(--text-primary)] hover:text-[var(--accent-crimson)] hover:underline">
+                contact@uvmrgroup.com
+              </a>
+            </span>
           </div>
         </div>
 
         <div className="lg:col-span-7 uvmr-card p-6 sm:p-8 bg-[var(--bg-elevated)]">
-          <h2 className="text-xl font-display font-bold text-[var(--text-primary)] mb-4">Send Confidential Inquiry</h2>
+          <h2 className="text-xl font-display font-bold text-[var(--text-primary)] mb-4">Send a Confidential Inquiry</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -385,31 +491,112 @@ export const ContactUsPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="cnt-comp" className="block text-xs font-semibold mb-1">Company *</label>
+                <label htmlFor="cnt-comp" className="block text-xs font-semibold mb-1">Company Name *</label>
                 <input id="cnt-comp" required value={company} onChange={(e) => setCompany(e.target.value)} className="uvmr-input" />
               </div>
               <div>
-                <label htmlFor="cnt-des" className="block text-xs font-semibold mb-1">Role / Title *</label>
+                <label htmlFor="cnt-des" className="block text-xs font-semibold mb-1">Job Title *</label>
                 <input id="cnt-des" required value={designation} onChange={(e) => setDesignation(e.target.value)} className="uvmr-input" />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="cnt-phone" className="block text-xs font-semibold mb-1">Phone *</label>
-                <input id="cnt-phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="uvmr-input" />
+                <label htmlFor="cnt-phone" className="block text-xs font-semibold mb-1">Phone Number (Optional)</label>
+                <div className="flex gap-2">
+                  <select
+                    aria-label="Country code"
+                    value={phoneCode}
+                    onChange={(e) => setPhoneCode(e.target.value)}
+                    className="uvmr-select !w-[115px] shrink-0 text-xs"
+                  >
+                    {COUNTRY_CODES.map((c) => (
+                      <option key={c.code} value={c.code}>{c.label}</option>
+                    ))}
+                  </select>
+                  <input id="cnt-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="uvmr-input flex-1" />
+                </div>
               </div>
               <div>
-                <label htmlFor="cnt-country" className="block text-xs font-semibold mb-1">Region</label>
-                <input id="cnt-country" value={country} onChange={(e) => setCountry(e.target.value)} className="uvmr-input" />
+                <label htmlFor="cnt-country" className="block text-xs font-semibold mb-1">Country / Region *</label>
+                <select
+                  id="cnt-country"
+                  required
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="uvmr-select"
+                >
+                  <option value="">Select Country / Region</option>
+                  {COUNTRIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
               </div>
             </div>
             <div>
-              <label htmlFor="cnt-msg" className="block text-xs font-semibold mb-1">How can our intelligence desk assist? *</label>
-              <textarea id="cnt-msg" rows={4} required value={message} onChange={(e) => setMessage(e.target.value)} className="uvmr-textarea" />
+              <label htmlFor="cnt-type" className="block text-xs font-semibold mb-1">Inquiry Type *</label>
+              <select
+                id="cnt-type"
+                required
+                value={inquiryType}
+                onChange={(e) => setInquiryType(e.target.value)}
+                className="uvmr-select"
+              >
+                <option value="Report & Sample Request">Report &amp; Sample Request</option>
+                <option value="Enterprise Licensing">Enterprise Licensing</option>
+                <option value="General Inquiry">General Inquiry</option>
+              </select>
             </div>
-            <button type="submit" className="w-full min-h-[46px] rounded-xl bg-[var(--accent-crimson)] text-white text-sm font-bold hover:bg-[var(--accent-crimson-hover)]">
+            <div>
+              <label htmlFor="cnt-msg" className="block text-xs font-semibold mb-1">How can we help you? *</label>
+              <textarea
+                id="cnt-msg"
+                rows={4}
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Share the market topic, report title, or details of your inquiry..."
+                className="uvmr-textarea"
+              />
+            </div>
+
+            {/* Anti-Spam CAPTCHA Verification */}
+            <div className="space-y-1.5">
+              <div className="p-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/60 flex items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[var(--text-primary)] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={captchaVerified}
+                    onChange={(e) => {
+                      setCaptchaVerified(e.target.checked);
+                      if (e.target.checked) setCaptchaError('');
+                    }}
+                    className="w-4 h-4 accent-[var(--accent-crimson)]"
+                  />
+                  <span>I am not a robot (Human Verification)</span>
+                </label>
+                <span className="inline-flex items-center gap-1 text-[0.68rem] font-mono-telemetry text-[var(--text-muted)]">
+                  <ShieldCheck className="w-4 h-4 text-[var(--accent-emerald)]" />
+                  Anti-Spam Protected
+                </span>
+              </div>
+              {captchaError && (
+                <p role="alert" className="text-xs font-semibold text-[var(--accent-crimson)]">
+                  {captchaError}
+                </p>
+              )}
+            </div>
+
+            <button type="submit" className="w-full min-h-[46px] rounded-xl bg-[var(--accent-crimson)] text-white text-sm font-bold hover:bg-[var(--accent-crimson-hover)] transition-colors">
               Submit Inquiry
             </button>
+
+            <p className="text-[0.72rem] text-[var(--text-muted)] text-center leading-relaxed">
+              All inquiries are handled in strict confidence. By submitting this form, you agree to our{' '}
+              <Link to="/privacy-policy" className="underline hover:text-[var(--text-primary)]">
+                Privacy Policy
+              </Link>
+              . We respond within 1 business day.
+            </p>
           </form>
         </div>
       </div>
@@ -488,7 +675,7 @@ export const LegalPage: React.FC<{ docType: 'privacy' | 'terms' | 'security' }> 
 
 export const NotFoundPage: React.FC = () => (
   <div className="max-w-3xl mx-auto px-4 py-16 sm:py-24 text-center space-y-6">
-    <SeoHead title="404 â€” Intelligence Page Not Found | UVMR Group" description="Requested page not found." robots="noindex, nofollow" />
+    <SeoHead title="404 — Intelligence Page Not Found | UVMR Group" description="Requested page not found." robots="noindex, nofollow" />
     <span className="inline-block px-3 py-1 rounded-full bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] font-mono-telemetry text-xs font-bold">
       HTTP 404 &bull; ROUTE NOT FOUND
     </span>

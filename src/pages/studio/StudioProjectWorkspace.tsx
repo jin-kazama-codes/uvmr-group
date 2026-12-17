@@ -141,7 +141,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <SeoHead title={`${project.projectCode} â€” UVMR Research Studio`} description={project.title} />
+      <SeoHead title={`${project.projectCode} — UVMR Research Studio`} description={project.title} />
 
       {/* Top Project Header + 8-Stage Pipeline Stepper */}
       <div className="uvmr-card p-5 sm:p-6 space-y-5">
@@ -668,7 +668,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
               <div>
                 <h2 className="text-lg font-display font-bold">Market Sizing &amp; Forecast Model (TAM / SAM / SOM)</h2>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Adjust scenario assumptions â€” changes propagate automatically when publishing to UVMR Marketplace.
+                  Adjust scenario assumptions — changes propagate automatically when publishing to UVMR Marketplace.
                 </p>
               </div>
               <div className="inline-flex rounded-xl border border-[var(--border-strong)] p-1 bg-[var(--bg-subtle)]">
@@ -793,7 +793,7 @@ export const StudioProjectWorkspacePage: React.FC = () => {
                 <MarketTrajectoryChart
                   data={modeledSeries}
                   unit={project.marketModel.unit}
-                  title={`Modeled Output (${project.marketModel.baseYear}â€“${project.marketModel.forecastYear} @ ${activeCagr}% CAGR)`}
+                  title={`Modeled Output (${project.marketModel.baseYear}–${project.marketModel.forecastYear} @ ${activeCagr}% CAGR)`}
                 />
               </div>
               <div className="lg:col-span-5 uvmr-card p-5 bg-[var(--bg-subtle)]">

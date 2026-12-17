@@ -23,7 +23,7 @@ export const INITIAL_INSIGHTS: Insight[] = [
     bodyParagraphs: [
       'Global manufacturers are executing a structural re-architecture of cross-border logistics corridors. Rather than wholesale replacement of legacy hubs, enterprise procurement teams are deploying a China+2 footprint prioritizing India, Vietnam, Poland, and Monterrey.',
       'Simulated Phase 1 benchmark telemetry indicates that capital allocation is concentrating heavily around multimodal port-to-rail links and bonded customs parks equipped with real-time ERP visibility.',
-      'C-suite supply chain officers evaluating 2026â€“2032 footprint commitments should pair physical warehouse expansion with regional Tier-2 supplier qualification audits.',
+      'C-suite supply chain officers evaluating 2026–2032 footprint commitments should pair physical warehouse expansion with regional Tier-2 supplier qualification audits.',
     ],
     relatedReportIds: ['rep-india-logistics', 'rep-pcb-global'],
     status: 'published',
@@ -126,7 +126,7 @@ export const INITIAL_INSIGHTS: Insight[] = [
       'Targeted antibody-drug conjugates lead Phase 3 licensing deal value across North America and Europe.',
     ],
     bodyParagraphs: [
-      'Big Pharma patent expirations approaching 2028â€“2030 have catalyzed disciplined bolt-on acquisitions centered on biologics manufacturing and targeted oncology payloads.',
+      'Big Pharma patent expirations approaching 2028–2030 have catalyzed disciplined bolt-on acquisitions centered on biologics manufacturing and targeted oncology payloads.',
       'Explore the full Veridian Healthcare & Pharmaceuticals catalog for therapeutic area sizing.',
     ],
     relatedReportIds: ['rep-adc-biopharma'],
@@ -177,7 +177,7 @@ export const INITIAL_INSIGHTS: Insight[] = [
   {
     id: 'ins-6',
     slug: 'commercial-fleet-electrification-tco',
-    title: 'Commercial Fleet Electrification: 2026â€“2032 TCO Breakeven Analysis',
+    title: 'Commercial Fleet Electrification: 2026–2032 TCO Breakeven Analysis',
     industryId: 'ind-automotive',
     monthYear: 'Sep 2026',
     publishedAt: '2026-09-18',
@@ -193,7 +193,7 @@ export const INITIAL_INSIGHTS: Insight[] = [
       'Last-mile light commercial vans reach TCO parity well ahead of long-haul Class 8 corridors.',
     ],
     bodyParagraphs: [
-      'Fleet operators scaling electrified delivery vans and medium-duty trucks must align utility interconnection scheduling 18â€“24 months prior to vehicle commissioning.',
+      'Fleet operators scaling electrified delivery vans and medium-duty trucks must align utility interconnection scheduling 18–24 months prior to vehicle commissioning.',
     ],
     relatedReportIds: ['rep-ev-fleet', 'rep-india-logistics'],
     status: 'published',

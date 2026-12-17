@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { PlatformProvider } from './store/PlatformStore';
 import { ToastProvider } from './components/ui/UiPrimitives';
@@ -9,10 +9,11 @@ import { PublicLayout } from './components/layout/PublicLayout';
 import { HomePage } from './pages/public/HomePage';
 import { ReportsCatalogPage } from './pages/public/ReportsCatalogPage';
 import { SearchResultsPage } from './pages/public/SearchResultsPage';
-import { IndustriesDirectoryPage, IndustryDetailPage } from './pages/public/IndustriesPages';
+import { IndustriesDirectoryPage } from './pages/public/IndustriesPages';
 import { ReportDetailPage } from './pages/public/ReportDetailPage';
 import { LeadCaptureReportPage, ThankYouPage } from './pages/public/LeadCapturePages';
 import { BlogDetailPage, BlogsListPage, InsightDetailPage, InsightsListPage } from './pages/public/EditorialPages';
+import { AuthorProfilePage } from './pages/public/AuthorProfilePage';
 import { PublishersDirectoryPage, PublisherStorefrontPage } from './pages/public/PublishersPublicPages';
 import {
   AboutUsPage,
@@ -97,6 +98,10 @@ import {
   AdminSettingsPage,
   AdminUsersPage,
 } from './pages/admin/AdminContentAndSeo';
+import {
+  AdminAuthorProfilesPage,
+  AdminStaticPagesPage,
+} from './pages/admin/AdminCmsExtras';
 
 class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -130,6 +135,11 @@ const ScrollToTopOnNavigate: React.FC = () => {
   return null;
 };
 
+const IndustryReportsRedirect: React.FC = () => {
+  const { slug } = useParams();
+  return <Navigate to={slug ? `/reports?industry=${slug}` : '/industries'} replace />;
+};
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
@@ -145,15 +155,17 @@ export const App: React.FC = () => {
                   <Route path="/reports" element={<ReportsCatalogPage />} />
                   <Route path="/search" element={<SearchResultsPage />} />
                   <Route path="/industries" element={<IndustriesDirectoryPage />} />
-                  <Route path="/industries/:slug" element={<IndustryDetailPage />} />
+                  <Route path="/industries/:slug" element={<IndustryReportsRedirect />} />
                   <Route path="/reports/:slug" element={<ReportDetailPage />} />
                   <Route path="/reports/:slug/request-sample" element={<LeadCaptureReportPage mode="sample" />} />
                   <Route path="/reports/:slug/download-brochure" element={<LeadCaptureReportPage mode="brochure" />} />
+                  <Route path="/reports/:slug/inquire" element={<LeadCaptureReportPage mode="inquire" />} />
                   <Route path="/thank-you" element={<ThankYouPage />} />
                   <Route path="/insights" element={<InsightsListPage />} />
                   <Route path="/insights/:slug" element={<InsightDetailPage />} />
                   <Route path="/blogs" element={<BlogsListPage />} />
                   <Route path="/blogs/:slug" element={<BlogDetailPage />} />
+                  <Route path="/authors/:slug" element={<AuthorProfilePage />} />
                   <Route path="/publishers" element={<PublishersDirectoryPage />} />
                   <Route path="/publishers/:slug" element={<PublisherStorefrontPage />} />
                   <Route path="/custom-research" element={<CustomResearchPage />} />
@@ -226,9 +238,13 @@ export const App: React.FC = () => {
                   <Route path="accounts" element={<AdminAccountsPage />} />
                   <Route path="pipeline" element={<AdminPipelinePage />} />
                   <Route path="orders" element={<AdminOrdersPage />} />
+                  <Route path="orders/complete" element={<AdminOrdersPage filter="complete" />} />
+                  <Route path="orders/incomplete" element={<AdminOrdersPage filter="incomplete" />} />
                   <Route path="licensing" element={<AdminLicensingPage />} />
                   <Route path="commissions" element={<AdminCommissionsPage />} />
                   <Route path="settlements" element={<AdminSettlementsPage />} />
+                  <Route path="static-pages" element={<AdminStaticPagesPage />} />
+                  <Route path="authors" element={<AdminAuthorProfilesPage />} />
                   <Route path="insights" element={<AdminInsightsPage />} />
                   <Route path="blogs" element={<AdminBlogsPage />} />
                   <Route path="industries" element={<AdminIndustriesPage />} />
