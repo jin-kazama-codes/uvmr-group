@@ -9,7 +9,7 @@ const ENTERPRISE_SECTORS = [
   { label: 'Automotive & Mobility', slug: 'automotive-mobility' },
   { label: 'Electronics & Semiconductors', slug: 'electronics-semiconductors' },
   { label: 'Energy, Power & Utilities', slug: 'energy-utilities' },
-  { label: 'Healthcare & Pharma', slug: 'healthcare' },
+  { label: 'Healthcare & Pharmaceuticals', slug: 'healthcare' },
   { label: 'Technology & Media', slug: 'technology-media' },
 ];
 
@@ -43,8 +43,8 @@ export const PublicFooter: React.FC = () => {
               <BrandLogo subtitle="PUBLISHER PARTNER" size="md" />
             </Link>
             <p className="text-xs sm:text-[0.8125rem] text-[var(--text-muted)] leading-relaxed">
-              The secure procurement platform for global market research. We consolidate premium publisher catalogs to
-              help corporate teams source independent data efficiently and confidentially.
+              Universal View Market Research Group (UVMR Group) partners with global research publishers to provide
+              syndicated industry reports across 15 core verticals for corporate strategy and executive decisions.
             </p>
           </div>
 
@@ -52,9 +52,9 @@ export const PublicFooter: React.FC = () => {
           <div className="lg:col-span-4 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">Disclaimer</h3>
             <p className="text-xs sm:text-[0.8125rem] text-[var(--text-muted)] leading-relaxed">
-              UVMR Group is an independent aggregator and reseller. All market research reports, data, and analytical
-              forecasts are the intellectual property of their respective original publishers. UVMR Group does not
-              alter, guarantee, or claim ownership of the published data.
+              Universal View Market Research Group (UVMR Group) operates as an independent publisher partner. All market
+              research reports, data, and forecasts are the intellectual property of their respective original
+              publishers. UVMR Group does not alter, guarantee, or claim ownership of published third-party data.
             </p>
           </div>
 
@@ -65,6 +65,11 @@ export const PublicFooter: React.FC = () => {
               <li>
                 <Link to="/" className="hover:text-[var(--text-primary)] transition-colors">
                   Home
+                </Link>
+              </li>
+              <li>
+                <Link to="/reports" className="hover:text-[var(--text-primary)] transition-colors">
+                  Reports
                 </Link>
               </li>
               <li>
@@ -90,10 +95,10 @@ export const PublicFooter: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 4: Enterprise Sectors */}
+          {/* Column 4: Core Industries */}
           <div className="lg:col-span-3 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-              Enterprise Sectors
+              Core Industries
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-[0.8125rem] text-[var(--text-muted)]">
               {ENTERPRISE_SECTORS.map((sec) => (
@@ -111,7 +116,7 @@ export const PublicFooter: React.FC = () => {
                   to="/industries"
                   className="text-[var(--accent-crimson)] hover:underline font-semibold inline-flex items-center gap-1"
                 >
-                  All 15 Industry Sectors &rarr;
+                  View All 15 Industries &rarr;
                 </Link>
               </li>
             </ul>
@@ -120,7 +125,7 @@ export const PublicFooter: React.FC = () => {
 
         {/* Bottom Copyright & Legal Links Bar */}
         <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[var(--text-muted)] md:pr-32">
-          <p>&copy; {new Date().getFullYear()} UVMR Group Inc. Unified B2B Market Research Aggregator. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Universal View Market Research Group (UVMR Group). All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Link to="/privacy-policy" className="hover:text-[var(--text-primary)] transition-colors">
@@ -131,13 +136,10 @@ export const PublicFooter: React.FC = () => {
               Terms &amp; Conditions
             </Link>
             <span aria-hidden="true" className="opacity-50">&middot;</span>
-            <Link to="/security-confidentiality" className="hover:text-[var(--text-primary)] transition-colors">
-              Security &amp; Compliance
-            </Link>
-            <span aria-hidden="true" className="opacity-50">&middot;</span>
             <Link
               to="/login?portal=admin"
-              className="inline-flex items-center gap-1 text-[var(--accent-crimson)] hover:underline font-semibold"
+              rel="nofollow"
+              className="inline-flex items-center gap-1 text-[var(--text-muted)] opacity-80 hover:opacity-100 hover:text-[var(--text-secondary)] transition-colors"
             >
               <Lock className="w-3 h-3" aria-hidden="true" />
               <span>Admin Login</span>

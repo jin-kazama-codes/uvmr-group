@@ -23,6 +23,7 @@ import type {
   Settlement,
   StaticPageConfig,
   StudioStage,
+  TestimonialItem,
   UserRole,
 } from '../types/domain';
 import { INITIAL_AUTHORS, INITIAL_STATIC_PAGES } from '../data/cmsDefaults';
@@ -56,6 +57,7 @@ export interface PlatformState {
   reports: Report[];
   insights: Insight[];
   blogs: Blog[];
+  testimonials?: TestimonialItem[];
   leads: LeadEnquiry[];
   accounts: CustomerAccount[];
   opportunities: SalesOpportunity[];
@@ -137,9 +139,16 @@ function loadPersistedState(): PlatformState {
           return rep;
         })
       : fallback.reports;
+    const hydratedIndustries = Array.isArray(parsed.industries)
+      ? parsed.industries.map((ind) => {
+          const seed = INITIAL_INDUSTRIES.find((s) => s.id === ind.id);
+          return seed ? { ...ind, description: seed.description } : ind;
+        })
+      : fallback.industries;
     return {
       ...fallback,
       ...parsed,
+      industries: hydratedIndustries,
       reports: hydratedReports,
       settings: { ...fallback.settings, ...(parsed.settings ?? {}) },
       session: { ...fallback.session, ...(parsed.session ?? {}) },

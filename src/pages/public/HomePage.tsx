@@ -147,20 +147,18 @@ export const HomePage: React.FC = () => {
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.7rem] font-display font-bold text-[var(--text-primary)] leading-[1.14] tracking-tight">
-              Precision{' '}
+              Syndicated{' '}
               <WordRotate
-                words={['Market Sizing', 'Supply Chains', 'Sovereign AI', 'Capital Flows']}
+                words={['Market Research', 'Industry Reports', 'Sector Forecasts', 'Market Intelligence']}
                 className="font-editorial italic font-normal text-[var(--text-secondary)] px-1"
               />
               <br />
-              for <AuroraText>Institutional Intelligence</AuroraText>
+              from <AuroraText>Global Publishers</AuroraText>
             </h1>
 
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-              Unifying syndicated research from{' '}
-              <strong className="text-[var(--text-primary)]">120+ vetted global publishers</strong> with proprietary{' '}
-              <strong className="text-[var(--text-primary)]">UVMR Research Studio</strong> econometric models across 15
-              strategic industry verticals.
+            <p className="text-base sm:text-lg font-normal text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+              Universal View Market Research Group (UVMR Group) partners with global research publishers to provide
+              syndicated industry reports across 15 core verticals for corporate strategy and executive decisions.
             </p>
 
             {/* BorderBeam Illuminated Real-Time Autocomplete Search */}
@@ -185,12 +183,12 @@ export const HomePage: React.FC = () => {
                           setHeroQuery(e.target.value);
                           setSearchFocused(true);
                         }}
-                        placeholder="Search market intelligence report"
+                        placeholder="Search market research reports..."
                         className="w-full min-h-[48px] pl-10 sm:pl-11 pr-2 bg-transparent text-[0.8125rem] sm:text-sm md:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                       />
                     </div>
                     <ShimmerButton type="submit" variant="crimson" className="shrink-0 !min-h-[48px] !px-6">
-                      <span>Search Intelligence</span>
+                      <span>Search Reports</span>
                       <ArrowRight className="w-4 h-4" />
                     </ShimmerButton>
                   </form>
@@ -398,12 +396,18 @@ export const HomePage: React.FC = () => {
       {/* 5. TWO-WAY MOVING INSIGHTS & COMPETITOR BLOGS CAROUSELS */}
       <section id="insights" className="py-16 sm:py-20 bg-[var(--bg-canvas)] overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
-            Strategic <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Insights</span>
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
+                Strategic Insights &amp;{' '}
+                <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Analysis</span>
+              </h2>
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                Market analysis on industry trends, policy updates, and demand outlooks across 15 core industries.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setMarqueePaused((p) => !p)}
@@ -450,19 +454,27 @@ export const HomePage: React.FC = () => {
           })}
         </MarqueeRow>
 
-          {/* Clear Separation + Track 2: Competitor Blogs moving Right */}
+          {/* Clear Separation + Track 2: Blogs & Market Competitors moving Right */}
           <div id="blogs" className="pt-10 border-t border-[var(--border-subtle)] space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-            <h3 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
-              Competitor <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Blogs</span>
-            </h3>
-            <Link
-              to="/blogs"
-              className="px-4 py-2 rounded-xl uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-            >
-              View All Blogs
-            </Link>
-          </div>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
+                  Blogs &amp;{' '}
+                  <span className="font-editorial italic font-normal text-[var(--text-secondary)]">
+                    Market Competitors
+                  </span>
+                </h2>
+                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                  Articles covering top companies, key suppliers, and market competition across each industry.
+                </p>
+              </div>
+              <Link
+                to="/blogs"
+                className="px-4 py-2 rounded-xl uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] shrink-0"
+              >
+                View All Blogs
+              </Link>
+            </div>
 
           <MarqueeRow direction="right" durationSec={50} paused={marqueePaused}>
             {publishedBlogs.map((blog) => {

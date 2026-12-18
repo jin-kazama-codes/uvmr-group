@@ -137,7 +137,7 @@ export const ReportsCatalogPage: React.FC = () => {
       <Breadcrumbs
         items={[
           { label: 'Home', to: '/' },
-          { label: 'Reports Catalogue', to: '/reports' },
+          { label: 'Reports', to: '/reports' },
           ...(activeIndustryObj ? [{ label: activeIndustryObj.name }] : []),
         ]}
       />
@@ -146,14 +146,14 @@ export const ReportsCatalogPage: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[var(--border-subtle)]">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-            UVMR Marketplace Catalogue
+            UVMR GROUP REPORT CATALOGUE
           </span>
           <h1 className="mt-1 text-2xl sm:text-4xl font-display font-bold text-[var(--text-primary)] tracking-tight">
-            {activeIndustryObj ? `${activeIndustryObj.name} Reports` : 'Syndicated & Proprietary Market Reports'}
+            {activeIndustryObj ? `${activeIndustryObj.name} Reports` : 'Market Research Reports'}
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-muted)] max-w-2xl">
-            Multi-publisher market sizing reports with transparent licensing, AEO structured briefs, and Phase 1 mock
-            forecast datasets.
+            Browse syndicated market research reports from partner publishers covering global and regional markets
+            across 15 core industries.
           </p>
         </div>
 
