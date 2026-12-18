@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FileText, Lock, Pause, Play, ShieldCheck } from 'lucide-react';
 import { cn } from '../../utils/format';
 import { BeamedArchitectureCanvas } from '../magic/AnimatedBeam';
-import { AuroraText, HyperText } from '../magic/TextAnimations';
+import { AuroraText } from '../magic/TextAnimations';
 import { MagicCard } from '../magic/MagicSurfaces';
 import { StatusBadge } from '../ui/UiPrimitives';
 
@@ -10,40 +10,40 @@ const STAGES = [
   {
     num: '01',
     title: 'Centralized Exploration',
-    desc: 'Compare and explore reports from 120+ independent publishers and UVMR Research Studio in one unified intelligence hub.',
+    desc: 'Search and compare syndicated market research reports from multiple global publishers on a single platform.',
   },
   {
     num: '02',
-    title: 'Cross-Market Visibility',
-    desc: 'Navigate structured taxonomies spanning 15 strategic industry verticals and 6 global regions with instant AEO sizing briefs.',
+    title: 'Cross-Industry Coverage',
+    desc: 'Browse organized industry categories across 15 core verticals covering global and regional markets.',
   },
   {
     num: '03',
-    title: 'Unbiased Discovery',
-    desc: 'Our neutral marketplace evaluates publisher methodologies transparently so strategy teams align intelligence strictly to scope.',
+    title: 'Transparent Report Selection',
+    desc: 'Review report titles, coverage details, and publisher information clearly to choose studies that match your requirements.',
   },
   {
     num: '04',
-    title: 'Streamlined Workflow',
-    desc: 'Compress weeks of vendor vetting, sample evaluation, NDA procurement, and multi-currency licensing into one auditable platform.',
+    title: 'Streamlined Procurement',
+    desc: 'Simplify sample requests, licensing queries, and report purchasing through one point of contact instead of coordinating with multiple vendors.',
   },
 ];
 
 const TRUST_PILLARS = [
   {
     icon: ShieldCheck,
-    title: 'Authentic Publisher Reports',
-    desc: 'Every report on our platform comes directly from verified global market research firms, backed by official publisher partner agreements and unmodified source data.',
+    title: 'Original Publisher Reports',
+    desc: 'Reports are sourced directly from their original global research publishers, keeping all published research and data intact.',
   },
   {
     icon: Lock,
-    title: 'Strict Buyer Confidentiality',
-    desc: 'Your research topics, sample requests, and company details stay completely private. We protect your identity so your strategic plans are never exposed.',
+    title: 'Client Confidentiality',
+    desc: 'All report inquiries, sample requests, and corporate contact details are handled confidentially throughout the evaluation and purchasing process.',
   },
   {
     icon: FileText,
-    title: 'Clear Scope & Licensing',
-    desc: 'Get upfront visibility into full tables of contents, forecast periods, and sample pages, along with straightforward Single-User, Multi-User, and Enterprise license options.',
+    title: 'Transparent Scope & Licensing',
+    desc: 'Clear visibility into report scope, coverage details, and licensing options so teams can evaluate each study before purchasing.',
   },
 ];
 
@@ -69,15 +69,19 @@ export const PlatformArchitectureSection: React.FC = () => {
         <div className="space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <StatusBadge tone="crimson" dot className="px-3 py-1 font-bold tracking-wider">
-                <HyperText text="WHY CHOOSE UVMR GROUP" className="text-[0.68rem]" />
+              <StatusBadge
+                tone="crimson"
+                className="px-3.5 py-1 font-bold tracking-wider !bg-[var(--accent-crimson)] !text-white !border-transparent shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
+                <span className="font-mono-telemetry text-[0.68rem]">WHY CHOOSE UVMR GROUP</span>
               </StatusBadge>
               <h2 className="mt-2.5 text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
-                Unified Access to <AuroraText>Global Market Intelligence</AuroraText>
+                Unified Access to <AuroraText>Global Market Research</AuroraText>
               </h2>
-              <p className="mt-2 text-sm text-[var(--text-muted)]">
-                Connecting independent global publishers, proprietary econometric models, and enterprise strategy teams
-                through animated verification rails.
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                Access syndicated reports from global research publishers across 15 core industries through a single
+                partner platform.
               </p>
             </div>
             <button
@@ -149,8 +153,12 @@ export const PlatformArchitectureSection: React.FC = () => {
         {/* Block 2: Trust Pillars */}
         <div className="pt-8 border-t border-[var(--border-subtle)] space-y-6">
           <div>
-            <StatusBadge tone="crimson" dot className="px-3 py-1 font-bold tracking-wider">
-              <HyperText text="WHY TRUST UVMR GROUP" className="text-[0.68rem]" />
+            <StatusBadge
+              tone="crimson"
+              className="px-3.5 py-1 font-bold tracking-wider !bg-[var(--accent-crimson)] !text-white !border-transparent shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
+              <span className="font-mono-telemetry text-[0.68rem]">WHY TRUST US</span>
             </StatusBadge>
             <h2 className="mt-2.5 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
               Reliable, <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Confidential</span> &amp; Transparent

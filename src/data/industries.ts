@@ -9,7 +9,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Tech & Mobility',
     image: '/assets/images/aerospace-defense.jpg',
     description:
-      'Commercial aviation fleet modernization, defense C4ISR architectures, satellite constellations, and hypersonic propulsion supply chains.',
+      'Commercial aviation, defense systems, satellite technologies, unmanned aerial vehicles, and global MRO services.',
     themes: ['Hypersonics', 'Defense Radar', 'LEO Satellites', 'MRO & Fleet Modernization'],
     itemListDescription: 'Syndicated and proprietary market research covering aerospace, defense electronics, and space systems.',
     marketSizeHighlight: '$948B',
@@ -25,7 +25,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Health & Consumer',
     image: '/assets/images/agriculture.jpg',
     description:
-      'Precision agtech telemetry, autonomous harvesting robotics, biological crop protection, and climate-resilient supply corridors.',
+      'Crop protection, agricultural machinery, precision farming, animal nutrition, and sustainable food supply chains.',
     themes: ['AgTech Telemetry', 'Precision Irrigation', 'Bio-Stimulants', 'Autonomous Tractors'],
     itemListDescription: 'Market sizing and regional trade benchmarks across modern agriculture and agritech systems.',
     marketSizeHighlight: '$412B',
@@ -41,7 +41,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Tech & Mobility',
     image: '/assets/images/automotive-mobility.jpg',
     description:
-      'EV powertrain transitions, solid-state battery chemistry, software-defined vehicle architectures, and megawatt fleet charging.',
+      'Electric vehicles, powertrains, automotive components, autonomous driving systems, and commercial fleet mobility.',
     themes: ['EV Powertrains', 'Autonomous LiDAR', 'Megawatt Charging', 'Solid-State Batteries'],
     itemListDescription: 'Automotive, electric mobility, and connected powertrain market intelligence.',
     marketSizeHighlight: '$3.8T',
@@ -57,7 +57,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Infrastructure & BFSI',
     image: '/assets/images/bfsi.jpg',
     description:
-      'Institutional wealth tech, real-time cross-border payment rails, embedded commercial insurance, and regulatory AI compliance.',
+      'Retail and corporate banking, insurance, digital payments, wealth management, and financial risk compliance.',
     themes: ['Embedded FinTech', 'Cross-Border Rails', 'InsurTech Underwriting', 'Core Banking Cloud'],
     itemListDescription: 'Banking, financial services, payments infrastructure, and insurance intelligence reports.',
     marketSizeHighlight: '$1.42T',
@@ -73,7 +73,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Industrial & Logistics',
     image: '/assets/images/chemicals-materials-mining.jpg',
     description:
-      'Critical battery minerals, green hydrogen catalysts, specialty fluoropolymers, and industrial decarbonization feedstocks.',
+      'Specialty chemicals, industrial polymers, advanced composites, base metals, and global mineral supply chains.',
     themes: ['Rare Earth Minerals', 'Green Catalysts', 'Specialty Polymers', 'Carbon Capture Materials'],
     itemListDescription: 'Specialty chemicals, advanced composites, and critical mining market studies.',
     marketSizeHighlight: '$1.18T',
@@ -89,7 +89,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Infrastructure & BFSI',
     image: '/assets/images/construction-real-estate.jpg',
     description:
-      'Hyperscale data center civil engineering, modular prefabrication, green cement alternatives, and commercial PropTech.',
+      'Commercial infrastructure, residential development, building materials, smart facilities, and industrial real estate.',
     themes: ['Data Center Civil CapEx', 'Modular Building', 'Low-Carbon Cement', 'Smart HVAC'],
     itemListDescription: 'Infrastructure engineering, commercial real estate, and construction technology reports.',
     marketSizeHighlight: '$2.35T',
@@ -105,7 +105,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Health & Consumer',
     image: '/assets/images/consumer-goods-retail.jpg',
     description:
-      'Omnichannel retail automation, D2C beauty & personal care, luxury resale economics, and AI-driven demand replenishment.',
+      'Fast-moving consumer goods, personal care, household products, e-commerce channels, and omnichannel retail operations.',
     themes: ['Unified Commerce', 'Retail Media Networks', 'Sustainable Personal Care', 'Private Label'],
     itemListDescription: 'FMCG, omnichannel retail, and global consumer lifestyle market research.',
     marketSizeHighlight: '$1.92T',
@@ -121,7 +121,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Tech & Mobility',
     image: '/assets/images/electronics-semiconductors.jpg',
     description:
-      'Sub-2nm wafer fabrication, advanced chiplet packaging, printed circuit boards (PCBs), and sovereign fab subsidy capital flows.',
+      'Semiconductor fabrication, integrated circuits, printed circuit boards, consumer electronics, and industrial sensor systems.',
     themes: ['2nm Foundry', 'Chiplet Packaging', 'HBM Memory', 'High-Layer PCBs'],
     itemListDescription: 'Semiconductor equipment, wafer fabs, PCBs, and precision electronics intelligence.',
     marketSizeHighlight: '$745B',
@@ -137,7 +137,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Infrastructure & BFSI',
     image: '/assets/images/energy-power-utilities.jpg',
     description:
-      'Utility-scale battery storage (BESS), HVDC grid modernization, green hydrogen electrolysis, and small modular nuclear reactors.',
+      'Renewable power generation, energy storage systems, grid infrastructure, oil and gas, and utility transition.',
     themes: ['Grid-Scale BESS', 'Green Hydrogen', 'HVDC Transmission', 'Small Modular Reactors'],
     itemListDescription: 'Renewable generation, grid storage, hydrogen, and utility capital allocation studies.',
     marketSizeHighlight: '$1.64T',
@@ -153,7 +153,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Health & Consumer',
     image: '/assets/images/food-beverages.jpg',
     description:
-      'Functional nutrition, cold-chain frozen foods, precision fermentation proteins, and clean-label beverage formulations.',
+      'Processed foods, functional beverages, dairy and bakery products, specialty ingredients, and global foodservice distribution.',
     themes: ['Functional Beverages', 'Precision Fermentation', 'Frozen Supply Chains', 'Clean-Label'],
     itemListDescription: 'Global food processing, beverage innovation, and ingredient market reports.',
     marketSizeHighlight: '$1.31T',
@@ -169,7 +169,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Health & Consumer',
     image: '/assets/images/healthcare-pharmaceuticals.jpg',
     description:
-      'GLP-1 metabolic pipelines, antibody-drug conjugates (ADCs), CDMO biomanufacturing capacity, and surgical robotics.',
+      'Pharmaceuticals, biotechnology, medical devices, clinical diagnostics, and global healthcare delivery systems.',
     themes: ['ADC & mRNA Pipelines', 'GLP-1 Manufacturing', 'Surgical Robotics', 'Digital Diagnostics'],
     itemListDescription: 'Biopharma, medical devices, clinical diagnostics, and digital health intelligence.',
     marketSizeHighlight: '$1.87T',
@@ -185,7 +185,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Industrial & Logistics',
     image: '/assets/images/manufacturing-machinery-equipment.jpg',
     description:
-      'Collaborative industrial robotics, digital twin factory telemetry, precision CNC machining, and predictive maintenance.',
+      'Industrial automation, heavy machinery, precision manufacturing equipment, robotics, and plant maintenance systems.',
     themes: ['Industrial Cobots', 'Digital Twin Factories', 'Precision CNC', 'Predictive MRO'],
     itemListDescription: 'Heavy machinery, factory automation, robotics, and industrial equipment research.',
     marketSizeHighlight: '$1.09T',
@@ -201,7 +201,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Industrial & Logistics',
     image: '/assets/images/packaging.jpg',
     description:
-      'Mono-material recyclable barriers, pharmaceutical cold-chain blister systems, smart NFC logistics labeling, and molded fiber.',
+      'Flexible and rigid packaging, corrugated containers, sustainable materials, protective industrial packaging, and automated labeling systems.',
     themes: ['Mono-Material Films', 'Pharma Cold Packaging', 'Molded Fiber', 'Circular EPR Compliance'],
     itemListDescription: 'Sustainable industrial, food, and pharmaceutical packaging intelligence.',
     marketSizeHighlight: '$1.14T',
@@ -217,7 +217,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Tech & Mobility',
     image: '/assets/images/technology-media.jpg',
     description:
-      'Enterprise sovereign AI infrastructure, GPU cloud economics, zero-trust cybersecurity platforms, and industrial edge computing.',
+      'Enterprise software, cloud infrastructure, cybersecurity, artificial intelligence, telecommunications, and digital media platforms.',
     themes: ['Sovereign GenAI', 'GPU Cloud Clusters', 'Zero-Trust Security', 'Enterprise SaaS'],
     itemListDescription: 'Cloud computing, enterprise AI, telecom, and cybersecurity market forecasts.',
     marketSizeHighlight: '$2.78T',
@@ -233,7 +233,7 @@ export const INITIAL_INDUSTRIES: Industry[] = [
     clusterLabel: 'Industrial & Logistics',
     image: '/assets/images/transportation-logistics.jpg',
     description:
-      'Multi-modal freight corridors, automated Grade-A warehousing, temperature-controlled 3PL networks, and port electrification.',
+      'Freight forwarding, third-party logistics, cold-chain warehousing, maritime shipping, and global supply chain networks.',
     themes: ['Cold-Chain 3PL', 'Automated Warehousing', 'Maritime Electrification', 'Nearshoring Corridors'],
     itemListDescription: 'Freight forwarding, warehousing infrastructure, and supply chain logistics reports.',
     marketSizeHighlight: '$1.56T',

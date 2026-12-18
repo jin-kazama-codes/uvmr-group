@@ -604,47 +604,535 @@ export const ContactUsPage: React.FC = () => {
   );
 };
 
+interface LegalSection {
+  h: string;
+  intro?: string;
+  items?: { label?: string; text: string }[];
+  p?: string;
+}
+
 export const LegalPage: React.FC<{ docType: 'privacy' | 'terms' | 'security' }> = ({ docType }) => {
-  const docs = {
+  const docs: {
+    title: string;
+    breadcrumb: string;
+    badge: string;
+    meta: string;
+    sections: LegalSection[];
+  } = {
     privacy: {
-      title: 'Privacy Policy & GDPR / Global Data Governance',
+      title: 'Privacy Policy',
+      breadcrumb: 'Privacy Policy',
       badge: 'Data Protection Notice',
+      meta: 'Effective Date: December 2026 | Last Updated: December 2026 | Website: www.uvmrgroup.com',
       sections: [
         {
-          h: '1. Institutional Confidentiality & Procurement Firewall',
-          p: 'UVMR Group processes corporate contact data strictly to fulfill report licensing, sample evaluation, and custom research engagements. Search history and report inquiries remain compartmentalized from third-party publishers unless an authorized delivery requires license registration.',
+          h: 'Introduction & Scope',
+          items: [
+            {
+              label: 'Entity & Scope',
+              text: 'Universal View Market Research Group ("UVMR Group", "we", "us", or "our") operates www.uvmrgroup.com as an Authorized Publisher Partner distributing syndicated market research reports from independent global publishers. This Privacy Policy explains how we collect, use, disclose, store, and protect personal data received through our website, corporate emails, telephone calls, purchase orders, and offline business interactions.',
+            },
+            {
+              label: 'Contractual Precedence',
+              text: 'Where UVMR Group executes a separate Non-Disclosure Agreement (NDA), Master Services Agreement, Vendor Agreement, or Data Processing Agreement (DPA) with a corporate client, the terms of that written agreement will prevail over this Privacy Policy to the extent of any conflict.',
+            },
+          ],
         },
         {
-          h: '2. Cookies & Local Preferences',
-          p: 'We store essential UI state (color-scheme preference, currency selection, and active workspace session) using browser localStorage. No invasive third-party advertising trackers are permitted.',
+          h: '1. Personal Data We Collect',
+          items: [
+            {
+              label: 'Information You Provide Directly',
+              text: 'When you submit a sample request, customization inquiry, quote request, order form, or contact form, we collect business contact and transaction details including your full name, corporate email address, phone number, job title, department, company name, industry, billing and shipping address, GST or tax identification numbers, and inquiry details.',
+            },
+            {
+              label: 'Information Submitted on Behalf of Others',
+              text: 'If you submit personal data of colleagues, authorized end users, or finance contacts (for example, when placing an order as a procurement or administrative representative), you confirm that you have the authority to share their information with UVMR Group and the relevant Partner Publisher for order fulfillment and licensing.',
+            },
+            {
+              label: 'Billing & Payment Information',
+              text: 'For online payments, transaction processing is handled by PCI-DSS compliant third-party payment gateways; UVMR Group does not collect or store full credit/debit card numbers or CVV codes on its servers. For corporate wire transfers, SWIFT/NEFT payments, or Purchase Orders (POs), we retain standard invoicing, bank remittance, and tax records.',
+            },
+            {
+              label: 'Automatically Collected Technical Data',
+              text: 'When you visit www.uvmrgroup.com, our servers and analytics tools automatically log technical data such as your IP address, approximate geographic location (derived from IP), browser type and version, operating system, device type, referring URLs, pages viewed, and visit timestamps.',
+            },
+            {
+              label: 'No Sensitive Personal Data',
+              text: 'UVMR Group operates strictly as a B2B platform and does not intentionally collect sensitive personal data such as health records, biometric identifiers, religious or political beliefs, or personal financial passwords. Please do not submit such information through our forms.',
+            },
+          ],
+        },
+        {
+          h: '2. Commercial Sensitivity & Inquiry Confidentiality',
+          items: [
+            {
+              label: 'Commercial Sensitivity of Browsing and Orders',
+              text: 'We recognize that market research searches, sample requests, and report purchases can reflect commercially sensitive business strategies. UVMR Group treats client inquiries and purchase histories as confidential business records and restricts internal access on a need-to-know basis.',
+            },
+            {
+              label: 'Pre-Sale & Customization Inquiries',
+              text: 'When you request a report sample, Table of Contents (TOC), or scope customization, we share only the relevant inquiry details with the concerned Authorized Partner Publisher to evaluate feasibility, confirm pricing, or deliver the requested sample. Clients are advised not to include proprietary trade secrets in initial web forms prior to executing a formal NDA.',
+            },
+          ],
+        },
+        {
+          h: '3. How We Use Personal Data & Lawful Basis',
+          intro:
+            'We process personal data only when we have a valid legal basis under applicable laws, including the Digital Personal Data Protection (DPDP) Act, 2023 (India) and the General Data Protection Regulation (GDPR) (EU/UK):',
+          items: [
+            {
+              label: 'Contract Performance',
+              text: 'To verify orders, coordinate report licensing and delivery with Authorized Partner Publishers, generate proforma and tax invoices, process payments, and provide post-purchase customer support.',
+            },
+            {
+              label: 'Business & Sample Eligibility Verification (Legitimate Interest)',
+              text: 'To verify corporate email domains, company affiliation, and commercial eligibility before sharing publisher samples, pricing quotes, or high-value order approvals, and to prevent unauthorized distribution or fraud.',
+            },
+            {
+              label: 'Service Operations & Security (Legitimate Interest)',
+              text: 'To maintain website stability, troubleshoot errors, detect security threats or abuse, and analyze aggregate website performance.',
+            },
+            {
+              label: 'B2B Communications & Marketing (Consent / Legitimate Interest)',
+              text: 'To respond to inquiries and, where permitted by law or based on your consent, send relevant industry report updates. You may opt out of promotional emails at any time via the unsubscribe link or by emailing contact@uvmrgroup.com. Opting out of promotional emails does not stop essential transactional emails (such as order confirmations, invoices, sample deliveries, or license notices).',
+            },
+            {
+              label: 'Legal & Regulatory Compliance (Legal Obligation)',
+              text: 'To fulfill tax, GST, accounting, audit, sanctions, anti-money laundering (AML), and statutory recordkeeping obligations, or to establish, exercise, or defend legal claims.',
+            },
+            {
+              label: 'No Solely Automated Legal Decisions',
+              text: 'UVMR Group does not make legally binding or similarly significant decisions about individuals based solely on automated processing or profiling.',
+            },
+          ],
+        },
+        {
+          h: '4. How We Share Personal Data',
+          items: [
+            {
+              label: 'No Selling, Renting, or Third-Party Advertising',
+              text: 'UVMR Group does not sell, rent, or trade your personal data to data brokers or third parties for their independent marketing purposes, and we do not host third-party banner or behavioral advertising networks on www.uvmrgroup.com.',
+            },
+            {
+              label: 'Authorized Partner Publishers (Independent Data Controllers)',
+              text: 'To deliver purchased reports, issue user licenses, process customization requests, or fulfill verified sample requests, we share required buyer and end-user details (such as name, corporate email, job title, company name, and license tier) with the specific Authorized Partner Publisher of that report. Once transferred for licensing or fulfillment, the Partner Publisher acts as an independent data controller governed by its own privacy policy and applicable data protection laws.',
+            },
+            {
+              label: 'Report Watermarking, License Attribution & Anti-Piracy',
+              text: 'Partner Publishers routinely embed buyer or end-user details (including name, company name, corporate email, and order reference) as watermarks or metadata within digital report files (PDF/Excel) to enforce copyright, manage license compliance, and prevent unauthorized redistribution.',
+            },
+            {
+              label: 'Essential Service Providers',
+              text: 'We engage vetted third-party vendors strictly to operate our infrastructure, including web hosting, email delivery, payment gateways, analytics, and accounting or legal advisors. These providers access only the minimum data needed for their function under contractual confidentiality and security obligations.',
+            },
+            {
+              label: 'Legal Disclosures',
+              text: 'We may disclose personal data if required by a valid court order, government authority, tax or regulatory agency, or applicable law.',
+            },
+            {
+              label: 'Business Transfers',
+              text: 'In the event of a merger, acquisition, corporate restructuring, or sale of business assets, customer records may be transferred to the successor entity subject to the safeguards in this Privacy Policy.',
+            },
+          ],
+        },
+        {
+          h: '5. Cookies & Similar Technologies',
+          items: [
+            {
+              label: 'Types of Cookies Used',
+              text: 'We use small text files ("cookies") placed on your browser to operate and improve our website.',
+            },
+            {
+              label: 'Strictly Necessary Cookies',
+              text: 'Required for core site navigation, form security, and session handling. These operate without requiring prior consent.',
+            },
+            {
+              label: 'Analytics & Performance Cookies',
+              text: 'Used to understand aggregate page visits, traffic sources, and website usability so we can improve site performance.',
+            },
+            {
+              label: 'Managing Cookies & Do Not Track',
+              text: 'You can block, restrict, or delete cookies anytime through your browser settings (disabling strictly necessary cookies may impact form submissions or site features). Where required by law, non-essential cookies are loaded only based on your cookie preferences. Because there is no uniform industry standard for browser "Do Not Track" (DNT) signals, our website does not currently alter its data collection practices in response to DNT headers.',
+            },
+          ],
+        },
+        {
+          h: '6. International Data Transfers',
+          items: [
+            {
+              label: 'Cross-Border Operations',
+              text: 'UVMR Group operates from India and serves global B2B clients using international hosting infrastructure and global Authorized Partner Publishers (located in regions including the United States, Europe, the United Kingdom, and APAC). Accordingly, your business contact and order data may be transferred to and processed in countries outside your home jurisdiction.',
+            },
+            {
+              label: 'Transfer Safeguards',
+              text: 'Whenever personal data is transferred internationally, we ensure transfer happens under legally recognized safeguards, such as contractual necessity for fulfilling your requested order, Standard Contractual Clauses (SCCs) where applicable, or adequacy frameworks recognized under Indian, EU, and UK law.',
+            },
+          ],
+        },
+        {
+          h: '7. Data Security & Breach Response',
+          items: [
+            {
+              label: 'Security Measures',
+              text: 'UVMR Group maintains reasonable physical, electronic, and procedural safeguards to protect personal data against unauthorized access, alteration, loss, or misuse. These include TLS/HTTPS encryption for data in transit, secure third-party cloud hosting infrastructure, strong access controls, and role-based restriction of customer records to authorized personnel.',
+            },
+            {
+              label: 'Realistic Limitation & User Responsibility',
+              text: 'No method of transmission over the internet or electronic storage is 100% secure. While we apply commercially reasonable safeguards, we cannot guarantee absolute security. If you are issued any portal or download credentials, you are responsible for keeping them confidential.',
+            },
+            {
+              label: 'Data Breach Notification',
+              text: 'In the event of a personal data breach affecting your data, UVMR Group will investigate promptly and notify affected individuals and applicable regulatory authorities in accordance with the India DPDP Act and Rules, GDPR, and other applicable laws.',
+            },
+          ],
+        },
+        {
+          h: '8. Data Retention',
+          intro: 'We keep personal data only for as long as necessary for the purpose it was collected or to comply with applicable law:',
+          items: [
+            {
+              label: 'Orders, Invoices & Contracts',
+              text: 'Retained for a minimum of eight (8) financial years (or longer if required under Indian tax, GST, and corporate accounting laws) after the completion of the transaction.',
+            },
+            {
+              label: 'Security & System Access Logs',
+              text: 'Retained for a minimum of one (1) year (or as required by applicable Indian data protection and cybersecurity regulations) for security monitoring and incident investigation.',
+            },
+            {
+              label: 'Sales Inquiries & Unsubscribed Marketing Contacts',
+              text: 'Active business inquiry data is retained while we have a legitimate business need to follow up or until you request deletion. If you unsubscribe from marketing emails, we retain minimal suppression information (your email address on a "Do Not Contact" list) solely to ensure we do not accidentally email you again.',
+            },
+          ],
+        },
+        {
+          h: '9. Your Privacy Rights',
+          intro:
+            "Depending on your jurisdiction, including under India's Digital Personal Data Protection (DPDP) Act, 2023, the EU/UK GDPR, and applicable US state privacy laws (including the California CCPA/CPRA), you have the right to:",
+          items: [
+            {
+              label: 'Access & Information',
+              text: 'Request confirmation of whether we process your personal data and obtain a copy of the personal data held by us.',
+            },
+            {
+              label: 'Correction & Updating',
+              text: 'Request correction of inaccurate or incomplete personal data.',
+            },
+            {
+              label: 'Erasure / Deletion',
+              text: 'Request deletion of your personal data where we no longer have a lawful basis to retain it. Please note that statutory tax, GST, invoicing, and legal defense records cannot be erased before their mandatory retention period expires, and requests concerning data already transferred to an independent Partner Publisher must be addressed directly with that publisher.',
+            },
+            {
+              label: 'Withdraw Consent & Object',
+              text: 'Withdraw consent for marketing emails or non-essential cookies at any time, or object to or restrict processing based on legitimate interests where applicable.',
+            },
+            {
+              label: 'Data Portability (EU/UK) & Right to Nominate (India DPDP)',
+              text: "Where applicable under GDPR, receive your data in a structured, commonly used, machine-readable format. Under India's DPDP Act, nominate another individual to exercise your privacy rights in the event of death or incapacity.",
+            },
+            {
+              label: 'California Residents (CCPA/CPRA)',
+              text: 'California residents have the right to know, delete, and correct personal information, and will never be discriminated against for exercising these rights. As stated in Section 4, UVMR Group does not sell or share personal information for cross-context behavioral advertising. Verified California requests will be acknowledged within 10 business days and answered within 45 calendar days.',
+            },
+            {
+              label: 'Identity Verification & Abuse Safeguard',
+              text: 'To protect your privacy, we verify the identity of the requester (for example, confirming via the registered corporate email address) before acting on any rights request. We respond within statutory timelines without charge; however, where permitted by law, we may refuse or charge a reasonable administrative fee for requests that are manifestly unfounded, repetitive, or excessive.',
+            },
+          ],
+        },
+        {
+          h: '10. Business-Only Use (Minors), Third-Party Links & Policy Updates',
+          items: [
+            {
+              label: 'Intended for Business Professionals (18+)',
+              text: 'www.uvmrgroup.com and our services are strictly intended for corporate professionals aged 18 years or older. We do not knowingly collect personal data from individuals under 18. If we learn that a minor\'s data was inadvertently submitted, we will promptly delete it.',
+            },
+            {
+              label: 'Third-Party Links (No Endorsement)',
+              text: 'Our website may contain links to third-party websites (such as payment gateways or partner portals). Inclusion of a link does not imply endorsement or representation by UVMR Group. We do not control and are not responsible for the privacy practices or content of external websites; accessing them is at your own discretion.',
+            },
+            {
+              label: 'Changes to This Policy',
+              text: 'We may update this Privacy Policy periodically to reflect legal or operational changes. The revised version will be posted on this page with an updated "Last Updated" date. If we make material changes that significantly affect how we process personal data, we will provide prominent notice on our website or notify affected clients directly where required by law.',
+            },
+          ],
+        },
+        {
+          h: '11. Contact Us & Privacy Inquiries',
+          intro:
+            'If you have questions about this Privacy Policy, wish to exercise any privacy rights, or want to raise a concern regarding your personal data, please contact our Privacy & Compliance Team:',
+          items: [
+            { label: 'Organization', text: 'Universal View Market Research Group (UVMR Group)' },
+            { label: 'Department', text: 'Privacy & Compliance Team' },
+            { label: 'Email', text: 'contact@uvmrgroup.com' },
+            { label: 'Website', text: 'www.uvmrgroup.com' },
+            {
+              label: 'Right to Escalate',
+              text: "We aim to acknowledge and resolve all privacy inquiries and complaints promptly within applicable statutory timelines. If you remain unsatisfied with our response, you have the right to escalate your concern to the relevant data protection authority, including the Data Protection Board of India (for Indian residents), your local EU/EEA Supervisory Authority, or the UK Information Commissioner's Office (ICO).",
+            },
+          ],
         },
       ],
     },
     terms: {
-      title: 'Terms of Service & Enterprise Licensing Boundaries',
+      title: 'Terms & Conditions',
+      breadcrumb: 'Terms & Conditions',
       badge: 'Commercial Governance',
+      meta: 'Effective Date: December 2026 | Last Updated: December 2026 | Website: www.uvmrgroup.com',
       sections: [
         {
-          h: '1. License Tier Scope (Single, Multi-User, Enterprise)',
-          p: 'Single User licenses permit access by one named analyst without internal network redistribution. Multi-User covers up to five named corporate seats. Corporate Enterprise grants global subsidiary intranet access.',
+          h: '1. Introduction, Role & Acceptance of Terms',
+          items: [
+            {
+              label: 'Agreement to Terms',
+              text: 'These Terms & Conditions ("Terms") govern your access to and use of www.uvmrgroup.com (the "Website") and all orders, inquiries, and transactions placed with Universal View Market Research Group ("UVMR Group", "we", "us", or "our") through the Website, email, telephone, or Purchase Order (PO). By accessing the UVMR Group website or placing an order, you agree to be bound by these Terms on behalf of yourself and your organization.',
+            },
+            {
+              label: 'B2B Commercial Transaction & Corporate Authority',
+              text: 'By submitting an inquiry or placing an order, you represent and warrant that you are at least 18 years of age, have the legal authority to bind your organization to these Terms, and are purchasing reports strictly for commercial or business purposes rather than personal consumer use.',
+            },
+            {
+              label: 'Authorized Publisher Partner Role',
+              text: 'UVMR Group operates strictly as an Authorized Publisher Partner distributing syndicated market research reports and related digital publications created and owned by independent third-party publishers ("Partner Publishers"). UVMR Group does not author, edit, or exercise editorial control over the research data, methodologies, forecasts, or opinions contained in Partner Publisher reports.',
+            },
+            {
+              label: 'Contractual Precedence',
+              text: 'If your organization executes a separate signed Master Services Agreement, Vendor Agreement, or Non-Disclosure Agreement (NDA) with UVMR Group, the terms of that signed written agreement will prevail over these Terms only to the extent of any direct conflict.',
+            },
+            {
+              label: 'Electronic Communications',
+              text: 'By using the UVMR Group website or communicating with us via email, you consent to receive agreements, invoices, notices, and order communications electronically, and agree that such electronic communications satisfy any legal requirement that communications be in writing.',
+            },
+          ],
         },
         {
-          h: '2. Intellectual Property & Authorized Redistribution',
-          p: 'All reports remain the copyrighted intellectual property of the respective vetted publisher or UVMR Research Studio. External publication requires prior written attribution.',
+          h: '2. Intellectual Property, Site Access & Anti-Scraping',
+          items: [
+            {
+              label: 'Clear Split of Intellectual Property',
+              text: 'All website design, text, branding, trade names, logos, graphics, page layouts, and catalog compilations published by UVMR Group are the exclusive property of UVMR Group. All intellectual property rights, copyrights, methodologies, and trademarks in the market research reports and samples remain the sole property of their respective Partner Publishers. Purchasing a report grants only a limited usage license and never transfers ownership of the underlying intellectual property.',
+            },
+            {
+              label: 'Permitted Website Access',
+              text: 'You are granted a limited, revocable, non-transferable right to access the UVMR Group website solely for evaluating and purchasing business research for your organization. You may not copy, republish, sell, resell, frame, mirror, or commercially exploit any portion of the website, product listings, descriptions, or pricing without our prior written consent.',
+            },
+            {
+              label: 'Prohibition on Scraping & Security Interference',
+              text: 'You must not use automated bots, scrapers, crawlers, data-mining tools, or extraction scripts to harvest catalog listings, TOCs, or pricing from UVMR Group, nor attempt to disrupt, hack, overload, or gain unauthorized access to our servers, forms, or systems.',
+            },
+            {
+              label: 'No Unauthorized Brand Use',
+              text: "Neither party may use the other party's name, trademarks, or logos for marketing, publicity, or endorsements without prior written approval.",
+            },
+            {
+              label: 'IP Infringement & Takedown Notice',
+              text: 'UVMR Group respects third-party intellectual property rights. If any publisher or rights holder believes content displayed on the UVMR Group website infringes their copyright or trademark, they may submit a written notice to contact@uvmrgroup.com with proof of ownership for prompt review and removal.',
+            },
+          ],
+        },
+        {
+          h: '3. Product Descriptions, Pricing, Payments & Taxes',
+          items: [
+            {
+              label: 'Report Listings & Descriptions',
+              text: 'UVMR Group aims to keep report summaries, Tables of Contents (TOCs), publication dates, and cover visuals accurate based on Partner Publisher inputs. However, cover images are illustrative and final report structure or scope may vary slightly as updated by the Partner Publisher. Clients are advised to review the TOC, scope, and sample before placing an order.',
+            },
+            {
+              label: 'Pricing & Catalog Error Protection',
+              text: 'Prices are subject to change without prior notice based on Partner Publisher revisions. Despite verification efforts, if a report is listed at an incorrect price due to a typographical, currency, or publisher feed error, UVMR Group reserves the right to cancel the order prior to delivery or confirm the corrected price with you before fulfillment.',
+            },
+            {
+              label: 'Payment Terms & Cleared Funds',
+              text: 'Full payment must be received in cleared funds before report dispatch, unless UVMR Group explicitly approves written credit terms against a valid corporate Purchase Order. For international wire or SWIFT transfers, all intermediary and sending bank charges must be borne by the buyer (OUR instruction) so that UVMR Group receives the full invoiced amount.',
+            },
+            {
+              label: 'Currency Conversion & Forex Charges',
+              text: 'Where payments are made in a currency different from your card or bank account currency, any currency conversion fees, exchange rate fluctuations, or foreign transaction markups levied by your issuing bank, card network, or payment provider are solely your responsibility and will not be borne or reimbursed by UVMR Group.',
+            },
+            {
+              label: 'Taxes, GST & Levies',
+              text: 'Listed report prices are exclusive of Goods and Services Tax (GST), Value Added Tax (VAT), withholding taxes, sales taxes, or any other government levies applicable in your jurisdiction. All applicable taxes and statutory charges are the sole responsibility of the buyer.',
+            },
+          ],
+        },
+        {
+          h: '4. Order Acceptance, Digital-Only Delivery & Inspection',
+          items: [
+            {
+              label: 'Order Acceptance & Publisher Screening',
+              text: 'Submitting an order or payment constitutes an offer to purchase. A binding contract is formed only after UVMR Group accepts the order and confirms fulfillment eligibility with the Partner Publisher. UVMR Group reserves the right to decline or cancel any order prior to delivery if the Partner Publisher restricts sale to a competitor, discontinues the report, or flags a compliance concern.',
+            },
+            {
+              label: 'Digital-Only Delivery',
+              text: 'UVMR Group delivers all reports strictly in electronic/digital format (such as PDF, Excel, PowerPoint, or Partner Publisher online access credentials, depending on the specific publisher and license purchased). UVMR Group does not offer physical hardcopy printing, CD-ROMs, or courier shipping.',
+            },
+            {
+              label: 'Standard Delivery Timeline',
+              text: 'Off-the-shelf syndicated reports are typically delivered to your designated corporate email address within 24 to 72 business hours after receipt of cleared payment and Partner Publisher processing (including license generation and watermarking). Delivery timelines for upcoming or customized reports are confirmed in writing prior to payment.',
+            },
+            {
+              label: 'Customized Reports',
+              text: 'Where customization is requested, the final scope, customized TOC, pricing, and delivery schedule must be approved in writing before payment. Any additional data or scope changes requested after finalization will be subject to separate written quotes and extra fees.',
+            },
+            {
+              label: 'Technical Inspection Window (5 Business Days)',
+              text: 'Upon digital delivery, you must inspect the delivered file promptly and notify contact@uvmrgroup.com within five (5) business days if the file is corrupted, inaccessible, incorrect, or materially missing sections listed in the agreed TOC. UVMR Group will coordinate with the Partner Publisher to resolve technical defects or supply a corrected digital file. If no written notice is received within five (5) business days, the delivery is deemed accepted in full.',
+            },
+            {
+              label: 'Post-Sale Analyst Support',
+              text: 'Any post-sale analyst clarification, data walkthrough, or support hours depend strictly on the policies, availability, and discretion of the concerned Partner Publisher. UVMR Group does not guarantee complimentary post-sale analyst hours unless expressly confirmed in writing prior to payment.',
+            },
+          ],
+        },
+        {
+          h: '5. Report Licensing, Pass-Through Terms & Prohibited Uses',
+          items: [
+            {
+              label: 'License Tiers',
+              text: "Reports are licensed based on the tier selected in your order (such as Single User, Multi-User, or Enterprise/Corporate License). Exact user counts, internal sharing rights, and geographic scope are governed strictly by the specific Partner Publisher's license definitions for that report.",
+            },
+            {
+              label: 'Pass-Through Partner Publisher Terms',
+              text: 'Every report is subject to the copyright notices, watermarking, and End User License Agreement (EULA) of its Partner Publisher. By ordering or accessing a report, you agree to comply fully with all pass-through terms accompanying the report.',
+            },
+            {
+              label: 'Free Samples & Tables of Contents (TOC)',
+              text: 'Any complimentary report sample, brochure, or Table of Contents (TOC) provided by UVMR Group is supplied strictly for internal pre-purchase evaluation by your organization. Samples and TOCs remain the intellectual property of the respective Partner Publisher and must not be redistributed externally, published, used for commercial projects, or uploaded to any third-party AI or LLM platform.',
+            },
+            {
+              label: 'Strict Usage Restrictions',
+              text: 'Unless expressly authorized in writing by the Partner Publisher, you must not: (a) resell, sublicense, rent, lend, publish, or distribute any report (in whole or in part) to any third party outside your licensed user group or organization; (b) remove, obscure, or alter any copyright notice, publisher branding, or buyer watermark embedded in the report; (c) copy, extract, or compile report data to build a competing product, commercial database, or public publication; or (d) use report content as legal evidence in litigation, arbitration, regulatory filings, or medico-legal disputes without prior written publisher permission.',
+            },
+            {
+              label: 'Strict Prohibition on AI & LLM Uploads',
+              text: 'Unless explicitly permitted in writing by the Partner Publisher, you must not upload, input, feed, or process any purchased report, sample, or data into any third-party Artificial Intelligence (AI) tool, Machine Learning system, Large Language Model (LLM), or external API for summarization, analysis, training, or indexing.',
+            },
+            {
+              label: 'License Non-Compliance',
+              text: 'If unauthorized sharing or license breach is detected, UVMR Group or the Partner Publisher may suspend access, revoke the license, seek injunctive relief, or invoice the buyer for the applicable license upgrade difference.',
+            },
+          ],
+        },
+        {
+          h: '6. Strict No-Refund, No-Return & No-Cancellation Policy',
+          items: [
+            {
+              label: 'All Sales Final Once Paid',
+              text: 'Due to the digital, confidential, and immediately usable nature of market research reports, all orders are strictly final once payment is made. Once payment has been processed, no cancellations, returns, exchanges, or refunds will be permitted under any circumstances.',
+            },
+            {
+              label: 'Pre-Purchase Verification Responsibility',
+              text: 'Because digital intelligence cannot be returned once accessed or processed, buyers are solely responsible for reviewing the report title, Table of Contents, scope, license tier, and available samples, and clarifying any doubts with our team at contact@uvmrgroup.com prior to making payment.',
+            },
+            {
+              label: 'No Refund for Non-Use or Scope Change',
+              text: 'No full or partial refunds will be issued for non-use, partial use, internal project cancellation, dissatisfaction with subjective market estimates, or post-payment changes in buyer requirements.',
+            },
+            {
+              label: 'Anti-Chargeback & Payment Dispute Protection',
+              text: 'Initiating a credit card chargeback, bank reversal, or payment gateway dispute after placing a paid order or receiving verified digital delivery constitutes a material breach of these Terms. UVMR Group reserves the right to contest all unauthorized chargebacks by submitting order confirmations, IP and timestamp logs, invoice records, watermarked delivery proofs, and email correspondence to the relevant payment processor or bank, and to recover any associated chargeback fees or legal costs.',
+            },
+          ],
+        },
+        {
+          h: '7. Disclaimer of Warranties & Zero Liability',
+          items: [
+            {
+              label: 'Informational Purpose Only (No Professional Advice)',
+              text: 'All reports, summaries, and content available through UVMR Group are provided strictly for general business information and reference purposes. Nothing on the UVMR Group website or in any Partner Publisher report constitutes legal, financial, tax, investment, medical, or regulatory advice. You are solely responsible for exercising your own independent business judgment before making any commercial or investment decision.',
+            },
+            {
+              label: 'As-Is Basis & Disclaimer of Warranties',
+              text: 'The UVMR Group website and all reports distributed through UVMR Group are provided strictly on an "AS IS" and "AS AVAILABLE" basis. To the maximum extent permitted by applicable law, UVMR Group disclaims all warranties, express or implied, including warranties of accuracy, completeness, reliability, timeliness, merchantability, fitness for a particular purpose, non-infringement, or uninterrupted and error-free website availability.',
+            },
+            {
+              label: 'Exclusion of All Liability (Zero Liability)',
+              text: 'To the maximum extent permitted by applicable law, UVMR Group, its directors, officers, employees, affiliates, and agents shall have zero liability (and shall not be liable for any amount whatsoever) for any direct, indirect, incidental, special, punitive, exemplary, or consequential damages, including without limitation loss of profits, revenue, business opportunities, goodwill, or data, arising out of or in connection with your use of the UVMR Group website, any delay or inability to access services, any reliance on Partner Publisher report content, or any transaction conducted under these Terms, regardless of the legal theory of liability. Your sole and exclusive remedy if you are dissatisfied with the website or these Terms is to discontinue using the website.',
+            },
+          ],
+        },
+        {
+          h: '8. Indemnification, Compliance & Third-Party Links',
+          items: [
+            {
+              label: 'Indemnification',
+              text: 'You agree to indemnify, defend, and hold harmless UVMR Group, its directors, officers, employees, and Partner Publishers from and against any claims, losses, liabilities, damages, penalties, and reasonable legal fees arising out of your breach of these Terms, unauthorized sharing or piracy of reports, infringement of third-party intellectual property rights, or unlawful use of the UVMR Group website.',
+            },
+            {
+              label: 'Sanctions & Legal Compliance',
+              text: 'By placing an order, you represent and warrant that neither you nor your organization is subject to economic sanctions, trade embargoes, or restricted-party lists, and that your purchase and use of reports complies with all applicable local and international laws.',
+            },
+            {
+              label: 'Third-Party Links',
+              text: 'The UVMR Group website may contain links to third-party websites (such as payment gateways or Partner Publisher portals) provided solely for convenience. UVMR Group does not control, endorse, or assume responsibility for the content, availability, security, or policies of any third-party site. Accessing external sites is entirely at your own risk.',
+            },
+          ],
+        },
+        {
+          h: '9. Confidentiality, Force Majeure, Suspension & Modifications',
+          items: [
+            {
+              label: 'Confidentiality',
+              text: 'Both parties agree to maintain the confidentiality of non-public commercial terms, custom pricing quotes, and proprietary inquiry information exchanged during transactions, except where disclosure is required by law or necessary for Partner Publisher order fulfillment.',
+            },
+            {
+              label: 'Force Majeure',
+              text: 'UVMR Group shall not be held responsible for any delay or failure in performance resulting from events beyond its reasonable control, including Partner Publisher operational disruptions, internet or hosting outages, cyber incidents, banking delays, natural disasters, war, strikes, or governmental restrictions.',
+            },
+            {
+              label: 'Suspension & Termination',
+              text: 'UVMR Group reserves the right to restrict website access, reject inquiries, or terminate an order or license without notice if you violate these Terms, submit fraudulent information, or engage in unauthorized distribution of reports.',
+            },
+            {
+              label: 'Modifications to Terms',
+              text: 'UVMR Group may revise these Terms at any time by posting the updated version on the UVMR Group website with a revised "Last Updated" date. The version published on the website at the time an order is placed governs that transaction. Continued use of the website after changes are posted constitutes acceptance of the revised Terms.',
+            },
+          ],
+        },
+        {
+          h: '10. Governing Law, Jurisdiction & General Provisions',
+          items: [
+            {
+              label: 'Governing Law & Jurisdiction',
+              text: 'These Terms and any disputes, claims, or legal proceedings arising out of or relating to the UVMR Group website or any transaction with UVMR Group shall be governed by and construed in accordance with the laws of India, without regard to conflict-of-law principles. Any disputes shall be subject to the exclusive jurisdiction of the competent courts in India.',
+            },
+            {
+              label: 'Severability',
+              text: 'If any clause of these Terms is held invalid, illegal, or unenforceable by a competent court, that clause will be modified or severed to the minimum extent necessary, and all remaining provisions will continue in full force and effect.',
+            },
+            {
+              label: 'No Waiver',
+              text: 'Any failure or delay by UVMR Group in enforcing any right or provision under these Terms shall not operate as a waiver of that right or prevent future enforcement.',
+            },
+            {
+              label: 'Assignment',
+              text: "You may not assign or transfer your rights, licenses, or obligations under these Terms to any third party without UVMR Group's prior written consent. UVMR Group may assign its rights and obligations in connection with a corporate restructuring, merger, or business transfer.",
+            },
+            {
+              label: 'Survival & Entire Agreement',
+              text: 'Sections relating to Intellectual Property, Licensing Restrictions, No-Refunds, Zero Liability, Indemnification, Confidentiality, and Governing Law survive any termination or completion of an order. Together with our Privacy Policy and any written Order Confirmation, these Terms represent the entire agreement between you and UVMR Group.',
+            },
+            {
+              label: 'Contact Information',
+              text: 'For any questions regarding these Terms & Conditions, please contact Universal View Market Research Group (UVMR Group) at contact@uvmrgroup.com.',
+            },
+          ],
         },
       ],
     },
     security: {
       title: 'Security, Confidentiality & Verification Standards',
+      breadcrumb: 'Security & Compliance',
       badge: 'Trust & Compliance',
+      meta: 'Effective: December 2026',
       sections: [
         {
           h: '1. Zero-Leakage Buyer Identity Protection',
-          p: 'Strategy teams conducting M&A due diligence utilize UVMR as an anonymous procurement buffer prior to licensing execution.',
+          p: 'Strategy teams conducting M&A due diligence utilize UVMR as a confidential procurement buffer prior to licensing execution.',
         },
         {
           h: '2. Role-Based Access Isolation',
-          p: 'Public Marketplace, Customer Portal, Publisher Partner Portal, Research Studio, and Admin CRM enforce clear role separation and audit logging.',
+          p: 'Public Marketplace, Customer Portal, Publisher Partner Portal, and Admin CRM enforce clear role separation and audit logging.',
         },
       ],
     },
@@ -653,19 +1141,30 @@ export const LegalPage: React.FC<{ docType: 'privacy' | 'terms' | 'security' }> 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       <SeoHead title={`${docs.title} | UVMR Group`} description={docs.title} />
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: docs.title }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: docs.breadcrumb }]} />
       <div className="uvmr-card p-6 sm:p-10 space-y-6">
         <div className="space-y-2 border-b border-[var(--border-subtle)] pb-5">
           <StatusBadge tone="emerald">
             <Lock className="w-3 h-3" /> {docs.badge}
           </StatusBadge>
           <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">{docs.title}</h1>
-          <p className="text-xs font-mono-telemetry text-[var(--text-muted)]">Effective: December 2026 &bull; Phase 1 Governance</p>
+          <p className="text-xs font-mono-telemetry text-[var(--text-muted)]">{docs.meta}</p>
         </div>
         {docs.sections.map((s) => (
-          <section key={s.h} className="space-y-2">
+          <section key={s.h} className="space-y-2.5">
             <h2 className="text-lg font-display font-bold text-[var(--text-primary)]">{s.h}</h2>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{s.p}</p>
+            {s.intro && <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{s.intro}</p>}
+            {s.p && <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{s.p}</p>}
+            {s.items && (
+              <ul className="space-y-2 text-sm text-[var(--text-secondary)] leading-relaxed">
+                {s.items.map((item, idx) => (
+                  <li key={idx}>
+                    {item.label && <strong className="text-[var(--text-primary)]">{item.label}: </strong>}
+                    <span>{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
       </div>

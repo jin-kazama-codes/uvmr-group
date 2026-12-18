@@ -25,15 +25,15 @@ export const BeamedArchitectureCanvas: React.FC<{ activeStageIndex: number }> = 
   const uid = useId().replace(/:/g, '');
 
   const leftNodes = [
-    { icon: Building2, title: '120+ Publishers', sub: 'Vetted Syndicated' },
-    { icon: FlaskConical, title: 'UVMR Studio', sub: 'Original Models' },
-    { icon: ShieldCheck, title: '4-Stage Vetting', sub: 'Methodology Audit' },
+    { icon: Building2, title: 'Global Publishers', sub: 'Syndicated Research' },
+    { icon: FlaskConical, title: '15 Core Verticals', sub: 'Industry Coverage' },
+    { icon: ShieldCheck, title: 'Clear Report Scope', sub: 'Coverage & Details' },
   ];
 
   const rightNodes = [
-    { icon: FileSpreadsheet, title: '8-Chapter Reports', sub: 'AEO + Dataset' },
-    { icon: Lock, title: 'Buyer Firewall', sub: 'Zero Leakage' },
-    { icon: Database, title: 'Phase 2 AI Ready', sub: 'Normalized Graph' },
+    { icon: FileSpreadsheet, title: 'Published Reports', sub: 'Direct Access' },
+    { icon: Lock, title: 'Sample Requests', sub: 'Pre-Purchase Review' },
+    { icon: Database, title: 'Single Contact', sub: 'Direct Procurement' },
   ];
 
   useEffect(() => {
@@ -97,10 +97,10 @@ export const BeamedArchitectureCanvas: React.FC<{ activeStageIndex: number }> = 
       <div className="relative z-20 flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
         <span className="inline-flex items-center gap-2 text-xs font-mono-telemetry font-bold text-[var(--accent-emerald)]">
           <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] uvmr-pulse-dot" />
-          <span>ANIMATED INTELLIGENCE MESH</span>
+          <span>PUBLISHER PARTNER MODEL</span>
         </span>
         <span className="text-[0.68rem] font-mono-telemetry text-[var(--text-muted)]">
-          STAGE 0{activeStageIndex + 1} ACTIVE
+          STEP 0{activeStageIndex + 1}
         </span>
       </div>
 
@@ -189,7 +189,7 @@ export const BeamedArchitectureCanvas: React.FC<{ activeStageIndex: number }> = 
           >
             <Globe2 className="w-7 h-7 text-[var(--text-primary)] mb-1" />
             <span className="text-[0.62rem] font-mono-telemetry font-bold tracking-wider text-[var(--text-primary)]">
-              UVMR CORE
+              UVMR GROUP
             </span>
           </div>
         </div>
@@ -232,9 +232,9 @@ export const BeamedArchitectureCanvas: React.FC<{ activeStageIndex: number }> = 
       <div className="relative z-20 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-[0.7rem] text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-[var(--accent-amber)]" />
-          <span>Multi-Methodology Triangulation Active</span>
+          <span>Direct access to syndicated global research</span>
         </span>
-        <span className="font-mono-telemetry text-[var(--accent-emerald)] font-bold">ZERO BIAS</span>
+        <span className="font-mono-telemetry text-[var(--accent-emerald)] font-bold">PUBLISHER PARTNER</span>
       </div>
     </div>
   );

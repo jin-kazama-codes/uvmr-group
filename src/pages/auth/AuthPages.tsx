@@ -70,7 +70,11 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-dvh grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg-canvas)] relative">
       <CursorBacklight />
-      <SeoHead title="Sign In | UVMR Group Institutional Portal" description="Access UVMR Client Account, Publisher Portal, Research Studio, and Admin CRM." />
+      <SeoHead
+        title="Sign In | UVMR Group Institutional Portal"
+        description="Access UVMR Client Account, Publisher Portal, Research Studio, and Admin CRM."
+        robots="noindex, nofollow"
+      />
 
       {/* Left Brand Showcase with Particles & Meteors */}
       <div className="lg:col-span-5 bg-[#040915] text-white p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden">
@@ -300,7 +304,11 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
-      <SeoHead title="Register Corporate Account | UVMR Group" description="Create an institutional client or publisher partner account." />
+      <SeoHead
+        title="Register Corporate Account | UVMR Group"
+        description="Create an institutional client or publisher partner account."
+        robots="noindex, nofollow"
+      />
 
       <div className="max-w-xl w-full uvmr-card p-6 sm:p-10 space-y-6 bg-[var(--bg-elevated)]">
         <div className="flex items-center justify-between">

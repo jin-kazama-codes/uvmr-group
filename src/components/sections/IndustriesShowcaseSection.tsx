@@ -11,7 +11,7 @@ import {
 import { usePlatform } from '../../store/PlatformStore';
 import type { Industry, MacroCluster } from '../../types/domain';
 import { cn } from '../../utils/format';
-import { AuroraText, HyperText, NumberTicker } from '../magic/TextAnimations';
+import { AuroraText, NumberTicker } from '../magic/TextAnimations';
 import { BorderBeam, MagicCard, ShimmerButton } from '../magic/MagicSurfaces';
 import { StatusBadge } from '../ui/UiPrimitives';
 
@@ -143,7 +143,7 @@ export const IndustriesShowcaseSection: React.FC = () => {
         <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
           <div className="max-w-2xl">
             <StatusBadge tone="neutral">
-              <HyperText text="15 STRATEGIC VERTICALS MONITORED" className="text-[0.68rem]" />
+              <span className="font-mono-telemetry text-[0.68rem]">15 CORE INDUSTRY VERTICALS</span>
             </StatusBadge>
             <h2
               id="industries-heading"
@@ -153,8 +153,8 @@ export const IndustriesShowcaseSection: React.FC = () => {
               <AuroraText className="font-editorial italic font-normal pr-1">We Cover</AuroraText>
             </h2>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              Select a macro cluster or inspect any sector telemetry node below for market valuations, growth velocity,
-              and syndicated reports.
+              Browse syndicated market research reports across 15 core industries to evaluate sector coverage and
+              identify relevant studies.
             </p>
           </div>
 
@@ -303,7 +303,7 @@ export const IndustriesShowcaseSection: React.FC = () => {
                   {/* Indexed Coverage / Live Reports Preview (fills remaining vertical space cleanly) */}
                   <div className="flex-1 flex flex-col justify-end gap-2 pt-1">
                     <div className="text-[0.64rem] font-mono-telemetry uppercase tracking-wider text-[var(--text-muted)]">
-                      {activeSectorReports.length > 0 ? 'Live Indexed Reports' : 'Sector Research Scope'}
+                      {activeSectorReports.length > 0 ? 'Featured Reports' : 'Sector Research Scope'}
                     </div>
                     {activeSectorReports.length > 0 ? (
                       <div className="space-y-2">

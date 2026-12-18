@@ -683,3 +683,15 @@ export interface SessionState {
   publisherId?: string;
   customerId?: string;
 }
+
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  company: string;
+  sector: string;
+  initials: string;
+  rating: number;
+  active: boolean;
+}
