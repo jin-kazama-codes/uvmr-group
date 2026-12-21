@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Download, FileText, Lock, MessageSquare, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Download, FileText, MessageSquare, RefreshCw, ShieldCheck } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { Breadcrumbs, StatusBadge, useToast } from '../../components/ui/UiPrimitives';
 import { SeoHead } from '../../components/seo/SeoHead';
+
+const generateCaptchaCode = (): string => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 6; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+};
 
 export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'inquire' }> = ({ mode }) => {
   const { slug } = useParams();
@@ -14,19 +23,27 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
   const report = state.reports.find((r) => r.slug === slug) ?? state.reports[0];
   const publisher = state.publishers.find((p) => p.id === report.publisherId);
 
-  const [fullName, setFullName] = useState(state.session.authenticated ? state.session.name : '');
-  const [email, setEmail] = useState(state.session.authenticated ? state.session.email : '');
-  const [company, setCompany] = useState(state.session.authenticated ? state.session.organization : '');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
   const [designation, setDesignation] = useState('');
   const [phone, setPhone] = useState('');
-  const [country, setCountry] = useState('United States');
+  const [country, setCountry] = useState('');
   const [message, setMessage] = useState('');
+  const [captchaCode, setCaptchaCode] = useState(() => generateCaptchaCode());
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
 
   const isSample = mode === 'sample';
   const isInquire = mode === 'inquire';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (captchaInput.trim().toUpperCase() !== captchaCode) {
+      setCaptchaError('Please enter the correct security verification code before submitting.');
+      return;
+    }
+    setCaptchaError('');
     const lead = submitLead({
       type: isSample ? 'Sample Request' : isInquire ? 'Contact Inquiry' : 'Brochure Download',
       reportId: report.id,
@@ -65,7 +82,15 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
         items={[
           { label: 'Home', to: '/' },
           { label: 'Reports', to: '/reports' },
-          { label: report.reportCode, to: `/reports/${report.slug}` },
+          {
+            label:
+              report.shortName ||
+              report.title
+                .replace(/\s+Size,\s*Share,\s*Growth\s*&\s*Forecast$/i, '')
+                .replace(/\s*[:—|].*$/, '')
+                .trim(),
+            to: `/reports/${report.slug}`,
+          },
           { label: isSample ? 'Request Sample' : isInquire ? 'Inquire Before Buying' : 'Download Brochure' },
         ]}
       />
@@ -75,17 +100,19 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
         <div className="lg:col-span-7 uvmr-card p-6 sm:p-8 space-y-6">
           <div>
             <StatusBadge tone="crimson">
-              {isSample ? 'Evaluation Sample Desk' : isInquire ? 'Pre-Purchase Advisory Desk' : 'Prospectus Brochure Access'}
+              {isSample ? 'FREE REPORT SAMPLE' : isInquire ? 'Pre-Purchase Advisory Desk' : 'Prospectus Brochure Access'}
             </StatusBadge>
             <h1 className="mt-2 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] tracking-tight">
               {isSample
-                ? 'Request Free Sample Pages & Databook'
+                ? 'Request a Free Report Sample'
                 : isInquire
                   ? 'Inquire Before Buying'
                   : 'Download Executive Report Brochure'}
             </h1>
             <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-              Protected by UVMR’s Institutional Procurement Firewall. Your identity is never sold to unsolicited parties.
+              {isSample
+                ? 'Complete the form below to receive sample pages and the table of contents for this report. All inquiry details are handled confidentially.'
+                : 'Protected by UVMR’s Institutional Procurement Firewall. Your identity is never sold to unsolicited parties.'}
             </p>
           </div>
 
@@ -101,13 +128,12 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
                   autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Alex Mercer"
                   className="uvmr-input"
                 />
               </div>
               <div>
                 <label htmlFor="lead-email" className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Corporate Work Email *
+                  Work Email *
                 </label>
                 <input
                   id="lead-email"
@@ -116,7 +142,6 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@enterprise.com"
                   className="uvmr-input"
                 />
               </div>
@@ -125,7 +150,7 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="lead-company" className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Company / Organization *
+                  Company Name *
                 </label>
                 <input
                   id="lead-company"
@@ -133,13 +158,12 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
                   autoComplete="organization"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Enterprise Holdings Ltd"
                   className="uvmr-input"
                 />
               </div>
               <div>
                 <label htmlFor="lead-desig" className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Job Title / Designation *
+                  Job Title *
                 </label>
                 <input
                   id="lead-desig"
@@ -147,7 +171,6 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
                   autoComplete="organization-title"
                   value={designation}
                   onChange={(e) => setDesignation(e.target.value)}
-                  placeholder="VP Strategy / Procurement Lead"
                   className="uvmr-input"
                 />
               </div>
@@ -156,38 +179,30 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="lead-phone" className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Corporate Phone *
+                  Phone Number (Optional)
                 </label>
                 <input
                   id="lead-phone"
                   type="tel"
-                  required
                   autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+1 (555) 019-2834"
                   className="uvmr-input"
                 />
               </div>
               <div>
                 <label htmlFor="lead-country" className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                  Country / Region *
+                  Country *
                 </label>
-                <select
+                <input
                   id="lead-country"
+                  type="text"
+                  required
+                  autoComplete="country-name"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="uvmr-select"
-                >
-                  <option>United States</option>
-                  <option>United Kingdom</option>
-                  <option>India</option>
-                  <option>Germany</option>
-                  <option>Singapore</option>
-                  <option>United Arab Emirates</option>
-                  <option>Japan</option>
-                  <option>Other Global</option>
-                </select>
+                  className="uvmr-input"
+                />
               </div>
             </div>
 
@@ -200,20 +215,59 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell our analysts if you need specific country cutdowns, competitor splits, or Excel datasets..."
                 className="uvmr-textarea"
               />
             </div>
 
-            {state.settings.recaptchaEnabled && (
-              <div className="p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-                <span className="inline-flex items-center gap-2">
+            {/* Captcha Code Verification */}
+            <div className="space-y-1.5">
+              <label htmlFor="lead-captcha" className="block text-xs font-semibold text-[var(--text-secondary)]">
+                Security Verification (Enter Captcha Code) *
+              </label>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-strong)]">
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    aria-label="Captcha code"
+                    className="px-3.5 py-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-strong)] font-mono-telemetry text-sm font-bold tracking-[0.28em] text-[var(--text-primary)] select-none line-through decoration-[var(--accent-crimson)]/40"
+                  >
+                    {captchaCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCaptchaCode(generateCaptchaCode());
+                      setCaptchaInput('');
+                      setCaptchaError('');
+                    }}
+                    title="Refresh captcha code"
+                    aria-label="Refresh captcha code"
+                    className="p-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                  </button>
+                </div>
+                <input
+                  id="lead-captcha"
+                  type="text"
+                  required
+                  value={captchaInput}
+                  onChange={(e) => {
+                    setCaptchaInput(e.target.value);
+                    if (captchaError) setCaptchaError('');
+                  }}
+                  className="uvmr-input !min-h-[38px] font-mono-telemetry uppercase tracking-widest flex-1"
+                />
+                <span className="hidden sm:inline-flex items-center gap-1 text-[0.68rem] font-mono-telemetry text-[var(--text-muted)] shrink-0">
                   <ShieldCheck className="w-4 h-4 text-[var(--accent-emerald)]" />
-                  <span>Protected by reCAPTCHA Enterprise (Phase 1 Mock Verified)</span>
+                  Verified
                 </span>
-                <span className="font-mono-telemetry text-[0.65rem]">READY</span>
               </div>
-            )}
+              {captchaError && (
+                <p role="alert" className="text-xs font-semibold text-[var(--accent-crimson)]">
+                  {captchaError}
+                </p>
+              )}
+            </div>
 
             <button
               type="submit"
@@ -222,7 +276,7 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
               {isSample ? <FileText className="w-4 h-4" /> : isInquire ? <MessageSquare className="w-4 h-4" /> : <Download className="w-4 h-4" />}
               <span>
                 {isSample
-                  ? 'Submit Confidential Sample Request'
+                  ? 'Submit Sample Request'
                   : isInquire
                     ? 'Submit Pre-Purchase Inquiry'
                     : 'Generate & Download Brochure'}
@@ -268,19 +322,6 @@ export const LeadCaptureReportPage: React.FC<{ mode: 'sample' | 'brochure' | 'in
               <dd className="font-mono-telemetry font-bold text-[var(--text-primary)] mt-0.5">{report.pagesCount}</dd>
             </div>
           </dl>
-
-          <div className="space-y-2 text-xs text-[var(--text-secondary)]">
-            <p className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-[var(--accent-emerald)]" />
-              What You Receive:
-            </p>
-            <ul className="space-y-1.5 pl-1">
-              <li>&bull; Complete Table of Contents &amp; Segment Taxonomy</li>
-              <li>&bull; Sample Market Sizing Exhibits &amp; Chart Previews</li>
-              <li>&bull; 4-Tier Research Methodology &amp; Primary Audit Notes</li>
-              <li>&bull; Complimentary Analyst Scope Consultation</li>
-            </ul>
-          </div>
         </aside>
       </div>
     </div>
@@ -296,12 +337,15 @@ export const ThankYouPage: React.FC = () => {
   const reportSlug = params.get('report');
   const report = reportSlug ? state.reports.find((r) => r.slug === reportSlug) : undefined;
 
-  const copyMap: Record<string, { title: string }> = {
+  const copyMap: Record<string, { title: string; subtitle?: string }> = {
     sample: {
-      title: 'Sample Request Received Confidentially',
+      title: 'Sample Request Received',
+      subtitle:
+        'Thank you for your request. Our team has received your details and will send the report sample to your work email shortly.',
     },
     inquire: {
-      title: 'Pre-Purchase Inquiry Received Confidentially',
+      title: 'Pre-Purchase Inquiry Received',
+      subtitle: 'Thank you for your inquiry. Our team will review your requirements and respond shortly.',
     },
     brochure: {
       title: 'Executive Brochure Prospectus Ready',
@@ -314,6 +358,7 @@ export const ThankYouPage: React.FC = () => {
     },
     contact: {
       title: 'Advisory Desk Inquiry Submitted',
+      subtitle: 'Thank you for contacting UVMR Group. Our team will respond within 1 business day.',
     },
   };
 
@@ -328,11 +373,16 @@ export const ThankYouPage: React.FC = () => {
           <CheckCircle2 className="w-9 h-9" />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <span className="text-xs font-mono-telemetry font-bold px-3 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
             Reference ID: {refCode}
           </span>
           <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] tracking-tight">{info.title}</h1>
+          {info.subtitle && (
+            <p className="text-sm text-[var(--text-muted)] max-w-lg mx-auto leading-relaxed">
+              {info.subtitle}
+            </p>
+          )}
         </div>
 
         {report && (

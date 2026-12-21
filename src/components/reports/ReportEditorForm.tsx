@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Eye, Plus, Save, Sparkles, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Plus, Save, Trash2, X } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import type { ApprovalStatus, GeographyRegion, Report, ReportType, SitemapBucket } from '../../types/domain';
 import { CURRENCY_CONFIG, cn, formatCurrencyFromUsd, slugify } from '../../utils/format';
@@ -48,9 +48,14 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
   onSave,
   onCancel,
 }) => {
-  const { state } = usePlatform();
+  const { state, saveReport } = usePlatform();
   const [step, setStep] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [countryInput, setCountryInput] = useState('');
+  const [deliverablesInput, setDeliverablesInput] = useState(() =>
+    (initialReport?.formats ?? ['PDF', 'Excel Databook', 'PPT Executive Deck']).join(', ')
+  );
+  const [autosavedAt, setAutosavedAt] = useState<string | null>(null);
 
   const nextCode = `UVMR-${101 + state.reports.length}`;
   const defaultInd = state.industries[0];
@@ -86,6 +91,8 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
       forecastValue: 'US$ 96.8 Bn',
       cagr: '12.48%',
       studyHorizon: '2021 - 2032',
+      // 8 Chapters Content
+      summaryHeading: 'Market Overview',
       aeoBrief: '',
       executiveOverview: '',
       marketStatsOverview: 'Annual simulated market sizing trajectory.',
@@ -164,6 +171,39 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
     }));
   };
 
+  const autosaveCurrentStep = (currentForm: Report) => {
+    const draftPayload: Report = {
+      ...currentForm,
+      slug: currentForm.slug || slugify(currentForm.title || currentForm.reportCode),
+      updatedAt: new Date().toISOString().slice(0, 10),
+    };
+    try {
+      localStorage.setItem(`uvmr_report_draft_${draftPayload.id}`, JSON.stringify(draftPayload));
+    } catch {
+      // ignore storage quota errors
+    }
+    if (initialReport || draftPayload.title.trim().length > 0) {
+      saveReport(draftPayload);
+    }
+    setAutosavedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+  };
+
+  const goToStep = (nextStep: number) => {
+    if (nextStep !== step) {
+      autosaveCurrentStep(form);
+    }
+    setStep(nextStep);
+  };
+
+  const handleAddCountry = () => {
+    const trimmed = countryInput.trim();
+    if (!trimmed) return;
+    if (!form.regions.includes(trimmed)) {
+      setForm({ ...form, regions: [...form.regions, trimmed] });
+    }
+    setCountryInput('');
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const finalSlug = form.slug || slugify(form.title || form.reportCode);
@@ -175,6 +215,11 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
         `Phase 1 Mock Sizing Brief: ${form.title} reached ${form.baseYearValue} in ${form.baseYear} and is forecast to reach ${form.forecastValue} by ${form.forecastYear} (${form.cagr} CAGR).`,
       updatedAt: new Date().toISOString().slice(0, 10),
     };
+    try {
+      localStorage.removeItem(`uvmr_report_draft_${finalReport.id}`);
+    } catch {
+      // ignore
+    }
     onSave(finalReport);
   };
 
@@ -187,7 +232,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
             <button
               key={label}
               type="button"
-              onClick={() => setStep(idx)}
+              onClick={() => goToStep(idx)}
               className={cn(
                 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors',
                 step === idx
@@ -200,14 +245,21 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setPreviewOpen(true)}
-          className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--accent-cyan)]"
-        >
-          <Eye className="w-3.5 h-3.5 text-[var(--accent-cyan)]" />
-          <span>Live Report Preview</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          {autosavedAt && (
+            <span className="text-[0.68rem] font-mono-telemetry text-[var(--accent-emerald)] px-2.5 py-1 rounded-lg bg-[var(--accent-emerald-soft)]">
+              Autosaved {autosavedAt}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--accent-cyan)]"
+          >
+            <Eye className="w-3.5 h-3.5 text-[var(--accent-cyan)]" />
+            <span>Live Report Preview</span>
+          </button>
+        </div>
       </div>
 
       {/* Step Panels */}
@@ -316,6 +368,107 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--border-subtle)]">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Published Date</label>
+                <input
+                  type="date"
+                  value={form.publishedAt}
+                  onChange={(e) => setForm({ ...form, publishedAt: e.target.value })}
+                  className="uvmr-input text-xs font-mono-telemetry"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Deliverables (Comma-separated)</label>
+                <input
+                  type="text"
+                  value={deliverablesInput}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setDeliverablesInput(raw);
+                    const parsed = raw
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    setForm({ ...form, formats: parsed.length > 0 ? parsed : ['PDF'] });
+                  }}
+                  placeholder="PDF, Excel Databook, PPT Executive Deck"
+                  className="uvmr-input text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2.5">
+              <label className="block text-xs font-semibold">Regions &amp; Countries Covered</label>
+              <div className="flex flex-wrap gap-1.5">
+                {GEOS.map((g) => {
+                  const active = form.regions.includes(g);
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          regions: active ? form.regions.filter((x) => x !== g) : [...form.regions, g],
+                        })
+                      }
+                      className={cn(
+                        'px-2.5 py-1 rounded-md text-[0.7rem] font-semibold border',
+                        active
+                          ? 'bg-[var(--accent-cyan-soft)] border-[var(--accent-cyan)] text-[var(--accent-cyan)]'
+                          : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
+                      )}
+                    >
+                      {g}
+                    </button>
+                  );
+                })}
+                {form.regions
+                  .filter((r) => !GEOS.includes(r as GeographyRegion))
+                  .map((customCountry) => (
+                    <span
+                      key={customCountry}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[0.7rem] font-semibold border bg-[var(--accent-crimson-soft)] border-[var(--accent-crimson)]/40 text-[var(--accent-crimson)]"
+                    >
+                      {customCountry}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${customCountry}`}
+                        onClick={() =>
+                          setForm({ ...form, regions: form.regions.filter((x) => x !== customCountry) })
+                        }
+                        className="hover:opacity-75"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+              </div>
+              <div className="flex items-center gap-2 max-w-sm">
+                <input
+                  type="text"
+                  value={countryInput}
+                  onChange={(e) => setCountryInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCountry();
+                    }
+                  }}
+                  placeholder="Add Country (e.g. Germany, UAE, Brazil)"
+                  className="uvmr-input !min-h-[36px] text-xs flex-1"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCountry}
+                  className="px-3 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold hover:border-[var(--accent-crimson)] shrink-0"
+                >
+                  Add Country
+                </button>
+              </div>
+            </div>
+
             {mode === 'admin' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--border-subtle)]">
                 <div>
@@ -355,34 +508,6 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
                         </option>
                       ))}
                   </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Regions Covered</label>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {GEOS.map((g) => {
-                      const active = form.regions.includes(g);
-                      return (
-                        <button
-                          key={g}
-                          type="button"
-                          onClick={() =>
-                            setForm({
-                              ...form,
-                              regions: active ? form.regions.filter((x) => x !== g) : [...form.regions, g],
-                            })
-                          }
-                          className={cn(
-                            'px-2.5 py-1 rounded-md text-[0.7rem] font-semibold border',
-                            active
-                              ? 'bg-[var(--accent-cyan-soft)] border-[var(--accent-cyan)] text-[var(--accent-cyan)]'
-                              : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
-                          )}
-                        >
-                          {g}
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
               </div>
             )}
@@ -572,29 +697,133 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
         )}
 
         {step === 2 && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div>
               <h2 className="text-lg font-display font-bold">3. Report Content (Rich Text HTML)</h2>
               <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                Outputs clean semantic HTML and automatically populates the frontend left sidebar navigation from your &lt;h2&gt; headings.
+                Outputs clean semantic HTML and automatically syncs all &lt;h2&gt; headings from the main box and extra sections to the frontend left navigation.
               </p>
             </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">AEO Sizing Brief (Highlight Callout)</label>
-              <textarea
-                rows={2}
-                value={form.aeoBrief}
-                onChange={(e) => setForm({ ...form, aeoBrief: e.target.value })}
-                placeholder="Concise 1-2 sentence AEO answer summarizing base valuation, forecast valuation, and CAGR..."
-                className="uvmr-textarea"
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Summary Section Heading</label>
+                <input
+                  type="text"
+                  value={form.summaryHeading ?? 'Market Overview'}
+                  onChange={(e) => setForm({ ...form, summaryHeading: e.target.value })}
+                  placeholder="Market Overview"
+                  className="uvmr-input text-xs"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold mb-1">Summary / AEO Brief (Highlight Callout)</label>
+                <textarea
+                  rows={2}
+                  value={form.aeoBrief}
+                  onChange={(e) => setForm({ ...form, aeoBrief: e.target.value })}
+                  placeholder="Concise 1-2 sentence summary of base valuation, forecast valuation, and CAGR..."
+                  className="uvmr-textarea"
+                />
+              </div>
+            </div>
+
+            {/* Main Content Box with Hide / Unhide Toggle */}
+            <div className={cn('p-4 rounded-xl border space-y-3', form.mainContentHidden ? 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 opacity-75' : 'border-[var(--border-strong)] bg-[var(--bg-card)]')}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                    Main Report Content
+                  </span>
+                  {form.mainContentHidden && <StatusBadge tone="neutral">Hidden on Live Page</StatusBadge>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, mainContentHidden: !form.mainContentHidden })}
+                  className="px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--accent-crimson)]"
+                >
+                  {form.mainContentHidden ? <Eye className="w-3.5 h-3.5 text-[var(--accent-emerald)]" /> : <EyeOff className="w-3.5 h-3.5 text-[var(--text-muted)]" />}
+                  <span>{form.mainContentHidden ? 'Unhide' : 'Hide'}</span>
+                </button>
+              </div>
+              <RichTextEditor
+                value={form.contentHtml ?? (form.executiveOverview ? `<h2>Executive Overview</h2><p>${form.executiveOverview}</p>` : '')}
+                onChange={(html) => setForm({ ...form, contentHtml: html })}
+                minHeightClass="min-h-[300px]"
               />
             </div>
-            <RichTextEditor
-              label="Full Report Body *"
-              value={form.contentHtml ?? (form.executiveOverview ? `<h2>Executive Overview</h2><p>${form.executiveOverview}</p>` : '')}
-              onChange={(html) => setForm({ ...form, contentHtml: html })}
-              minHeightClass="min-h-[300px]"
-            />
+
+            {/* Additional Dynamic Sections */}
+            {(form.extraSections ?? []).map((sec, idx) => (
+              <div
+                key={sec.id}
+                className={cn(
+                  'p-4 rounded-xl border space-y-3',
+                  sec.hidden ? 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 opacity-75' : 'border-[var(--border-strong)] bg-[var(--bg-card)]'
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                      Additional Section #{idx + 1}
+                    </span>
+                    {sec.hidden && <StatusBadge tone="neutral">Hidden on Live Page</StatusBadge>}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = [...(form.extraSections ?? [])];
+                        next[idx] = { ...sec, hidden: !sec.hidden };
+                        setForm({ ...form, extraSections: next });
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--accent-crimson)]"
+                    >
+                      {sec.hidden ? <Eye className="w-3.5 h-3.5 text-[var(--accent-emerald)]" /> : <EyeOff className="w-3.5 h-3.5 text-[var(--text-muted)]" />}
+                      <span>{sec.hidden ? 'Unhide' : 'Hide'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          extraSections: (form.extraSections ?? []).filter((s) => s.id !== sec.id),
+                        })
+                      }
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson-soft)] inline-flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Remove
+                    </button>
+                  </div>
+                </div>
+                <RichTextEditor
+                  value={sec.html}
+                  onChange={(html) => {
+                    const next = [...(form.extraSections ?? [])];
+                    next[idx] = { ...sec, html };
+                    setForm({ ...form, extraSections: next });
+                  }}
+                  minHeightClass="min-h-[200px]"
+                />
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  extraSections: [
+                    ...(form.extraSections ?? []),
+                    { id: `sec-${Date.now()}`, html: '<h2>New Section</h2><p></p>', hidden: false },
+                  ],
+                })
+              }
+              className="px-4 py-2.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/50 hover:border-[var(--accent-crimson)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-2 transition-colors"
+            >
+              <Plus className="w-4 h-4 text-[var(--accent-crimson)]" />
+              <span>Add Section</span>
+            </button>
           </div>
         )}
         {step === 3 && (
@@ -619,34 +848,48 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
               <div>
                 <label className="block text-xs font-semibold mb-1">Total Pages Count</label>
                 <input
-                  type="number"
-                  value={form.pagesCount}
-                  onChange={(e) => setForm({ ...form, pagesCount: Number(e.target.value) })}
+                  type="text"
+                  value={String(form.pagesCount)}
+                  onChange={(e) => setForm({ ...form, pagesCount: e.target.value })}
+                  placeholder="e.g. 220 or XX"
                   className="uvmr-input"
                 />
               </div>
             </div>
 
             <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  Dynamic FAQs (Generates FAQPage JSON-LD)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm({
-                      ...form,
-                      faqs: [
-                        ...form.faqs,
-                        { id: `faq-${Date.now()}`, question: '', answer: '' },
-                      ],
-                    })
-                  }
-                  className="px-3 py-1.5 rounded-lg bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] text-xs font-bold inline-flex items-center gap-1"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add FAQ Question
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Dynamic FAQs (Generates FAQPage JSON-LD)
+                  </h3>
+                  {form.faqsHidden && <StatusBadge tone="neutral">Hidden on Live Page</StatusBadge>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, faqsHidden: !form.faqsHidden })}
+                    className="px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--accent-crimson)]"
+                  >
+                    {form.faqsHidden ? <Eye className="w-3.5 h-3.5 text-[var(--accent-emerald)]" /> : <EyeOff className="w-3.5 h-3.5 text-[var(--text-muted)]" />}
+                    <span>{form.faqsHidden ? 'Unhide' : 'Hide'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        faqs: [
+                          ...form.faqs,
+                          { id: `faq-${Date.now()}`, question: '', answer: '' },
+                        ],
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] text-xs font-bold inline-flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add FAQ Question
+                  </button>
+                </div>
               </div>
 
               {form.faqs.map((faq, idx) => (
@@ -781,6 +1024,16 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
                   <option value="sitemap-reports.xml">sitemap-reports.xml</option>
                 </select>
               </div>
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold mb-1">Dataset Content</label>
+                <textarea
+                  rows={3}
+                  value={form.seo.datasetDescription || ''}
+                  onChange={(e) => setForm({ ...form, seo: { ...form.seo, datasetDescription: e.target.value } })}
+                  placeholder="Enter dataset contents, variables, or structured data overview..."
+                  className="uvmr-textarea text-xs"
+                />
+              </div>
             </div>
 
             {/* Directives & Status */}
@@ -838,7 +1091,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
           <button
             type="button"
             disabled={step === 0}
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            onClick={() => goToStep(Math.max(0, step - 1))}
             className="px-4 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold disabled:opacity-40"
           >
             &larr; Previous Step
@@ -846,7 +1099,7 @@ export const ReportEditorForm: React.FC<ReportEditorFormProps> = ({
           {step < STEPS.length - 1 && (
             <button
               type="button"
-              onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+              onClick={() => goToStep(Math.min(STEPS.length - 1, step + 1))}
               className="px-4 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold"
             >
               Next Step &rarr;

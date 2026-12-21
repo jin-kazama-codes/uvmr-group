@@ -42,7 +42,7 @@ export const PublicFooter: React.FC = () => {
             <Link to="/" aria-label="UVMR Group Home" className="inline-block">
               <BrandLogo subtitle="PUBLISHER PARTNER" size="md" />
             </Link>
-            <p className="text-xs sm:text-[0.8125rem] text-[var(--text-muted)] leading-relaxed">
+            <p className="text-xs sm:text-[0.8125rem] text-[var(--text-muted)] leading-relaxed text-justify">
               Universal View Market Research Group (UVMR Group) partners with global research publishers to provide
               syndicated industry reports across 15 core verticals for corporate strategy and executive decisions.
             </p>
@@ -51,7 +51,7 @@ export const PublicFooter: React.FC = () => {
           {/* Column 2: Disclaimer */}
           <div className="lg:col-span-4 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">Disclaimer</h3>
-            <p className="text-xs sm:text-[0.8125rem] text-[var(--text-muted)] leading-relaxed">
+            <p className="text-xs sm:text-[0.8125rem] text-[var(--text-muted)] leading-relaxed text-justify">
               Universal View Market Research Group (UVMR Group) operates as an independent publisher partner. All market
               research reports, data, and forecasts are the intellectual property of their respective original
               publishers. UVMR Group does not alter, guarantee, or claim ownership of published third-party data.

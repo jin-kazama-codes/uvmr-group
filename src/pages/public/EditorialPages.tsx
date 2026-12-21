@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, Calendar, CheckCircle2, Clock, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, Calendar, CheckCircle2, Clock, FileText, Search } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { formatDateShort } from '../../utils/format';
+import { fuzzyMatchScore } from '../../utils/fuzzySearch';
+import { BorderBeam, ShimmerButton } from '../../components/magic/MagicSurfaces';
 import { Breadcrumbs, EmptyState, StatusBadge } from '../../components/ui/UiPrimitives';
 import { SeoHead } from '../../components/seo/SeoHead';
 import { ArticleAuthorCard, EditorialContactSection } from '../../components/editorial/EditorialExtras';
@@ -11,16 +13,56 @@ export const InsightsListPage: React.FC = () => {
   const { state } = usePlatform();
   const [industryId, setIndustryId] = useState('all');
   const [q, setQ] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const industryNameById = useMemo(
+    () => new Map(state.industries.map((ind) => [ind.id, ind.name])),
+    [state.industries]
+  );
 
   const items = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return state.insights.filter((ins) => {
+    const base = state.insights.filter((ins) => {
       if (ins.status !== 'published') return false;
       if (industryId !== 'all' && ins.industryId !== industryId) return false;
-      if (query && !`${ins.title} ${ins.excerpt} ${ins.author}`.toLowerCase().includes(query)) return false;
       return true;
     });
-  }, [state.insights, industryId, q]);
+
+    if (!query) return base;
+
+    return base
+      .map((ins) => {
+        const indName = industryNameById.get(ins.industryId) ?? '';
+        const score = fuzzyMatchScore(query, [
+          ins.title,
+          ins.excerpt,
+          ins.author,
+          indName,
+          ins.monthYear,
+          ...(ins.takeaways ?? []),
+        ]);
+        return { ins, score };
+      })
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.ins);
+  }, [state.insights, industryId, q, industryNameById]);
+
+  const insightSuggestions = useMemo(() => {
+    if (q.trim().length < 2) return [];
+    return items.slice(0, 6);
+  }, [items, q]);
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
@@ -41,16 +83,79 @@ export const InsightsListPage: React.FC = () => {
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Filter insights..."
-              className="uvmr-input !pl-9 !min-h-[40px] !w-56 text-xs"
-            />
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <div ref={searchBoxRef} className="relative flex-1 sm:flex-initial sm:w-[360px]">
+            <BorderBeam roundedClass="rounded-xl" className="shadow-[var(--shadow-lg)]">
+              <search>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSearchFocused(false);
+                  }}
+                  className="flex items-center gap-1 p-1 rounded-xl uvmr-liquid-glass-strong"
+                >
+                  <div className="relative flex-1 flex items-center">
+                    <Search className="w-4 h-4 text-[var(--accent-emerald)] absolute left-3 pointer-events-none" />
+                    <label htmlFor="insights-search" className="visually-hidden">
+                      Search insights
+                    </label>
+                    <input
+                      id="insights-search"
+                      type="search"
+                      value={q}
+                      onFocus={() => setSearchFocused(true)}
+                      onChange={(e) => {
+                        setQ(e.target.value);
+                        setSearchFocused(true);
+                      }}
+                      className="w-full h-[34px] min-h-[34px] pl-9 pr-2 bg-transparent text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                  <ShimmerButton type="submit" variant="crimson" className="shrink-0 !h-[34px] !min-h-[34px] !py-1 !px-4 text-xs">
+                    <span>Search</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </ShimmerButton>
+                </form>
+              </search>
+            </BorderBeam>
+            {searchFocused && q.trim().length >= 2 && (
+              <div
+                role="region"
+                aria-label="Insight search suggestions"
+                className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[300px] sm:w-[380px] bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl p-3.5 z-[90] space-y-2 shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
+              >
+                <p className="text-[0.68rem] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-[var(--accent-crimson)]" />
+                  Matching Strategic Insights
+                </p>
+                {insightSuggestions.length > 0 ? (
+                  <div className="space-y-1 max-h-[260px] overflow-y-auto pr-1">
+                    {insightSuggestions.map((ins) => {
+                      const indName = industryNameById.get(ins.industryId) || 'Cross-Sector';
+                      return (
+                        <Link
+                          key={ins.id}
+                          to={`/insights/${ins.slug}`}
+                          onClick={() => setSearchFocused(false)}
+                          className="block px-3 py-2 rounded-xl hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                        >
+                          <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                            {ins.title}
+                          </div>
+                          <div className="text-[0.68rem] text-[var(--text-muted)] truncate">
+                            {indName} &bull; {ins.monthYear}
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-[var(--text-muted)] px-2 py-1.5">
+                    No matching insights found for &ldquo;{q.trim()}&rdquo;.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           <select
             value={industryId}
@@ -93,7 +198,7 @@ export const InsightsListPage: React.FC = () => {
 
                 <div className="pt-4 border-t border-[var(--border-subtle)] flex justify-end">
                   <span className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#C81E32] to-[#E54B5D] text-white text-xs font-bold shadow-[0_6px_18px_rgba(200,30,50,0.28)] hover:brightness-110 transition-all inline-flex items-center gap-1.5 shrink-0">
-                    Read <ArrowRight className="w-3.5 h-3.5" />
+                    Read Insight <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </Link>
@@ -223,16 +328,47 @@ export const BlogsListPage: React.FC = () => {
   const { state } = usePlatform();
   const [industryId, setIndustryId] = useState('all');
   const [q, setQ] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const blogSearchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (blogSearchRef.current && !blogSearchRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const industryNameById = useMemo(
+    () => new Map(state.industries.map((ind) => [ind.id, ind.name])),
+    [state.industries]
+  );
 
   const items = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return state.blogs.filter((b) => {
+    const base = state.blogs.filter((b) => {
       if (b.status !== 'published') return false;
       if (industryId !== 'all' && b.industryId !== industryId) return false;
-      if (query && !`${b.title} ${b.excerpt} ${b.competitorFocus}`.toLowerCase().includes(query)) return false;
       return true;
     });
-  }, [state.blogs, industryId, q]);
+    if (!query) return base;
+    return base
+      .map((b) => {
+        const indName = industryNameById.get(b.industryId) ?? '';
+        const score = fuzzyMatchScore(query, [b.title, b.excerpt, b.competitorFocus, indName, b.author]);
+        return { b, score };
+      })
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.b);
+  }, [state.blogs, industryId, q, industryNameById]);
+
+  const blogSuggestions = useMemo(() => {
+    if (q.trim().length < 2) return [];
+    return items.slice(0, 6);
+  }, [items, q]);
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
@@ -253,16 +389,74 @@ export const BlogsListPage: React.FC = () => {
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search blogs..."
-              className="uvmr-input !pl-9 !min-h-[40px] !w-56 text-xs"
-            />
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <div ref={blogSearchRef} className="relative flex-1 sm:flex-initial sm:w-[360px]">
+            <BorderBeam roundedClass="rounded-xl" className="shadow-[var(--shadow-lg)]">
+              <search>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSearchFocused(false);
+                  }}
+                  className="flex items-center gap-1 p-1 rounded-xl uvmr-liquid-glass-strong"
+                >
+                  <div className="relative flex-1 flex items-center">
+                    <Search className="w-4 h-4 text-[var(--accent-emerald)] absolute left-3 pointer-events-none" />
+                    <label htmlFor="blogs-search" className="visually-hidden">
+                      Search blogs
+                    </label>
+                    <input
+                      id="blogs-search"
+                      type="search"
+                      value={q}
+                      onFocus={() => setSearchFocused(true)}
+                      onChange={(e) => {
+                        setQ(e.target.value);
+                        setSearchFocused(true);
+                      }}
+                      className="w-full h-[34px] min-h-[34px] pl-9 pr-2 bg-transparent text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                  <ShimmerButton type="submit" variant="crimson" className="shrink-0 !h-[34px] !min-h-[34px] !py-1 !px-4 text-xs">
+                    <span>Search</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </ShimmerButton>
+                </form>
+              </search>
+            </BorderBeam>
+            {searchFocused && q.trim().length >= 2 && (
+              <div
+                role="region"
+                aria-label="Blog search suggestions"
+                className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[300px] sm:w-[380px] bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl p-3.5 z-[90] space-y-2 shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
+              >
+                <p className="text-[0.68rem] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-[var(--accent-crimson)]" />
+                  Matching Blogs &amp; Competitors
+                </p>
+                {blogSuggestions.length > 0 ? (
+                  <div className="space-y-1 max-h-[260px] overflow-y-auto pr-1">
+                    {blogSuggestions.map((blog) => (
+                      <Link
+                        key={blog.id}
+                        to={`/blogs/${blog.slug}`}
+                        onClick={() => setSearchFocused(false)}
+                        className="block px-3 py-2 rounded-xl hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                      >
+                        <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{blog.title}</div>
+                        <div className="text-[0.68rem] text-[var(--text-muted)] truncate">
+                          {blog.competitorFocus} &bull; {blog.readTime}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-[var(--text-muted)] px-2 py-1.5">
+                    No matching blogs found for &ldquo;{q.trim()}&rdquo;.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           <select
             value={industryId}

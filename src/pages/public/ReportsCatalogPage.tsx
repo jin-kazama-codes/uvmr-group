@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Filter, LayoutGrid, LayoutList, RotateCcw, Scale, Search, Sparkles } from 'lucide-react';
+import { FileText, Filter, LayoutGrid, LayoutList, RotateCcw, Search } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
-import type { GeographyRegion, ReportType } from '../../types/domain';
-import { cn, formatCurrencyFromUsd } from '../../utils/format';
+import type { GeographyRegion } from '../../types/domain';
+import { cn } from '../../utils/format';
+import { fuzzyMatchScore } from '../../utils/fuzzySearch';
 import { Breadcrumbs, EmptyState, Pagination } from '../../components/ui/UiPrimitives';
-import { ModalDialog } from '../../components/ui/ModalDialog';
 import { ReportCard } from '../../components/marketplace/ReportCard';
 import { SeoHead } from '../../components/seo/SeoHead';
 
@@ -19,15 +19,8 @@ const GEOGRAPHIES: GeographyRegion[] = [
   'Latin America',
 ];
 
-const REPORT_TYPES: ReportType[] = [
-  'Syndicated Market Report',
-  'UVMR Original Research',
-  'Dataset & Forecast Model',
-  'Industry Benchmark',
-];
-
 export const ReportsCatalogPage: React.FC = () => {
-  const { state, toggleCompareReport } = usePlatform();
+  const { state } = usePlatform();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialQuery = searchParams.get('q') ?? '';
@@ -37,13 +30,23 @@ export const ReportsCatalogPage: React.FC = () => {
   const [query, setQuery] = useState(initialQuery);
   const [industrySlug, setIndustrySlug] = useState(initialIndustry);
   const [geography, setGeography] = useState<string>('all');
-  const [reportType, setReportType] = useState<string>('all');
   const [publisherId, setPublisherId] = useState<string>(initialPub);
   const [sortBy, setSortBy] = useState<'relevance' | 'newest' | 'popularity' | 'price_asc' | 'price_desc'>('relevance');
   const [viewMode, setViewMode] = useState<'cards' | 'compact'>('cards');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(6);
-  const [compareOpen, setCompareOpen] = useState(false);
+  const pageSize = 6;
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const urlSearchQuery = searchParams.get('q') ?? '';
   useEffect(() => {
@@ -62,45 +65,49 @@ export const ReportsCatalogPage: React.FC = () => {
     const industryById = new Map(state.industries.map((i) => [i.id, i.name]));
     const publisherById = new Map(state.publishers.map((p) => [p.id, p.name]));
 
-    let list = publishedReports.filter((r) => {
-      if (targetInd && r.industryId !== targetInd.id) return false;
-      if (geography !== 'all' && r.geography !== geography && !r.regions.includes(geography as GeographyRegion)) {
-        return false;
-      }
-      if (reportType !== 'all' && r.reportType !== reportType) return false;
-      if (publisherId !== 'all' && r.publisherId !== publisherId) return false;
-      if (q) {
-        const industryName = industryById.get(r.industryId) ?? '';
-        const publisherName = publisherById.get(r.publisherId) ?? '';
-        const hay = [
-          r.title,
-          r.subtitle,
-          r.reportCode,
-          r.geography,
-          r.aeoBrief,
-          r.seo?.metaTitle,
-          r.seo?.metaDescription,
-          industryName,
-          publisherName,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    let list = publishedReports
+      .map((r) => {
+        if (targetInd && r.industryId !== targetInd.id) return { r, score: 0 };
+        if (geography !== 'all' && r.geography !== geography && !r.regions.includes(geography as GeographyRegion)) {
+          return { r, score: 0 };
+        }
+        if (publisherId !== 'all' && r.publisherId !== publisherId) return { r, score: 0 };
+        if (q) {
+          const industryName = industryById.get(r.industryId) ?? '';
+          const publisherName = publisherById.get(r.publisherId) ?? '';
+          const score = fuzzyMatchScore(q, [
+            r.title,
+            r.subtitle,
+            r.reportCode,
+            r.geography,
+            r.aeoBrief,
+            r.seo?.metaTitle,
+            r.seo?.metaDescription,
+            industryName,
+            publisherName,
+          ]);
+          return { r, score };
+        }
+        return { r, score: 1 };
+      })
+      .filter((entry) => entry.score > 0);
 
     list = [...list].sort((a, b) => {
-      if (sortBy === 'newest') return b.publishedAt.localeCompare(a.publishedAt);
-      if (sortBy === 'popularity') return b.popularityScore - a.popularityScore;
-      if (sortBy === 'price_asc') return a.pricing.single - b.pricing.single;
-      if (sortBy === 'price_desc') return b.pricing.single - a.pricing.single;
-      return b.popularityScore - a.popularityScore;
+      if (sortBy === 'newest') return b.r.publishedAt.localeCompare(a.r.publishedAt);
+      if (sortBy === 'popularity') return b.r.popularityScore - a.r.popularityScore;
+      if (sortBy === 'price_asc') return a.r.pricing.single - b.r.pricing.single;
+      if (sortBy === 'price_desc') return b.r.pricing.single - a.r.pricing.single;
+      if (q && b.score !== a.score) return b.score - a.score;
+      return b.r.popularityScore - a.r.popularityScore;
     });
 
-    return list;
-  }, [publishedReports, query, industrySlug, geography, reportType, publisherId, sortBy, state.industries, state.publishers]);
+    return list.map((entry) => entry.r);
+  }, [publishedReports, query, industrySlug, geography, publisherId, sortBy, state.industries, state.publishers]);
+
+  const reportSuggestions = useMemo(() => {
+    if (query.trim().length < 2) return [];
+    return filtered.slice(0, 6);
+  }, [filtered, query]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -110,17 +117,11 @@ export const ReportsCatalogPage: React.FC = () => {
     setQuery('');
     setIndustrySlug('all');
     setGeography('all');
-    setReportType('all');
     setPublisherId('all');
     setSortBy('relevance');
     setPage(1);
     setSearchParams({});
   };
-
-  const compareReports = useMemo(
-    () => state.reports.filter((r) => state.compareReportIds.includes(r.id)),
-    [state.reports, state.compareReportIds]
-  );
 
   const activeIndustryObj = state.industries.find((i) => i.slug === industrySlug);
   const hasSearchQuery = Boolean(urlSearchQuery.trim());
@@ -158,17 +159,6 @@ export const ReportsCatalogPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {compareReports.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setCompareOpen(true)}
-              className="px-4 py-2 rounded-xl uvmr-liquid-glass border-[var(--border-strong)] text-xs font-display font-semibold text-[var(--text-primary)] hover:border-[var(--accent-crimson)] inline-flex items-center gap-2 transition-colors"
-            >
-              <Scale className="w-4 h-4 text-[var(--accent-crimson)]" />
-              <span>Compare ({compareReports.length}/3)</span>
-            </button>
-          )}
-
           <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1">
             <button
               type="button"
@@ -215,7 +205,7 @@ export const ReportsCatalogPage: React.FC = () => {
           </div>
 
           {/* Search */}
-          <div>
+          <div ref={searchBoxRef} className="relative">
             <label htmlFor="cat-search" className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
               Keyword / Report ID
             </label>
@@ -225,14 +215,41 @@ export const ReportsCatalogPage: React.FC = () => {
                 id="cat-search"
                 type="search"
                 value={query}
+                onFocus={() => setSearchFocused(true)}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setPage(1);
+                  setSearchFocused(true);
                 }}
-                placeholder="e.g. Logistics, UVMR-101, BESS..."
                 className="uvmr-input !pl-9 !min-h-[40px] text-xs"
               />
             </div>
+            {searchFocused && query.trim().length >= 2 && (
+              <div
+                role="region"
+                aria-label="Report search suggestions"
+                className="absolute left-0 right-0 mt-1.5 bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-xl p-2.5 z-[90] space-y-1 shadow-[0_20px_50px_rgba(15,23,42,0.18)]"
+              >
+                {reportSuggestions.length > 0 ? (
+                  reportSuggestions.map((r) => (
+                    <Link
+                      key={r.id}
+                      to={`/reports/${r.slug}`}
+                      onClick={() => setSearchFocused(false)}
+                      className="flex items-start gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-[var(--accent-crimson)] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{r.title}</div>
+                        <div className="text-[0.65rem] text-[var(--text-muted)] truncate">{r.reportCode}</div>
+                      </div>
+                    </Link>
+                  ))
+                ) : (
+                  <p className="text-[0.7rem] text-[var(--text-muted)] px-2 py-1">No matching reports found.</p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Industry Filter */}
@@ -281,29 +298,6 @@ export const ReportsCatalogPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Report Type Filter */}
-          <div>
-            <label htmlFor="cat-type" className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
-              Report Format / Type
-            </label>
-            <select
-              id="cat-type"
-              value={reportType}
-              onChange={(e) => {
-                setReportType(e.target.value);
-                setPage(1);
-              }}
-              className="uvmr-select !min-h-[40px] text-xs"
-            >
-              <option value="all">All Report Types</option>
-              {REPORT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-
           {/* Publisher Filter */}
           <div>
             <label htmlFor="cat-pub" className="block text-xs font-semibold text-[var(--text-muted)] mb-1.5">
@@ -328,19 +322,6 @@ export const ReportsCatalogPage: React.FC = () => {
                 ))}
             </select>
           </div>
-
-          <div className="p-3.5 rounded-xl bg-[var(--accent-crimson-soft)] border border-[var(--accent-crimson)]/25 space-y-2">
-            <p className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-crimson)]" />
-              Need Custom Granularity?
-            </p>
-            <p className="text-[0.7rem] text-[var(--text-secondary)]">
-              UVMR Research Studio builds custom TAM models and country breakdowns in 2–4 weeks.
-            </p>
-            <Link to="/custom-research" className="inline-block text-xs font-bold text-[var(--accent-crimson)] hover:underline">
-              Scope Custom Study &rarr;
-            </Link>
-          </div>
         </aside>
 
         {/* Right Results Column */}
@@ -348,7 +329,7 @@ export const ReportsCatalogPage: React.FC = () => {
           {/* Sort & Count Bar */}
           <div className="uvmr-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Showing <strong className="text-[var(--text-primary)]">{filtered.length}</strong> live catalog reports
+              Showing live catalog reports
             </p>
 
             <div className="flex items-center gap-2">
@@ -393,104 +374,9 @@ export const ReportsCatalogPage: React.FC = () => {
             </div>
           )}
 
-          {/* Load more + Pagination */}
-          {filtered.length > paged.length && (
-            <div className="flex justify-center pt-2">
-              <button
-                type="button"
-                onClick={() => setPageSize((s) => s + 6)}
-                className="px-5 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-crimson)]"
-              >
-                Load More Reports ({filtered.length - paged.length} remaining)
-              </button>
-            </div>
-          )}
-
           <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>
       </div>
-
-      {/* Compare Dialog */}
-      <ModalDialog
-        open={compareOpen}
-        onClose={() => setCompareOpen(false)}
-        title="Side-by-Side Report Comparison"
-        subtitle={`Comparing ${compareReports.length} shortlisted market reports`}
-        maxWidthClass="max-w-4xl"
-      >
-        {compareReports.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">Select reports using the Compare button to evaluate them side by side.</p>
-        ) : (
-          <div className="uvmr-table-region">
-            <table className="uvmr-table">
-              <thead>
-                <tr>
-                  <th>Parameter</th>
-                  {compareReports.map((r) => (
-                    <th key={r.id}>
-                      <div className="flex items-center justify-between gap-2">
-                        <span>{r.reportCode}</span>
-                        <button
-                          type="button"
-                          onClick={() => toggleCompareReport(r.id)}
-                          className="text-[0.65rem] text-[var(--accent-crimson)] underline"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th>Title</th>
-                  {compareReports.map((r) => (
-                    <td key={r.id} className="font-semibold text-[var(--text-primary)]">
-                      <Link to={`/reports/${r.slug}`} onClick={() => setCompareOpen(false)} className="hover:underline">
-                        {r.title}
-                      </Link>
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th>Base Value</th>
-                  {compareReports.map((r) => (
-                    <td key={r.id} className="font-mono-telemetry">
-                      {r.baseYearValue} ({r.baseYear})
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th>Forecast Value</th>
-                  {compareReports.map((r) => (
-                    <td key={r.id} className="font-mono-telemetry">
-                      {r.forecastValue} ({r.forecastYear})
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th>CAGR (Mock)</th>
-                  {compareReports.map((r) => (
-                    <td key={r.id} className="font-mono-telemetry font-bold text-[var(--accent-emerald)]">
-                      {r.cagr}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th>Single / Enterprise</th>
-                  {compareReports.map((r) => (
-                    <td key={r.id} className="font-mono-telemetry">
-                      {formatCurrencyFromUsd(r.pricing.single, state.currency)} /{' '}
-                      {formatCurrencyFromUsd(r.pricing.enterprise, state.currency)}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        )}
-      </ModalDialog>
     </div>
   );
 };

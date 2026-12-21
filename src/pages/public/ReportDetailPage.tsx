@@ -16,23 +16,11 @@ import { cn, formatCurrencyFromUsd, formatDateShort } from '../../utils/format';
 import { getEffectiveReportPricing } from '../../utils/pricing';
 import { Breadcrumbs, EmptyState, StatusBadge, useToast } from '../../components/ui/UiPrimitives';
 import { ModalDialog } from '../../components/ui/ModalDialog';
-import { HorizontalBarChart } from '../../components/charts/EditorialCharts';
 import { PlatformArchitectureSection } from '../../components/visuals/PlatformArchitectureSection';
 import { SeoHead } from '../../components/seo/SeoHead';
 import { HyperText } from '../../components/magic/TextAnimations';
 import { Particles } from '../../components/magic/AtmosphereEffects';
 import { BorderBeam, MagicCard, ShimmerButton } from '../../components/magic/MagicSurfaces';
-
-const CHAPTERS = [
-  { id: 'ch-overview', num: '1', label: 'Executive Overview' },
-  { id: 'ch-stats', num: '2', label: 'Market Statistics' },
-  { id: 'ch-trends', num: '3', label: 'Market Trends' },
-  { id: 'ch-segmentation', num: '4', label: 'Segmentation' },
-  { id: 'ch-players', num: '5', label: 'Key Players' },
-  { id: 'ch-toc', num: '6', label: 'Table of Contents' },
-  { id: 'ch-methodology', num: '7', label: 'Methodology' },
-  { id: 'ch-faqs', num: '8', label: 'FAQs' },
-];
 
 export const ReportDetailPage: React.FC = () => {
   const { slug } = useParams();
@@ -41,33 +29,14 @@ export const ReportDetailPage: React.FC = () => {
   const { pushToast } = useToast();
 
   const report = state.reports.find((r) => r.slug === slug);
-  const [activeChapter, setActiveChapter] = useState('ch-overview');
+  const [activeChapter, setActiveChapter] = useState('ch-html-1');
   const [selectedTier, setSelectedTier] = useState<LicenseTier>('Multi-User');
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
-  const [openTocIdx, setOpenTocIdx] = useState<number | null>(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<Order['paymentMethod']>('Corporate Card');
   const [buyerName, setBuyerName] = useState(state.session.name || '');
   const [buyerEmail, setBuyerEmail] = useState(state.session.email || '');
   const [buyerCompany, setBuyerCompany] = useState(state.session.organization || '');
-
-  // Scrollspy tracking
-  useEffect(() => {
-    const els = CHAPTERS.map((c) => document.getElementById(c.id)).filter(Boolean) as HTMLElement[];
-    if (els.length === 0) return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length > 0) {
-          setActiveChapter(visible[0].target.id);
-        }
-      },
-      { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [report?.id]);
 
   const industry = report ? state.industries.find((i) => i.id === report.industryId) : undefined;
   const publisher = report ? state.publishers.find((p) => p.id === report.publisherId) : undefined;
@@ -178,24 +147,115 @@ export const ReportDetailPage: React.FC = () => {
         ? effectivePricing.multi
         : effectivePricing.enterprise;
 
-  const parsedHtmlChapters = useMemo(() => {
-    if (!report.contentHtml || !report.contentHtml.trim()) return null;
-    const headings: { id: string; num: string; label: string }[] = [];
-    let count = 0;
-    const htmlWithIds = report.contentHtml.replace(/<h2([^>]*)>(.*?)<\/h2>/gi, (_m, attrs, inner) => {
-      count += 1;
-      const cleanLabel = String(inner).replace(/<[^>]+>/g, '').trim();
-      const id = `ch-html-${count}`;
-      const cleanAttrs = String(attrs || '').replace(/\sid=["'][^"']*["']/gi, '');
-      headings.push({ id, num: String(count), label: cleanLabel || `Section ${count}` });
-      return `<h2 id="${id}"${cleanAttrs}>${inner}</h2>`;
-    });
-    return { headings, htmlWithIds };
-  }, [report.contentHtml]);
+  const unifiedContentBlocks = useMemo(() => {
+    if (!report) return { headings: [] as { id: string; label: string }[], blocks: [] as { id: string; html: string }[] };
 
-  const sidebarChapters = parsedHtmlChapters && parsedHtmlChapters.headings.length > 0
-    ? parsedHtmlChapters.headings
-    : CHAPTERS;
+    const esc = (s: string) =>
+      String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    const fallbackHtml = [
+      report.executiveOverview ? `<h2>Executive Overview</h2><p>${esc(report.executiveOverview)}</p>` : '',
+      report.marketStatsOverview ? `<h2>Market Statistics &amp; Sizing Projections</h2><p>${esc(report.marketStatsOverview)}</p>` : '',
+      report.trendsOverview || report.drivers.length
+        ? `<h2>Market Trends, Drivers &amp; Catalysts</h2>${report.trendsOverview ? `<p>${esc(report.trendsOverview)}</p>` : ''}${
+            report.drivers.length ? `<h3>Key Growth Drivers</h3><ul>${report.drivers.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''
+          }${
+            report.restraints.length ? `<h3>Restraints &amp; Risks</h3><ul>${report.restraints.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''
+          }${
+            report.opportunities.length ? `<h3>Strategic Opportunities</h3><ul>${report.opportunities.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''
+          }`
+        : '',
+      report.segmentationOverview || report.segments.length
+        ? `<h2>Market Segmentation Breakdown</h2>${report.segmentationOverview ? `<p>${esc(report.segmentationOverview)}</p>` : ''}${report.segments
+            .map(
+              (grp) =>
+                `<h3>${esc(grp.category)}</h3><ul>${grp.items
+                  .map((it) => `<li><strong>${esc(it.name)}</strong>: ${it.sharePct}% (${esc(it.valueLabel)})</li>`)
+                  .join('')}</ul>`
+            )
+            .join('')}`
+        : '',
+      report.competitiveOverview || report.keyPlayers.length
+        ? `<h2>Competitive Landscape &amp; Key Players</h2>${report.competitiveOverview ? `<p>${esc(report.competitiveOverview)}</p>` : ''}${
+            report.keyPlayers.length
+              ? `<table><thead><tr><th>Company</th><th>Headquarters</th><th>Tier</th><th>Specialization</th></tr></thead><tbody>${report.keyPlayers
+                  .map(
+                    (kp) =>
+                      `<tr><td>${esc(kp.name)}</td><td>${esc(kp.headquarters)}</td><td>${esc(kp.tier)}</td><td>${esc(kp.specialty)}</td></tr>`
+                  )
+                  .join('')}</tbody></table>`
+              : ''
+          }`
+        : '',
+      report.toc.length
+        ? `<h2>Report Table of Contents</h2>${report.toc
+            .map(
+              (ch) =>
+                `<h3>Chapter ${esc(ch.number)}: ${esc(ch.title)}</h3><ul>${ch.sections.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`
+            )
+            .join('')}`
+        : '',
+      report.methodology ? `<h2>Research Methodology</h2><p>${esc(report.methodology)}</p>` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const rawBlocks: { id: string; html: string }[] = [];
+    if (!report.mainContentHidden) {
+      const mainHtml = report.contentHtml?.trim() ? report.contentHtml : fallbackHtml;
+      if (mainHtml.trim()) {
+        rawBlocks.push({ id: 'main-content', html: mainHtml });
+      }
+    }
+
+    for (const sec of report.extraSections ?? []) {
+      if (!sec.hidden && sec.html?.trim()) {
+        rawBlocks.push({ id: sec.id, html: sec.html });
+      }
+    }
+
+    const headings: { id: string; label: string }[] = [];
+    let count = 0;
+    const blocks = rawBlocks.map((block) => {
+      const htmlWithIds = block.html.replace(/<h2([^>]*)>(.*?)<\/h2>/gi, (_m, attrs, inner) => {
+        count += 1;
+        const cleanLabel = String(inner).replace(/<[^>]+>/g, '').trim();
+        const id = `ch-html-${count}`;
+        const cleanAttrs = String(attrs || '').replace(/\sid=["'][^"']*["']/gi, '');
+        headings.push({ id, label: cleanLabel || `Section ${count}` });
+        return `<h2 id="${id}"${cleanAttrs}>${inner}</h2>`;
+      });
+      return { id: block.id, html: htmlWithIds };
+    });
+
+    if (!report.faqsHidden && report.faqs.length > 0) {
+      headings.push({ id: 'ch-faqs', label: 'Frequently Asked Questions' });
+    }
+
+    return { headings, blocks };
+  }, [report]);
+
+  const sidebarChapters = unifiedContentBlocks.headings;
+
+  useEffect(() => {
+    const els = sidebarChapters.map((c) => document.getElementById(c.id)).filter(Boolean) as HTMLElement[];
+    if (els.length === 0) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length > 0) {
+          setActiveChapter(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [sidebarChapters]);
 
   const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -263,7 +323,7 @@ export const ReportDetailPage: React.FC = () => {
               <div className="p-4 sm:p-5 rounded-xl bg-[var(--bg-elevated)] border-l-4 border-[var(--accent-crimson)] border border-[var(--border-subtle)] shadow-sm">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="text-[0.68rem] font-bold uppercase tracking-widest text-[var(--accent-crimson)]">
-                    Executive Summary
+                    {report.summaryHeading?.trim() || 'Market Overview'}
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{report.aeoBrief}</p>
@@ -428,7 +488,6 @@ export const ReportDetailPage: React.FC = () => {
                       : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                   )}
                 >
-                  <span className="font-mono-telemetry text-[0.7rem] opacity-75">{ch.num}.</span>
                   <span className="truncate">{ch.label}</span>
                 </a>
               );
@@ -470,219 +529,44 @@ export const ReportDetailPage: React.FC = () => {
             </figure>
           )}
 
-          {parsedHtmlChapters ? (
+          {unifiedContentBlocks.blocks.map((block) => (
             <article
+              key={block.id}
               className="uvmr-card p-6 sm:p-8 text-sm text-[var(--text-secondary)] leading-relaxed space-y-4 [&_h2]:scroll-mt-24 [&_h2]:text-xl [&_h2]:sm:text-2xl [&_h2]:font-display [&_h2]:font-bold [&_h2]:text-[var(--text-primary)] [&_h2]:mt-8 [&_h2]:first:mt-0 [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-display [&_h3]:font-bold [&_h3]:text-[var(--text-primary)] [&_h3]:mt-5 [&_h3]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:text-left [&_th]:p-2.5 [&_th]:bg-[var(--bg-subtle)] [&_th]:border [&_th]:border-[var(--border-subtle)] [&_th]:font-semibold [&_th]:text-[var(--text-primary)] [&_td]:p-2.5 [&_td]:border [&_td]:border-[var(--border-subtle)]"
-              dangerouslySetInnerHTML={{ __html: parsedHtmlChapters.htmlWithIds }}
+              dangerouslySetInnerHTML={{ __html: block.html }}
             />
-          ) : (
-            <>
-              {/* Chapter 1: Executive Overview */}
-              <article id="ch-overview" className="scroll-mt-24 space-y-3">
-                <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-                  1. Executive Overview
-                </h2>
-                <div className="uvmr-card p-6 space-y-4 text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
-                  {report.executiveOverview}
-                </div>
-              </article>
+          ))}
 
-              {/* Chapter 2: Market Statistics */}
-              <article id="ch-stats" className="scroll-mt-24 space-y-4">
-                <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-                  2. Market Statistics &amp; Sizing Projections
-                </h2>
-                <p className="text-sm text-[var(--text-secondary)]">{report.marketStatsOverview}</p>
-              </article>
-
-          {/* Chapter 3: Trends, Drivers, Restraints & Opportunities */}
-          <article id="ch-trends" className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              3. Market Trends, Drivers &amp; Catalysts
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">{report.trendsOverview}</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="uvmr-card p-5 space-y-2.5 border-t-2 border-t-[var(--accent-emerald)]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-emerald)]">
-                  Key Growth Drivers
-                </h3>
-                <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {report.drivers.map((d, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-[var(--accent-emerald)] font-bold">+</span>
-                      <span>{d}</span>
-                    </li>
-                  ))}
-                </ul>
+          {/* FAQs Accordion */}
+          {!report.faqsHidden && report.faqs.length > 0 && (
+            <article id="ch-faqs" className="scroll-mt-24 space-y-4">
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
+                Frequently Asked Questions
+              </h2>
+              <div className="space-y-2.5">
+                {report.faqs.map((faq) => {
+                  const open = openFaqId === faq.id;
+                  return (
+                    <div key={faq.id} className="uvmr-card overflow-hidden">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => setOpenFaqId(open ? null : faq.id)}
+                        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left font-display font-bold text-sm text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown className={cn('w-4 h-4 shrink-0 transition-transform', open && 'rotate-180')} />
+                      </button>
+                      {open && (
+                        <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)]">
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-              <div className="uvmr-card p-5 space-y-2.5 border-t-2 border-t-[var(--accent-crimson)]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-crimson)]">
-                  Restraints &amp; Risks
-                </h3>
-                <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {report.restraints.map((r, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-[var(--accent-crimson)] font-bold">−</span>
-                      <span>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="uvmr-card p-5 space-y-2.5 border-t-2 border-t-[var(--border-strong)]">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                  Strategic Opportunities
-                </h3>
-                <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {report.opportunities.map((o, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-[var(--text-muted)] font-bold">&rarr;</span>
-                      <span>{o}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          {/* Chapter 4: Segmentation */}
-          <article id="ch-segmentation" className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              4. Market Segmentation Breakdown
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">{report.segmentationOverview}</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {report.segments.map((group) => (
-                <div key={group.category} className="uvmr-card p-5 space-y-4">
-                  <h3 className="text-sm font-display font-bold text-[var(--text-primary)]">{group.category}</h3>
-                  <HorizontalBarChart
-                    items={group.items.map((it) => ({
-                      label: it.name,
-                      value: it.sharePct,
-                      displayValue: `${it.sharePct}% (${it.valueLabel})`,
-                      sublabel: `Simulated Segment CAGR: ${it.cagrPct}%`,
-                    }))}
-                  />
-                </div>
-              ))}
-            </div>
-          </article>
-
-          {/* Chapter 5: Key Players */}
-          <article id="ch-players" className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              5. Competitive Landscape &amp; Key Players
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)]">{report.competitiveOverview}</p>
-            <div className="uvmr-table-region">
-              <table className="uvmr-table">
-                <thead>
-                  <tr>
-                    <th>Company</th>
-                    <th>Headquarters</th>
-                    <th>Tier</th>
-                    <th>Primary Specialization</th>
-                    <th className="!text-right">Mock Share %</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.keyPlayers.map((kp) => (
-                    <tr key={kp.name}>
-                      <th className="font-semibold text-[var(--text-primary)]">{kp.name}</th>
-                      <td>{kp.headquarters}</td>
-                      <td>
-                        <StatusBadge tone={kp.tier === 'Tier 1 Leader' ? 'emerald' : 'neutral'}>{kp.tier}</StatusBadge>
-                      </td>
-                      <td>{kp.specialty}</td>
-                      <td className="text-right font-mono-telemetry font-bold text-[var(--text-primary)]">
-                        {kp.marketSharePct}%
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </article>
-
-          {/* Chapter 6: Table of Contents */}
-          <article id="ch-toc" className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              6. Report Table of Contents
-            </h2>
-            <div className="space-y-2.5">
-              {report.toc.map((ch, idx) => {
-                const open = openTocIdx === idx;
-                return (
-                  <div key={ch.number} className="uvmr-card overflow-hidden">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenTocIdx(open ? null : idx)}
-                      className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-subtle)] transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="px-2 py-0.5 rounded bg-[var(--accent-crimson-soft)] text-[var(--accent-crimson)] text-xs font-mono-telemetry font-bold">
-                          Ch. {ch.number}
-                        </span>
-                        <span className="text-sm font-display font-bold text-[var(--text-primary)]">{ch.title}</span>
-                      </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        {ch.pages && <span className="text-xs font-mono-telemetry text-[var(--text-muted)]">{ch.pages}</span>}
-                        <ChevronDown className={cn('w-4 h-4 transition-transform', open && 'rotate-180')} />
-                      </div>
-                    </button>
-                    {open && (
-                      <ul className="px-6 py-3 bg-[var(--bg-subtle)]/50 border-t border-[var(--border-subtle)] space-y-1.5 text-xs text-[var(--text-secondary)]">
-                        {ch.sections.map((sec) => (
-                          <li key={sec}>{sec}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </article>
-
-          {/* Chapter 7: Research Methodology */}
-          <article id="ch-methodology" className="scroll-mt-24 space-y-3">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              7. Research Methodology
-            </h2>
-            <div className="uvmr-card p-6 text-sm text-[var(--text-secondary)] leading-relaxed space-y-3">
-              <p>{report.methodology}</p>
-            </div>
-          </article>
-
-          {/* Chapter 8: FAQs Accordion */}
-          <article id="ch-faqs" className="scroll-mt-24 space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
-              8. Frequently Asked Questions
-            </h2>
-            <div className="space-y-2.5">
-              {report.faqs.map((faq) => {
-                const open = openFaqId === faq.id;
-                return (
-                  <div key={faq.id} className="uvmr-card overflow-hidden">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenFaqId(open ? null : faq.id)}
-                      className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left font-display font-bold text-sm text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                    >
-                      <span>{faq.question}</span>
-                      <ChevronDown className={cn('w-4 h-4 shrink-0 transition-transform', open && 'rotate-180')} />
-                    </button>
-                    {open && (
-                      <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)]">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </article>
-            </>
+            </article>
           )}
 
           {/* C. COMMERCIAL PROCUREMENT & LICENSING SECTION */}

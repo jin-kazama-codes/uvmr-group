@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Linkedin, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import type { AuthorProfile } from '../../types/domain';
 import { usePlatform } from '../../store/PlatformStore';
+import { GLOBAL_COUNTRY_CODES } from '../../data/countryCodes';
+import { BrandLogo } from '../ui/BrandLogo';
 import { useToast } from '../ui/UiPrimitives';
 
 function getInitials(name: string): string {
@@ -65,34 +67,6 @@ export const ArticleAuthorCard: React.FC<{ author?: AuthorProfile }> = ({ author
   );
 };
 
-const COUNTRY_CODES = [
-  { code: '+1', label: '+1 (US/CA)' },
-  { code: '+44', label: '+44 (UK)' },
-  { code: '+91', label: '+91 (IN)' },
-  { code: '+65', label: '+65 (SG)' },
-  { code: '+49', label: '+49 (DE)' },
-  { code: '+33', label: '+33 (FR)' },
-  { code: '+971', label: '+971 (UAE)' },
-  { code: '+81', label: '+81 (JP)' },
-  { code: '+61', label: '+61 (AU)' },
-];
-
-const COUNTRIES = [
-  'United States',
-  'United Kingdom',
-  'India',
-  'Singapore',
-  'Germany',
-  'France',
-  'United Arab Emirates',
-  'Japan',
-  'Australia',
-  'Canada',
-  'Switzerland',
-  'Netherlands',
-  'Other',
-];
-
 export const EditorialContactSection: React.FC<{
   source: 'Insights' | 'Blogs';
   articleTitle?: string;
@@ -105,10 +79,9 @@ export const EditorialContactSection: React.FC<{
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [designation, setDesignation] = useState('');
-  const [phoneCode, setPhoneCode] = useState('+1');
+  const [phoneCode, setPhoneCode] = useState('US:+1');
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
-  const [inquiryType, setInquiryType] = useState('Report & Sample Request');
   const [message, setMessage] = useState('');
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [captchaError, setCaptchaError] = useState('');
@@ -120,7 +93,8 @@ export const EditorialContactSection: React.FC<{
       return;
     }
     setCaptchaError('');
-    const formattedPhone = phone.trim() ? `${phoneCode} ${phone.trim()}` : '';
+    const dialCode = phoneCode.split(':')[1] || phoneCode;
+    const formattedPhone = phone.trim() ? `${dialCode} ${phone.trim()}` : '';
     const lead = submitLead({
       type: source,
       reportTitle: articleTitle ? `${source}: ${articleTitle}` : `${source} Listing Page`,
@@ -130,7 +104,7 @@ export const EditorialContactSection: React.FC<{
       designation,
       phone: formattedPhone,
       country,
-      message: `[${source} • ${inquiryType}] ${message}`,
+      message: message.trim() ? `[${source}] ${message.trim()}` : `[${source}] General Inquiry`,
     });
     pushToast({ title: 'Message Sent', description: `Ticket #${lead.serialNo} tagged as ${source} in CRM.` });
     navigate(`/thank-you?type=contact&ref=MSG-${lead.serialNo}`);
@@ -140,7 +114,7 @@ export const EditorialContactSection: React.FC<{
     <section aria-label="Contact Us" className="pt-6 border-t border-[var(--border-subtle)]">
       <div className="uvmr-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-[var(--shadow-lg)]">
         {/* Left Panel: Contact Us Heading & UVMR Contact Details */}
-        <div className="lg:col-span-5 bg-[var(--accent-navy)] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-5 bg-[#0a1628] [html[data-theme='dark']_&]:bg-[#08101e] [html[data-theme='dark']_&]:border-r [html[data-theme='dark']_&]:border-white/10 text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <span className="inline-block px-3 py-1 rounded-full bg-white/10 text-[0.68rem] font-bold uppercase tracking-widest text-rose-300">
               UVMR Group — Contact Desk
@@ -150,6 +124,10 @@ export const EditorialContactSection: React.FC<{
               Reach out to our team for report recommendations, sample requests, enterprise licensing, or publisher
               partnership inquiries.
             </p>
+          </div>
+
+          <div className="py-4 flex items-center justify-center">
+            <BrandLogo size="lg" inverted />
           </div>
 
           <div className="space-y-4 text-xs">
@@ -260,10 +238,10 @@ export const EditorialContactSection: React.FC<{
                     aria-label="Country code"
                     value={phoneCode}
                     onChange={(e) => setPhoneCode(e.target.value)}
-                    className="uvmr-select !w-[115px] shrink-0 text-xs"
+                    className="uvmr-select !w-[130px] shrink-0 text-xs"
                   >
-                    {COUNTRY_CODES.map((c) => (
-                      <option key={c.code} value={c.code}>
+                    {GLOBAL_COUNTRY_CODES.map((c) => (
+                      <option key={`${c.iso}-${c.code}`} value={`${c.iso}:${c.code}`}>
                         {c.label}
                       </option>
                     ))}
@@ -281,51 +259,26 @@ export const EditorialContactSection: React.FC<{
                 <label htmlFor={`ed-country-${source}`} className="block text-xs font-semibold mb-1">
                   Country / Region *
                 </label>
-                <select
+                <input
                   id={`ed-country-${source}`}
+                  type="text"
                   required
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="uvmr-select"
-                >
-                  <option value="">Select Country / Region</option>
-                  {COUNTRIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  className="uvmr-input"
+                />
               </div>
             </div>
 
             <div>
-              <label htmlFor={`ed-type-${source}`} className="block text-xs font-semibold mb-1">
-                Inquiry Type *
-              </label>
-              <select
-                id={`ed-type-${source}`}
-                required
-                value={inquiryType}
-                onChange={(e) => setInquiryType(e.target.value)}
-                className="uvmr-select"
-              >
-                <option value="Report & Sample Request">Report &amp; Sample Request</option>
-                <option value="Enterprise Licensing">Enterprise Licensing</option>
-                <option value="General Inquiry">General Inquiry</option>
-              </select>
-            </div>
-
-            <div>
               <label htmlFor={`ed-msg-${source}`} className="block text-xs font-semibold mb-1">
-                How can we help you? *
+                How can we help you?
               </label>
               <textarea
                 id={`ed-msg-${source}`}
                 rows={4}
-                required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Share the market topic, report title, or details of your inquiry..."
                 className="uvmr-textarea"
               />
             </div>

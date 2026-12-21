@@ -116,7 +116,7 @@ export interface Publisher {
   tagline: string;
   description: string;
   headquarters: string;
-  regions: GeographyRegion[];
+  regions: string[];
   industryIds: string[];
   foundedYear: number;
   verificationStatus: 'verified' | 'pending_vetting' | 'changes_requested' | 'suspended';
@@ -205,7 +205,7 @@ export interface Report {
   subtitle: string;
   industryId: string;
   geography: GeographyRegion;
-  regions: GeographyRegion[];
+  regions: string[];
   reportType: ReportType;
   ownership: ReportOwnership;
   publisherId: string;
@@ -214,7 +214,7 @@ export interface Report {
   publishedAt: string;
   updatedAt: string;
   formats: string[];
-  pagesCount: number;
+  pagesCount: number | string;
   coverImage: string;
   status: ApprovalStatus;
   reviewerNotes?: string;
@@ -228,6 +228,7 @@ export interface Report {
   cagr: string;
   studyHorizon: string;
   // 8 Chapters Content
+  summaryHeading?: string;
   aeoBrief: string;
   executiveOverview: string;
   marketStatsOverview: string;
@@ -236,6 +237,9 @@ export interface Report {
   graphImage?: string;
   graphAlt?: string;
   contentHtml?: string;
+  mainContentHidden?: boolean;
+  extraSections?: { id: string; html: string; hidden?: boolean }[];
+  faqsHidden?: boolean;
   trendsOverview: string;
   drivers: string[];
   restraints: string[];

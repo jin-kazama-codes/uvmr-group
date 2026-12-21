@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Building2, FileText, Layers, Search, TrendingUp } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { cn } from '../../utils/format';
+import { fuzzyMatchScore } from '../../utils/fuzzySearch';
 import { Breadcrumbs, EmptyState, StatusBadge } from '../../components/ui/UiPrimitives';
 import { ReportCard } from '../../components/marketplace/ReportCard';
 import { SeoHead } from '../../components/seo/SeoHead';
@@ -15,36 +16,88 @@ export const SearchResultsPage: React.FC = () => {
   const qParam = params.get('q') ?? '';
   const [inputVal, setInputVal] = useState(qParam);
   const [tab, setTab] = useState<ResultTab>('all');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const q = qParam.trim().toLowerCase();
 
   const results = useMemo(() => {
-    const reports = state.reports.filter(
-      (r) =>
-        r.status === 'published' &&
-        (!q ||
-          `${r.title} ${r.subtitle} ${r.reportCode} ${r.geography} ${r.aeoBrief}`.toLowerCase().includes(q))
-    );
-    const insights = state.insights.filter(
-      (i) => i.status === 'published' && (!q || `${i.title} ${i.excerpt}`.toLowerCase().includes(q))
-    );
-    const blogs = state.blogs.filter(
-      (b) =>
-        b.status === 'published' &&
-        (!q || `${b.title} ${b.excerpt} ${b.competitorFocus}`.toLowerCase().includes(q))
-    );
-    const industries = state.industries.filter(
-      (ind) =>
-        !q ||
-        `${ind.name} ${ind.description} ${ind.themes.join(' ')}`.toLowerCase().includes(q)
-    );
-    const publishers = state.publishers.filter(
-      (p) =>
-        p.verificationStatus === 'verified' &&
-        (!q || `${p.name} ${p.tagline} ${p.headquarters}`.toLowerCase().includes(q))
-    );
+    const reports = state.reports
+      .filter((r) => r.status === 'published')
+      .map((r) => ({
+        item: r,
+        score: q ? fuzzyMatchScore(q, [r.title, r.subtitle, r.reportCode, r.geography, r.aeoBrief]) : 1,
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+
+    const insights = state.insights
+      .filter((i) => i.status === 'published')
+      .map((i) => ({
+        item: i,
+        score: q ? fuzzyMatchScore(q, [i.title, i.excerpt, i.author]) : 1,
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+
+    const blogs = state.blogs
+      .filter((b) => b.status === 'published')
+      .map((b) => ({
+        item: b,
+        score: q ? fuzzyMatchScore(q, [b.title, b.excerpt, b.competitorFocus]) : 1,
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+
+    const industries = state.industries
+      .map((ind) => ({
+        item: ind,
+        score: q ? fuzzyMatchScore(q, [ind.name, ind.description, ...ind.themes]) : 1,
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+
+    const publishers = state.publishers
+      .filter((p) => p.verificationStatus === 'verified')
+      .map((p) => ({
+        item: p,
+        score: q ? fuzzyMatchScore(q, [p.name, p.tagline, p.headquarters]) : 1,
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
+
     return { reports, insights, blogs, industries, publishers };
   }, [q, state]);
+
+  const liveSuggestions = useMemo(() => {
+    const liveQ = inputVal.trim().toLowerCase();
+    if (liveQ.length < 2) return [];
+    return state.reports
+      .filter((r) => r.status === 'published')
+      .map((r) => ({
+        r,
+        score: fuzzyMatchScore(liveQ, [r.title, r.subtitle, r.reportCode, r.geography, r.aeoBrief]),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map((x) => x.r);
+  }, [inputVal, state.reports]);
 
   const totalMatches =
     results.reports.length +
@@ -72,24 +125,56 @@ export const SearchResultsPage: React.FC = () => {
           Global Intelligence Search
         </h1>
         <search>
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5 max-w-2xl">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="search"
-                value={inputVal}
-                onChange={(e) => setInputVal(e.target.value)}
-                placeholder="Search market sizing reports, competitors, sectors, publishers..."
-                className="uvmr-input !pl-10"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-6 min-h-[44px] rounded-xl bg-[var(--accent-crimson)] text-white text-sm font-semibold hover:bg-[var(--accent-crimson-hover)]"
-            >
-              Search Index
-            </button>
-          </form>
+          <div ref={searchBoxRef} className="relative max-w-2xl">
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={inputVal}
+                  onFocus={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setInputVal(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  className="uvmr-input !pl-10"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-6 min-h-[44px] rounded-xl bg-[var(--accent-crimson)] text-white text-sm font-semibold hover:bg-[var(--accent-crimson-hover)]"
+              >
+                Search Index
+              </button>
+            </form>
+            {searchFocused && inputVal.trim().length >= 2 && (
+              <div
+                role="region"
+                aria-label="Search suggestions"
+                className="absolute left-0 right-0 mt-2 bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl p-3.5 z-[90] space-y-1.5 shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
+              >
+                {liveSuggestions.length > 0 ? (
+                  liveSuggestions.map((r) => (
+                    <Link
+                      key={r.id}
+                      to={`/reports/${r.slug}`}
+                      onClick={() => setSearchFocused(false)}
+                      className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                    >
+                      <span className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
+                        {r.title}
+                      </span>
+                      <span className="text-[0.68rem] font-mono-telemetry text-[var(--accent-crimson)] shrink-0">
+                        {r.reportCode}
+                      </span>
+                    </Link>
+                  ))
+                ) : (
+                  <p className="text-xs text-[var(--text-muted)] px-2 py-1">No matching reports found.</p>
+                )}
+              </div>
+            )}
+          </div>
         </search>
 
         <div className="flex flex-wrap gap-2 pt-1">

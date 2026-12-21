@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -61,6 +61,7 @@ export const IndustriesShowcaseSection: React.FC = () => {
   const { state } = usePlatform();
   const [clusterFilter, setClusterFilter] = useState<'all' | MacroCluster>('all');
   const [selectedId, setSelectedId] = useState<string>(() => state.industries[2]?.id ?? state.industries[0]?.id ?? '');
+  const [isHovering, setIsHovering] = useState(false);
 
   const reportCountByIndustry = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -105,6 +106,18 @@ export const IndustriesShowcaseSection: React.FC = () => {
     const nextIndex = (safeIndex + direction + filteredIndustries.length) % filteredIndustries.length;
     setSelectedId(filteredIndustries[nextIndex].id);
   };
+
+  useEffect(() => {
+    if (isHovering || filteredIndustries.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setSelectedId((prevId) => {
+        const currentIndex = filteredIndustries.findIndex((i) => i.id === prevId);
+        const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % filteredIndustries.length : 0;
+        return filteredIndustries[nextIndex].id;
+      });
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [isHovering, filteredIndustries]);
 
   if (!activeIndustry) return null;
 
@@ -197,12 +210,16 @@ export const IndustriesShowcaseSection: React.FC = () => {
         </div>
 
         {/* Interactive Split Architecture: Live Sector Spotlight (Left) + Liquid Glass Matrix (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={() => setIsHovering(false)}
+        >
           {/* LEFT: LIVE SECTOR SPOTLIGHT TERMINAL */}
-          <div className="lg:col-span-5 flex flex-col">
-            <BorderBeam roundedClass="rounded-3xl" className="h-full shadow-[var(--shadow-lg)]">
-              <MagicCard liquidGlass className="rounded-[23px] h-full p-5 sm:p-6">
-                <div className="h-full flex flex-col justify-between gap-4">
+          <div className="lg:col-span-5 flex flex-col lg:sticky lg:top-24">
+            <BorderBeam roundedClass="rounded-3xl" className="shadow-[var(--shadow-lg)]">
+              <MagicCard liquidGlass className="rounded-[23px] p-5 sm:p-6">
+                <div className="flex flex-col gap-3.5">
                   {/* Top Spotlight Control Bar */}
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
@@ -300,8 +317,8 @@ export const IndustriesShowcaseSection: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Indexed Coverage / Live Reports Preview (fills remaining vertical space cleanly) */}
-                  <div className="flex-1 flex flex-col justify-end gap-2 pt-1">
+                  {/* Indexed Coverage / Live Reports Preview */}
+                  <div className="flex flex-col gap-2">
                     <div className="text-[0.64rem] font-mono-telemetry uppercase tracking-wider text-[var(--text-muted)]">
                       {activeSectorReports.length > 0 ? 'Featured Reports' : 'Sector Research Scope'}
                     </div>
@@ -329,23 +346,16 @@ export const IndustriesShowcaseSection: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Pinned Bottom Actions */}
-                  <div className="mt-auto pt-3 border-t border-[var(--border-subtle)]/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  {/* Pinned Bottom Action */}
+                  <div className="pt-3 border-t border-[var(--border-subtle)]/80">
                     <ShimmerButton
                       to={`/reports?industry=${activeIndustry.slug}`}
                       variant="crimson"
-                      className="flex-1 py-3 px-4 text-xs"
+                      className="w-full py-3.5 px-5 text-sm font-semibold justify-center"
                     >
                       Explore {activeTotalReports} Sector Reports
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-4 h-4" />
                     </ShimmerButton>
-                    <Link
-                      to={`/industries/${activeIndustry.slug}`}
-                      className="uvmr-liquid-glass px-4 py-3 rounded-xl text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
-                    >
-                      Sector Brief
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                    </Link>
                   </div>
                 </div>
               </MagicCard>

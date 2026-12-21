@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { cn } from '../../utils/format';
+import { fuzzyMatchScore } from '../../utils/fuzzySearch';
 import { BrandLogo } from '../ui/BrandLogo';
 
 export const PublicHeader: React.FC = () => {
@@ -177,7 +178,6 @@ export const PublicHeader: React.FC = () => {
                           type="search"
                           value={megaSearch}
                           onChange={(e) => setMegaSearch(e.target.value)}
-                          placeholder="Search specific report..."
                           className="uvmr-input !min-h-[36px] !pl-8 !py-1 text-xs font-sans"
                         />
                       </div>
@@ -193,18 +193,22 @@ export const PublicHeader: React.FC = () => {
                   {(() => {
                     const q = megaSearch.trim().toLowerCase();
                     const filteredIndustries = q
-                      ? state.industries.filter((ind) => ind.name.toLowerCase().includes(q))
+                      ? state.industries.filter((ind) => fuzzyMatchScore(q, [ind.name, ...ind.themes]) > 0)
                       : state.industries;
                     const matchingReports = q
                       ? state.reports
-                          .filter((r) => {
-                            if (r.status !== 'published') return false;
+                          .filter((r) => r.status === 'published')
+                          .map((r) => {
                             const indName = state.industries.find((i) => i.id === r.industryId)?.name || '';
-                            return `${r.title} ${r.reportCode} ${r.subtitle} ${indName}`
-                              .toLowerCase()
-                              .includes(q);
+                            return {
+                              r,
+                              score: fuzzyMatchScore(q, [r.title, r.reportCode, r.subtitle, indName]),
+                            };
                           })
+                          .filter((x) => x.score > 0)
+                          .sort((a, b) => b.score - a.score)
                           .slice(0, 5)
+                          .map((x) => x.r)
                       : [];
 
                     return (

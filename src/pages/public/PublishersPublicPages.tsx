@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Award, CheckCircle2, Globe2, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle2, FileText, Globe2, MapPin, Search, ShieldCheck } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { cn } from '../../utils/format';
+import { fuzzyMatchScore } from '../../utils/fuzzySearch';
 import { Breadcrumbs, EmptyState, StatusBadge } from '../../components/ui/UiPrimitives';
 import { ReportCard } from '../../components/marketplace/ReportCard';
 import { SeoHead } from '../../components/seo/SeoHead';
@@ -11,16 +12,41 @@ export const PublishersDirectoryPage: React.FC = () => {
   const { state } = usePlatform();
   const [q, setQ] = useState('');
   const [industryFilter, setIndustryFilter] = useState('all');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const pubSearchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (pubSearchRef.current && !pubSearchRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const verifiedPublishers = useMemo(() => {
     const query = q.trim().toLowerCase();
-    return state.publishers.filter((p) => {
+    const base = state.publishers.filter((p) => {
       if (p.verificationStatus !== 'verified') return false;
       if (industryFilter !== 'all' && !p.industryIds.includes(industryFilter)) return false;
-      if (query && !`${p.name} ${p.tagline} ${p.headquarters}`.toLowerCase().includes(query)) return false;
       return true;
     });
+    if (!query) return base;
+    return base
+      .map((p) => ({
+        p,
+        score: fuzzyMatchScore(query, [p.name, p.tagline, p.headquarters]),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.p);
   }, [state.publishers, q, industryFilter]);
+
+  const pubSuggestions = useMemo(() => {
+    if (q.trim().length < 2) return [];
+    return verifiedPublishers.slice(0, 6);
+  }, [verifiedPublishers, q]);
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
@@ -46,15 +72,41 @@ export const PublishersDirectoryPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+          <div ref={pubSearchRef} className="relative">
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search publishers..."
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setSearchFocused(true);
+              }}
               className="uvmr-input !pl-9 !min-h-[40px] !w-56 text-xs"
             />
+            {searchFocused && q.trim().length >= 2 && (
+              <div
+                role="region"
+                aria-label="Publisher search suggestions"
+                className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[280px] sm:w-[340px] bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-2xl p-3 z-[90] space-y-1 shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
+              >
+                {pubSuggestions.length > 0 ? (
+                  pubSuggestions.map((p) => (
+                    <Link
+                      key={p.id}
+                      to={`/publishers/${p.slug}`}
+                      onClick={() => setSearchFocused(false)}
+                      className="block px-3 py-2 rounded-xl hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                    >
+                      <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{p.name}</div>
+                      <div className="text-[0.68rem] text-[var(--text-muted)] truncate">{p.headquarters}</div>
+                    </Link>
+                  ))
+                ) : (
+                  <p className="text-xs text-[var(--text-muted)] px-2 py-1">No matching publishers found.</p>
+                )}
+              </div>
+            )}
           </div>
           <select
             value={industryFilter}
@@ -142,6 +194,18 @@ export const PublisherStorefrontPage: React.FC = () => {
   const { slug } = useParams();
   const { state } = usePlatform();
   const [search, setSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const storeSearchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (storeSearchRef.current && !storeSearchRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const publisher = state.publishers.find((p) => p.slug === slug);
 
@@ -161,12 +225,16 @@ export const PublisherStorefrontPage: React.FC = () => {
     );
   }
 
-  const pubReports = state.reports.filter(
-    (r) =>
-      r.publisherId === publisher.id &&
-      r.status === 'published' &&
-      (!search.trim() || r.title.toLowerCase().includes(search.trim().toLowerCase()))
-  );
+  const pubQuery = search.trim().toLowerCase();
+  const pubReports = state.reports
+    .filter((r) => r.publisherId === publisher.id && r.status === 'published')
+    .map((r) => ({
+      r,
+      score: pubQuery ? fuzzyMatchScore(pubQuery, [r.title, r.subtitle, r.reportCode, r.geography]) : 1,
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.r);
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
@@ -257,15 +325,44 @@ export const PublisherStorefrontPage: React.FC = () => {
           <h2 className="text-xl font-display font-bold text-[var(--text-primary)]">
             Published Catalogue ({pubReports.length})
           </h2>
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+          <div ref={storeSearchRef} className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={`Search ${publisher.name} reports...`}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setSearchFocused(true);
+              }}
               className="uvmr-input !pl-9 !min-h-[40px] text-xs"
             />
+            {searchFocused && search.trim().length >= 2 && (
+              <div
+                role="region"
+                aria-label="Publisher report suggestions"
+                className="absolute left-0 right-0 mt-1.5 bg-[#ffffff] [html[data-theme='dark']_&]:bg-[#0b1220] border border-[var(--border-strong)] rounded-xl p-2.5 z-[90] space-y-1 shadow-[0_20px_50px_rgba(15,23,42,0.18)]"
+              >
+                {pubReports.length > 0 ? (
+                  pubReports.slice(0, 6).map((r) => (
+                    <Link
+                      key={r.id}
+                      to={`/reports/${r.slug}`}
+                      onClick={() => setSearchFocused(false)}
+                      className="flex items-start gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--accent-emerald-soft)] transition-colors"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-[var(--accent-crimson)] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{r.title}</div>
+                        <div className="text-[0.65rem] text-[var(--text-muted)] truncate">{r.reportCode}</div>
+                      </div>
+                    </Link>
+                  ))
+                ) : (
+                  <p className="text-[0.7rem] text-[var(--text-muted)] px-2 py-1">No matching reports found.</p>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
