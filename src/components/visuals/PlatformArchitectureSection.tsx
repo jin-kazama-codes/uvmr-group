@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FileText, Lock, Pause, Play, ShieldCheck } from 'lucide-react';
+import { FileText, Lock, ShieldCheck } from 'lucide-react';
 import { cn } from '../../utils/format';
 import { BeamedArchitectureCanvas } from '../magic/AnimatedBeam';
 import { AuroraText } from '../magic/TextAnimations';
@@ -84,15 +84,6 @@ export const PlatformArchitectureSection: React.FC = () => {
                 partner platform.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? 'Play architecture cycle' : 'Pause architecture cycle'}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] self-start"
-            >
-              {paused ? <Play className="w-3.5 h-3.5 text-[var(--accent-emerald)]" /> : <Pause className="w-3.5 h-3.5 text-[var(--text-muted)]" />}
-              <span>{paused ? 'Resume Cycle' : 'Pause Cycle'}</span>
-            </button>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -160,8 +151,8 @@ export const PlatformArchitectureSection: React.FC = () => {
               <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
               <span className="font-mono-telemetry text-[0.68rem]">WHY TRUST US</span>
             </StatusBadge>
-            <h2 className="mt-2.5 text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
-              Reliable, <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Confidential</span> &amp; Transparent
+            <h2 className="mt-2.5 text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
+              Reliable, Confidential &amp; Transparent
             </h2>
           </div>
 

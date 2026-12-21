@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Globe2, Pause, Play, Radio } from 'lucide-react';
+import { Globe2 } from 'lucide-react';
 import { useTheme } from '../../theme/ThemeProvider';
 import { cn } from '../../utils/format';
 
@@ -100,7 +100,7 @@ export const IntelligenceGlobe: React.FC<{
   const { resolvedTheme } = useTheme();
   const mountRef = useRef<HTMLDivElement>(null);
   const [selectedHub, setSelectedHub] = useState<MarketHub>(MARKET_HUBS[3]);
-  const [paused, setPaused] = useState(false);
+  const paused = false;
   const [webglFailed, setWebglFailed] = useState(false);
 
   const reducedMotion = useMemo(() => {
@@ -142,7 +142,7 @@ export const IntelligenceGlobe: React.FC<{
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0.12, 7.1);
+    camera.position.set(0, 0.08, 8.05);
 
     const nexusRoot = new THREE.Group();
     scene.add(nexusRoot);
@@ -224,7 +224,7 @@ export const IntelligenceGlobe: React.FC<{
 
     const ringSpecs = [
       {
-        radius: R * 1.32,
+        radius: R * 1.28,
         tilt: new THREE.Euler(0.95, 0.25, 0.35),
         color: isDark ? 0x94a3b8 : 0x334155,
         satColor: isDark ? 0xf8fafc : 0x0f172a,
@@ -233,7 +233,7 @@ export const IntelligenceGlobe: React.FC<{
         axisSpin: { x: 0.04, y: 0.12, z: -0.05 },
       },
       {
-        radius: R * 1.44,
+        radius: R * 1.38,
         tilt: new THREE.Euler(-0.78, 0.48, -0.52),
         color: isDark ? 0x60a5fa : 0x1e3a8a,
         satColor: isDark ? 0x22c58b : 0x059669,
@@ -242,7 +242,7 @@ export const IntelligenceGlobe: React.FC<{
         axisSpin: { x: -0.06, y: -0.09, z: 0.04 },
       },
       {
-        radius: R * 1.56,
+        radius: R * 1.47,
         tilt: new THREE.Euler(0.38, -0.62, 1.15),
         color: isDark ? 0xef4456 : 0xc81e32,
         satColor: isDark ? 0xef4456 : 0xc81e32,
@@ -260,7 +260,7 @@ export const IntelligenceGlobe: React.FC<{
       pivot.rotation.copy(spec.tilt);
       nexusRoot.add(pivot);
 
-      const torusGeo = new THREE.TorusGeometry(spec.radius, 0.0085, 10, 140);
+      const torusGeo = new THREE.TorusGeometry(spec.radius, 0.0105, 12, 180);
       const torusMat = new THREE.MeshBasicMaterial({
         color: spec.color,
         transparent: true,
@@ -574,46 +574,6 @@ export const IntelligenceGlobe: React.FC<{
           </div>
         </div>
       )}
-
-      {/* Sleek Liquid Glass Telemetry Capsule */}
-      <div className="w-full max-w-[420px] -mt-3 flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full uvmr-liquid-glass shadow-[var(--shadow-md)]">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] shadow-[0_0_8px_var(--accent-emerald)] shrink-0 animate-pulse" />
-          <div className="min-w-0 flex items-center gap-2 text-xs truncate">
-            <span className="font-semibold text-[var(--text-primary)] truncate">{selectedHub.city}</span>
-            <span className="hidden sm:inline text-[0.68rem] font-mono-telemetry text-[var(--text-muted)] truncate">
-              · {selectedHub.highlightSector}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              const idx = MARKET_HUBS.findIndex((h) => h.id === selectedHub.id);
-              const next = MARKET_HUBS[(idx + 1) % MARKET_HUBS.length];
-              setSelectedHub(next);
-              onSelectHub?.(next);
-            }}
-            aria-label="Cycle regional market hub"
-            title="Cycle regional market hub"
-            className="px-2.5 py-1 rounded-full text-[0.68rem] font-semibold border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-amber)] inline-flex items-center gap-1 transition-colors"
-          >
-            <Radio className="w-3 h-3 text-[var(--accent-crimson)]" />
-            <span>{selectedHub.activeReports.toLocaleString()}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-label={paused ? 'Resume orbital animation' : 'Pause orbital animation'}
-            title={paused ? 'Resume orbital animation' : 'Pause orbital animation'}
-            className="w-7 h-7 rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-emerald)] inline-flex items-center justify-center transition-colors"
-          >
-            {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-          </button>
-        </div>
-      </div>
     </div>
   );
 };

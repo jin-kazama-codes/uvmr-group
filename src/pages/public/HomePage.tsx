@@ -4,12 +4,11 @@ import {
   ArrowRight,
   Compass,
   FileText,
-  Pause,
-  Play,
   Search,
 } from 'lucide-react';
 import { usePlatform } from '../../store/PlatformStore';
 import { cn } from '../../utils/format';
+import { fuzzyMatchScore } from '../../utils/fuzzySearch';
 import { SeoHead } from '../../components/seo/SeoHead';
 import { IntelligenceGlobe } from '../../components/visuals/IntelligenceGlobe';
 import { HeroThreeField } from '../../components/visuals/HeroThreeField';
@@ -29,7 +28,6 @@ export const HomePage: React.FC = () => {
 
   const [heroQuery, setHeroQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  const [marqueePaused, setMarqueePaused] = useState(false);
 
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
@@ -64,10 +62,10 @@ export const HomePage: React.FC = () => {
     const publisherById = new Map(state.publishers.map((p) => [p.id, p.name]));
 
     return publishedReports
-      .filter((r) => {
+      .map((r) => {
         const industryName = industryById.get(r.industryId) ?? '';
         const publisherName = publisherById.get(r.publisherId) ?? '';
-        const hay = [
+        const score = fuzzyMatchScore(q, [
           r.title,
           r.subtitle,
           r.reportCode,
@@ -77,14 +75,13 @@ export const HomePage: React.FC = () => {
           r.seo?.metaDescription,
           industryName,
           publisherName,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        return hay.includes(q);
+        ]);
+        return { report: r, score };
       })
-      .sort((a, b) => b.popularityScore - a.popularityScore)
-      .slice(0, 6);
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score || b.report.popularityScore - a.report.popularityScore)
+      .slice(0, 6)
+      .map((item) => item.report);
   }, [heroQuery, publishedReports, state.industries, state.publishers]);
 
   const handleHeroSearchSubmit = (e: React.FormEvent) => {
@@ -139,10 +136,29 @@ export const HomePage: React.FC = () => {
         <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-10 sm:pb-16 lg:pt-10 lg:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Typography, Text Animations & Search Omnibar */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)]">
+            <div className="group inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)] cursor-default">
               <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] uvmr-pulse-dot shadow-[0_0_10px_var(--accent-emerald)]" />
-              <span className="font-mono-telemetry font-semibold text-[0.7rem] tracking-wider">
-                UVMR GROUP // PUBLISHER PARTNER
+              <span
+                aria-label="UVMR Group | Publisher Partner"
+                className="font-mono-telemetry font-semibold text-[0.7rem] tracking-wider inline-flex items-center"
+              >
+                {'UVMR Group | Publisher Partner'.split('').map((ch, idx) => (
+                  <span key={idx} className="relative inline-block overflow-hidden whitespace-pre leading-none py-[1px]">
+                    <span
+                      style={{ transitionDelay: `${idx * 16}ms` }}
+                      className="block transition-transform duration-300 ease-out group-hover:translate-y-full"
+                    >
+                      {ch}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      style={{ transitionDelay: `${idx * 16}ms` }}
+                      className="block absolute inset-0 py-[1px] -translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0"
+                    >
+                      {ch}
+                    </span>
+                  </span>
+                ))}
               </span>
             </div>
 
@@ -266,10 +282,10 @@ export const HomePage: React.FC = () => {
             </dl>
 
             {/* Primary Action Button */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <ShimmerButton to="/reports" variant="glass">
-                <Compass className="w-4 h-4 text-[var(--text-secondary)]" />
-                <span>Explore Catalogue</span>
+            <div className="max-w-xl flex justify-center pt-1">
+              <ShimmerButton to="/reports" variant="crimson" className="w-full sm:w-auto min-w-[260px] !min-h-[48px] !px-8">
+                <Compass className="w-4 h-4" />
+                <span>Browse All Reports</span>
               </ShimmerButton>
             </div>
           </div>
@@ -293,7 +309,7 @@ export const HomePage: React.FC = () => {
 
       {/* 2. MOVING REPORT CARDS STRIP */}
       <section aria-label="Featured market research reports" className="py-6 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <MarqueeRow direction="left" durationSec={38} paused={marqueePaused}>
+        <MarqueeRow direction="left" durationSec={38} paused={false}>
           {publishedReports.slice(0, 10).map((r) => {
             const industry = state.industries.find((i) => i.id === r.industryId);
             const categoryImg = industry?.image || r.coverImage;
@@ -341,13 +357,9 @@ export const HomePage: React.FC = () => {
                 High-Demand <AuroraText>Market Intelligence Reports</AuroraText>
               </h2>
             </div>
-            <Link
-              to="/reports"
-              className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-crimson)] transition-colors inline-flex items-center gap-1.5"
-            >
+            <ShimmerButton to="/reports" variant="crimson" className="shrink-0 !min-h-[48px] !px-6">
               <span>View All Reports ({publishedReports.length})</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            </ShimmerButton>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -399,8 +411,7 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
-                Strategic Insights &amp;{' '}
-                <span className="font-editorial italic font-normal text-[var(--text-secondary)]">Analysis</span>
+                Strategic Insights &amp; Analysis
               </h2>
               <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                 Market analysis on industry trends, policy updates, and demand outlooks across 15 core industries.
@@ -408,100 +419,82 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMarqueePaused((p) => !p)}
-              aria-label={marqueePaused ? 'Resume moving carousels' : 'Pause moving carousels'}
-              className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-semibold inline-flex items-center gap-1.5"
-            >
-              {marqueePaused ? <Play className="w-3.5 h-3.5 text-[var(--accent-emerald)]" /> : <Pause className="w-3.5 h-3.5 text-[var(--text-muted)]" />}
-              <span>{marqueePaused ? 'Resume Tracks' : 'Pause Tracks'}</span>
-            </button>
-            <Link
-              to="/insights"
-              className="px-4 py-2 rounded-xl uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-            >
-              View All Insights
-            </Link>
-          </div>
-        </div>
-
-        {/* Track 1: Insights moving Left */}
-        <MarqueeRow direction="left" durationSec={46} paused={marqueePaused}>
-          {publishedInsights.map((ins) => {
-            const ind = state.industries.find((i) => i.id === ins.industryId);
-            return (
-              <MagicCard key={ins.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
-                <Link to={`/insights/${ins.slug}`} className="h-full flex flex-col justify-between gap-4">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <StatusBadge tone="neutral">{ind?.name || 'Insight'}</StatusBadge>
-                      <span className="font-mono-telemetry text-[var(--text-muted)]">{ins.monthYear}</span>
-                    </div>
-                    <h3 className="text-base font-display font-bold text-[var(--text-primary)] leading-snug">
-                      {ins.title}
-                    </h3>
-                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{ins.excerpt}</p>
-                  </div>
-                  <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-end">
-                    <span className="text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1">
-                      Read Insight <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              </MagicCard>
-            );
-          })}
-        </MarqueeRow>
-
-          {/* Clear Separation + Track 2: Blogs & Market Competitors moving Right */}
-          <div id="blogs" className="pt-10 border-t border-[var(--border-subtle)] space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
-                  Blogs &amp;{' '}
-                  <span className="font-editorial italic font-normal text-[var(--text-secondary)]">
-                    Market Competitors
-                  </span>
-                </h2>
-                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                  Articles covering top companies, key suppliers, and market competition across each industry.
-                </p>
-              </div>
-              <Link
-                to="/blogs"
-                className="px-4 py-2 rounded-xl uvmr-liquid-glass text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] shrink-0"
-              >
-                View All Blogs
-              </Link>
+              <ShimmerButton to="/insights" variant="crimson" className="shrink-0 !min-h-[48px] !px-6">
+                <span>View All Insights</span>
+              </ShimmerButton>
             </div>
+          </div>
 
-          <MarqueeRow direction="right" durationSec={50} paused={marqueePaused}>
-            {publishedBlogs.map((blog) => {
-              const ind = state.industries.find((i) => i.id === blog.industryId);
+          {/* Track 1: Insights moving Left */}
+          <MarqueeRow direction="left" durationSec={46} paused={false}>
+            {publishedInsights.map((ins) => {
+              const ind = state.industries.find((i) => i.id === ins.industryId);
               return (
-                <MagicCard key={blog.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
-                  <Link to={`/blogs/${blog.slug}`} className="h-full flex flex-col justify-between gap-4">
+                <MagicCard key={ins.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
+                  <Link to={`/insights/${ins.slug}`} className="h-full flex flex-col justify-between gap-4">
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <StatusBadge tone="neutral">{blog.competitorFocus}</StatusBadge>
-                        <span className="font-mono-telemetry text-[var(--text-muted)]">{blog.readTime}</span>
+                        <StatusBadge tone="neutral">{ind?.name || 'Insight'}</StatusBadge>
+                        <span className="font-mono-telemetry text-[var(--text-muted)]">{ins.monthYear}</span>
                       </div>
                       <h3 className="text-base font-display font-bold text-[var(--text-primary)] leading-snug">
-                        {blog.title}
+                        {ins.title}
                       </h3>
-                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{blog.excerpt}</p>
+                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{ins.excerpt}</p>
                     </div>
-                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
-                      <span className="text-[var(--text-muted)] truncate">{ind?.name}</span>
-                      <span className="font-bold text-[var(--accent-crimson)] inline-flex items-center gap-1 shrink-0">
-                        Read Blog <ArrowRight className="w-3.5 h-3.5" />
+                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-end">
+                      <span className="text-xs font-bold text-[var(--accent-crimson)] inline-flex items-center gap-1 shrink-0">
+                        Read Insight <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
                   </Link>
                 </MagicCard>
               );
             })}
+          </MarqueeRow>
+
+          {/* Clear Separation + Track 2: Blogs & Market Competitors moving Right */}
+          <div id="blogs" className="pt-10 border-t border-[var(--border-subtle)] space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-3xl sm:text-4xl font-display font-bold text-[var(--text-primary)]">
+                  Blogs &amp; Market Competitors
+                </h2>
+                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                  Articles covering top companies, key suppliers, and market competition across each industry.
+                </p>
+              </div>
+              <ShimmerButton to="/blogs" variant="crimson" className="shrink-0 !min-h-[48px] !px-6">
+                <span>View All Blogs</span>
+              </ShimmerButton>
+            </div>
+
+            <MarqueeRow direction="right" durationSec={50} paused={false}>
+              {publishedBlogs.map((blog) => {
+                const ind = state.industries.find((i) => i.id === blog.industryId);
+                return (
+                  <MagicCard key={blog.id} liquidGlass className="w-[330px] sm:w-[380px] shrink-0 p-6">
+                    <Link to={`/blogs/${blog.slug}`} className="h-full flex flex-col justify-between gap-4">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <StatusBadge tone="neutral">{blog.competitorFocus}</StatusBadge>
+                          <span className="font-mono-telemetry text-[var(--text-muted)]">{blog.readTime}</span>
+                        </div>
+                        <h3 className="text-base font-display font-bold text-[var(--text-primary)] leading-snug">
+                          {blog.title}
+                        </h3>
+                        <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{blog.excerpt}</p>
+                      </div>
+                      <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                        <span className="text-[var(--text-muted)] truncate">{ind?.name}</span>
+                        <span className="font-bold text-[var(--accent-crimson)] inline-flex items-center gap-1 shrink-0">
+                          Read Blog <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                    </Link>
+                  </MagicCard>
+                );
+              })}
             </MarqueeRow>
           </div>
         </div>

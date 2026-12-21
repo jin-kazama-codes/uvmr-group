@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GLOBAL_COUNTRY_CODES } from '../../data/countryCodes';
 import {
   CheckCircle2,
   Compass,
@@ -183,7 +184,6 @@ export const CustomResearchPage: React.FC = () => {
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Describe target geographies, horizon (e.g. 2026–2032), key questions, and desired deliverables..."
                   className="uvmr-textarea"
                 />
               </div>
@@ -359,34 +359,6 @@ export const AboutUsPage: React.FC = () => (
   </div>
 );
 
-const COUNTRY_CODES = [
-  { code: '+1', label: '+1 (US/CA)' },
-  { code: '+44', label: '+44 (UK)' },
-  { code: '+91', label: '+91 (IN)' },
-  { code: '+65', label: '+65 (SG)' },
-  { code: '+49', label: '+49 (DE)' },
-  { code: '+33', label: '+33 (FR)' },
-  { code: '+971', label: '+971 (UAE)' },
-  { code: '+81', label: '+81 (JP)' },
-  { code: '+61', label: '+61 (AU)' },
-];
-
-const COUNTRIES = [
-  'United States',
-  'United Kingdom',
-  'India',
-  'Singapore',
-  'Germany',
-  'France',
-  'United Arab Emirates',
-  'Japan',
-  'Australia',
-  'Canada',
-  'Switzerland',
-  'Netherlands',
-  'Other',
-];
-
 export const ContactUsPage: React.FC = () => {
   const { submitLead } = usePlatform();
   const { pushToast } = useToast();
@@ -396,10 +368,9 @@ export const ContactUsPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [designation, setDesignation] = useState('');
-  const [phoneCode, setPhoneCode] = useState('+1');
+  const [phoneCode, setPhoneCode] = useState('US:+1');
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
-  const [inquiryType, setInquiryType] = useState('Report & Sample Request');
   const [message, setMessage] = useState('');
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [captchaError, setCaptchaError] = useState('');
@@ -411,16 +382,17 @@ export const ContactUsPage: React.FC = () => {
       return;
     }
     setCaptchaError('');
-    const formattedPhone = phone.trim() ? `${phoneCode} ${phone.trim()}` : '';
+    const dialCode = phoneCode.split(':')[1] || phoneCode;
+    const formattedPhone = phone.trim() ? `${dialCode} ${phone.trim()}` : '';
     const lead = submitLead({
-      type: inquiryType === 'Report & Sample Request' ? 'Sample Request' : 'Contact Inquiry',
+      type: 'Contact Inquiry',
       fullName,
       email,
       company,
       designation,
       phone: formattedPhone,
       country,
-      message: `[${inquiryType}] ${message}`,
+      message: message.trim() || 'General Contact Inquiry',
     });
     pushToast({ title: 'Message Sent', description: `Ticket #${lead.serialNo} logged in CRM.` });
     navigate(`/thank-you?type=contact&ref=MSG-${lead.serialNo}`);
@@ -507,10 +479,12 @@ export const ContactUsPage: React.FC = () => {
                     aria-label="Country code"
                     value={phoneCode}
                     onChange={(e) => setPhoneCode(e.target.value)}
-                    className="uvmr-select !w-[115px] shrink-0 text-xs"
+                    className="uvmr-select !w-[130px] shrink-0 text-xs"
                   >
-                    {COUNTRY_CODES.map((c) => (
-                      <option key={c.code} value={c.code}>{c.label}</option>
+                    {GLOBAL_COUNTRY_CODES.map((c) => (
+                      <option key={`${c.iso}-${c.code}`} value={`${c.iso}:${c.code}`}>
+                        {c.label}
+                      </option>
                     ))}
                   </select>
                   <input id="cnt-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="uvmr-input flex-1" />
@@ -518,43 +492,23 @@ export const ContactUsPage: React.FC = () => {
               </div>
               <div>
                 <label htmlFor="cnt-country" className="block text-xs font-semibold mb-1">Country / Region *</label>
-                <select
+                <input
                   id="cnt-country"
+                  type="text"
                   required
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="uvmr-select"
-                >
-                  <option value="">Select Country / Region</option>
-                  {COUNTRIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
+                  className="uvmr-input"
+                />
               </div>
             </div>
             <div>
-              <label htmlFor="cnt-type" className="block text-xs font-semibold mb-1">Inquiry Type *</label>
-              <select
-                id="cnt-type"
-                required
-                value={inquiryType}
-                onChange={(e) => setInquiryType(e.target.value)}
-                className="uvmr-select"
-              >
-                <option value="Report & Sample Request">Report &amp; Sample Request</option>
-                <option value="Enterprise Licensing">Enterprise Licensing</option>
-                <option value="General Inquiry">General Inquiry</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="cnt-msg" className="block text-xs font-semibold mb-1">How can we help you? *</label>
+              <label htmlFor="cnt-msg" className="block text-xs font-semibold mb-1">How can we help you?</label>
               <textarea
                 id="cnt-msg"
                 rows={4}
-                required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Share the market topic, report title, or details of your inquiry..."
                 className="uvmr-textarea"
               />
             </div>
